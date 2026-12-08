@@ -59,10 +59,23 @@ def upgrade():
         batch_op.alter_column(
             "food_name", existing_type=sa.String(100), type_=sa.String(250), existing_nullable=False
         )
+        batch_op.add_column(sa.Column("fiber_g", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("sugars_g", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("saturated_fat_g", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("sodium_mg", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("cholesterol_mg", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("potassium_mg", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("calcium_mg", sa.Float(), nullable=True))
+        batch_op.add_column(sa.Column("iron_mg", sa.Float(), nullable=True))
 
 
 def downgrade():
     with op.batch_alter_table("meal_entries") as batch_op:
+        for column in (
+            "iron_mg", "calcium_mg", "potassium_mg", "cholesterol_mg", "sodium_mg",
+            "saturated_fat_g", "sugars_g", "fiber_g",
+        ):
+            batch_op.drop_column(column)
         batch_op.alter_column(
             "food_name", existing_type=sa.String(250), type_=sa.String(100), existing_nullable=False
         )
