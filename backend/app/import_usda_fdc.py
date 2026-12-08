@@ -85,7 +85,11 @@ def main():
     nutrient_names = {}
     for item in load_optional(folder / "nutrient.csv"):
         key = NUTRIENT_KEYS.get((item.get("name") or "").strip().casefold())
-        if key and (key.startswith("calories_") or (item.get("unit_name") or "").upper() in ("G", "MG", "MCG")):
+        unit = (item.get("unit_name") or "").upper()
+        if key and (
+            (key.startswith("calories_") and unit == "KCAL")
+            or (not key.startswith("calories_") and unit in ("G", "MG"))
+        ):
             nutrient_names[item["id"]] = key
 
     categories = {
