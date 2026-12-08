@@ -425,7 +425,7 @@ export async function demoRequest(
         potassium_mg: body.potassium_mg ?? null,
         calcium_mg: body.calcium_mg ?? null,
         iron_mg: body.iron_mg ?? null,
-      } as Food;
+      } as unknown as Food;
       foods.push(food);
       return food;
     }
