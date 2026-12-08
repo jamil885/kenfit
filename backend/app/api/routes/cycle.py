@@ -8,7 +8,8 @@ from app.models.user import User
 from app.schemas.cycle import (
     CycleDailyLogInput,
     CycleDailyLogResponse,
-    CycleOverviewResponse,\n    CycleRecommendationsResponse,
+    CycleOverviewResponse,
+    CycleRecommendationsResponse,
     CyclePeriodInput,
     CyclePeriodResponse,
     CycleSettingsInput,
