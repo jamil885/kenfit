@@ -2,56 +2,76 @@
 
 ## Goal
 
-Replace the six-row illustrative food seed with a traceable, extensible nutrition catalog. The catalog must support international foods while prioritizing Panama and Latin America, and must never present estimated values as verified measurements.
+Build a traceable, extensible food catalog with international coverage and priority for Panama and Latin America. Quantity is not a substitute for quality: an estimate must never be displayed as an analytical or label-derived value.
 
-## Current-state audit (feature/kenfit-cycle)
+## Current-state audit (base: feature/kenfit-cycle)
 
-- `Food` stores only name, ownership/source, four macronutrient values, an optional serving weight, and a free-text reference.
-- The four macro values are implicitly expressed per 100 g; the schema does not state that basis.
-- The platform seed contains only six foods and explicitly labels their values as representative demo/approximate values.
-- The mobile food picker downloads every page and filters the full list on-device by name.
-- Meal calculations scale calories, protein, carbohydrates, and fat linearly by grams; meal entries snapshot those values at logging time.
-- No structured category, preparation state, country/region, source dataset identifier, source version, data-quality status, aliases, fiber, sugars, sodium, or other micronutrients exist.
-- User-created foods are separate from platform foods and platform foods are read-only.
+- The original Food model held four mandatory macro values, an optional serving weight, and a free-text reference.
+- The four macro values were implicitly expressed per 100 g.
+- The platform seed contained six illustrative foods with approximate demo values.
+- The mobile picker downloaded every page and filtered the full list on-device.
+- Meal entries snapshot calories and the four macros, preserving historical logs if a catalog value later changes.
 
-## Data-source policy
+## Official data sources and their limits
 
-1. **USDA FoodData Central** is the initial international source for analytical/reference foods and branded label records where useful. Its downloadable CSV/JSON datasets and data-type documentation are published by USDA. FDC data are CC0 1.0/public domain; retain USDA attribution and the original FDC identifier.
-2. **FAO/INFOODS** is the discovery and provenance directory for regional composition tables. The directory identifies Latin American and Central American tables, including INCAP publications. A directory listing does not itself grant a right to republish every listed table; verify availability and reuse terms for each dataset before importing it.
-3. Add Panama/Central American records only from source material whose reuse terms and provenance can be documented. Never copy a table merely because it appears in the INFOODS directory.
-4. Product-label records must be clearly identified as label-derived, retain brand and package/source identifiers where available, and must not be confused with analytically measured generic foods.
+1. **USDA FoodData Central (FDC)** is the first international catalog source. USDA publishes separate downloadable CSV/JSON releases for Foundation Foods, SR Legacy, FNDDS, and Branded Foods. USDA describes Foundation Foods as analytically derived, FNDDS as compiled from FDC data types for reported foods, Branded Foods as manufacturer label information, and SR Legacy as a historical dataset whose values can derive from analysis, calculation, or literature.
+2. USDA states that FoodData Central data are public domain/CC0 1.0. Preserve the FDC ID, dataset, release, official record URL, and USDA attribution.
+3. **FAO/INFOODS** is the discovery directory for regional composition tables, including Latin American and Central American material such as INCAP. A directory entry does not itself grant permission to republish a table; check the license/reuse terms of each actual table before importing.
+4. Add Panama/Central American records only from source material with documented provenance and reuse terms. Never infer values or copy a table merely because it is listed in INFOODS.
+5. Branded records must remain label-derived and distinct from analytically measured generic foods.
 
-## Data model principles
+## Implemented data model
 
-- Keep `source` as the existing ownership/visibility discriminator (`SYSTEM` or `USER`). Do not overload it with dataset provenance.
-- Add separate provenance fields: dataset/provider, external food ID, source URL/reference, dataset release/version, and retrieval/import date.
-- Make nutrient basis explicit and normalize nutrient values to per 100 g of edible portion. Preserve original food description and preparation state (raw, cooked, baked, boiled, drained, etc.).
-- Distinguish data quality/type: analytical/reference, label-derived, calculated, or estimated. Legacy demo foods must remain explicitly estimated until replaced by source-backed records.
-- Add optional nutrient values rather than treating missing nutrients as zero. At minimum, plan for fiber, total sugars, saturated fat, sodium, cholesterol, potassium, calcium, and iron.
-- Support category, locale/country relevance, and searchable localized aliases.
-- Preserve meal-entry nutrient snapshots so future catalog corrections do not silently rewrite a user's historical food log.
-- Preserve user-owned foods and existing meal history during all migrations and imports.
+- Keep source for ownership/visibility (SYSTEM or USER); provenance is stored separately.
+- source_dataset + source_food_id identify an external record and are protected by a unique index, making imports repeatable.
+- Provenance includes source URL, dataset release, import timestamp, data-quality class, and nutrient basis.
+- Nutrient basis is explicit (per_100g). Values are normalized to 100 g of edible food where the source defines that basis.
+- Data quality values: analytical, reference, calculated, label, estimated, and user_provided.
+- Optional nutrients: fiber, total sugars, saturated fat, sodium, cholesterol, potassium, calcium, and iron. A missing value stays null; it is not converted to zero.
+- Category, preparation, region, and localized aliases are supported.
+- Food and meal snapshot names support 250 characters.
+- Existing meal entries continue to snapshot calories and macros. Extended micronutrients are currently shown on food details but are not yet accumulated into historical meal totals.
 
-## Import and deduplication
+## Import workflow
 
-- Build an offline, repeatable importer for documented USDA FDC CSV releases; do not make the production API depend on USDA availability or require an API key at runtime.
-- Identify source rows by `(source_dataset, source_food_id)`; imports must be idempotent and update only rows owned by the importer.
-- Normalize names for matching, but never merge foods solely because their names are similar. Preparation, edible state, and source record identity matter.
-- Keep source files outside Git and outside the application repository. Store only the curated/imported records and provenance in the database.
-- Start with Foundation Foods and FNDDS for generic foods/meal forms. Treat Branded Foods as a separately scoped dataset because it is large and label-derived. Do not import the multi-gigabyte full catalog blindly into the beta database.
+The offline importer is backend/app/import_usda_fdc.py. It supports:
+- Foundation Foods (--dataset foundation, quality analytical)
+- SR Legacy (--dataset sr_legacy, quality reference)
+- FNDDS (--dataset fndds, quality calculated)
 
-## API and mobile direction
+Example, run from backend/ after downloading and extracting one official USDA CSV release:
 
-- Keep existing `/nutrition/foods` and meal endpoints compatible.
-- Add structured search filters (category, preparation, data quality, country/region) and server-side pagination.
-- Return provenance and data-quality metadata with each food; show a clear badge such as “USDA”, “Etiqueta”, or “Estimado”.
-- Add fiber and selected micronutrients to food details and meal calculations, with nullable values represented as unavailable—not zero.
-- Search should happen on the backend. The mobile client should request results as the user types and should not download the entire catalog to filter locally.
-- Keep custom food creation available, but ask users to identify the source (e.g. package label) and label these records as user-provided.
+    python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10
+
+Optional reviewed Spanish aliases and regional metadata can be provided in a CSV with columns fdc_id,aliases,category,preparation,region. Separate aliases with semicolons. Do not guess translations or preparation states; only add reviewed mappings. A blank template is stored at backend/data/nutrition/food_overrides.template.csv.
+
+The importer:
+- reads the extracted CSVs offline (no runtime USDA API key or dependency);
+- requires calories, protein, carbohydrate, and fat to be present, and skips records missing any core value rather than substituting zero;
+- stores other nutrients as nullable values;
+- uses the source food ID rather than name matching;
+- updates only records owned by that USDA dataset and is idempotent by source ID;
+- records the release and import timestamp;
+- keeps downloaded archives and working data outside Git.
+
+Start with Foundation Foods and SR Legacy. FNDDS can be added selectively after assessing the import size and duplicate food descriptions. Branded Foods is intentionally excluded from the first beta import because of its scale and label-derived nature. Do not import the multi-gigabyte full dump blindly into the beta database.
+
+## API and mobile
+
+- Existing /nutrition/foods and meal endpoints remain compatible.
+- /nutrition/foods now supports server-side search, pagination, and filters for category, preparation, data quality, and region.
+- Search checks food names and reviewed aliases. The mobile picker queries the backend as the user types rather than downloading the entire catalog.
+- The food picker displays quality/source badges and flags estimated and user-provided values.
+- Custom foods remain available and are classified as user_provided.
+- Optional nutrients are displayed only when the source supplies a value.
+
+## Regional localization plan
+
+USDA records are the international starting layer, not proof that an item is a Panamanian variety or preparation. Regional coverage will be added as a separate curated layer after source licenses are checked. Local Spanish aliases and common names should be reviewed against the exact source food ID; do not auto-translate names or merge foods that differ by variety, preparation, edible portion, or cooking method.
 
 ## Rollout safety
 
-- Work on a dedicated feature branch based on `feature/kenfit-cycle`.
-- Add an additive Alembic migration; do not rewrite prior migrations.
-- Test migration upgrade/downgrade and existing nutrition flows on local PostgreSQL/SQLite CI.
-- Do not run migrations on Neon, change Render, or publish a new APK until local validation and explicit approval.
+- Work on feature/nutrition-food-database, based on feature/kenfit-cycle.
+- The Alembic migration is additive; it does not rewrite earlier migrations or delete foods/meals.
+- Validate migration upgrade/downgrade, SQLite and PostgreSQL tests, importer behavior, and Android flows before launch.
+- No migration has been applied to Neon; Render has not been changed and no new APK has been published.
