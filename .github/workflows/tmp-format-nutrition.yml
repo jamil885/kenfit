@@ -1,0 +1,35 @@
+name: Temporary nutrition formatter
+on:
+  push:
+    branches:
+      - feature/nutrition-food-database
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/nutrition-food-database
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx prettier --write src/lib/demo.ts src/screens/AddMeal.tsx src/types.ts
+      - name: Commit formatted files
+        run: |
+          if git diff --quiet; then
+            echo "No formatting changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/demo.ts src/screens/AddMeal.tsx src/types.ts
+          git commit -m "Format nutrition food details"
+          git push
