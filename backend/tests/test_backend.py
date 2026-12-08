@@ -512,3 +512,55 @@ def test_failed_update_keeps_old_prescription(client, accounts):
         client.get(f"/workouts/{w['id']}", headers=h).json()["exercises"][0]["exercise_id"]
         == e["id"]
     )
+
+
+
+def test_food_catalog_provenance_nutrients_and_filters(client, accounts):
+    h, other = accounts
+    payload = {
+        "name": "Plátano maduro",
+        "calories": 122,
+        "protein_g": 1.3,
+        "carbs_g": 31.9,
+        "fat_g": 0.4,
+        "serving_grams": 120,
+        "category": "Frutas",
+        "preparation": "crudo",
+        "region": "Panamá",
+        "aliases": ["banana", "plantain"],
+        "fiber_g": 2.3,
+        "sugars_g": 15,
+        "sodium_mg": 4,
+    }
+    response = client.post("/nutrition/foods", json=payload, headers=h)
+    assert response.status_code == 201, response.text
+    food = response.json()
+    assert food["data_quality"] == "user_provided"
+    assert food["source_dataset"] == "USER_ENTRY"
+    assert food["nutrient_basis"] == "per_100g"
+    assert food["fiber_g"] == 2.3
+    assert food["calcium_mg"] is None
+    assert client.get(
+        "/nutrition/foods",
+        params={
+            "search": "plantain",
+            "category": "Frutas",
+            "preparation": "crudo",
+            "region": "Panamá",
+            "data_quality": "user_provided",
+        },
+        headers=h,
+    ).json()[0]["id"] == food["id"]
+    assert client.get("/nutrition/foods", params={"search": "Plátano"}, headers=other).json() == []
+    assert client.post(
+        "/nutrition/foods", json={**payload, "data_quality": "analytical"}, headers=h
+    ).status_code == 422
+
+
+def test_legacy_demo_foods_are_explicitly_estimated(client, accounts):
+    foods = client.get(
+        "/nutrition/foods", params={"data_quality": "estimated"}, headers=accounts[0]
+    ).json()
+    assert foods
+    assert all(food["source_dataset"] == "LEGACY_DEMO" for food in foods)
+    assert all(food["nutrient_basis"] == "per_100g" for food in foods)
