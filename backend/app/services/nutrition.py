@@ -8,6 +8,16 @@ from app.models.nutrition import Food, MealEntry, NutritionTarget
 from app.services.content import save
 
 MACROS = ("calories", "protein_g", "carbs_g", "fat_g")
+NUTRIENTS = (
+    "fiber_g",
+    "sugars_g",
+    "saturated_fat_g",
+    "sodium_mg",
+    "cholesterol_mg",
+    "potassium_mg",
+    "calcium_mg",
+    "iron_mg",
+)
 
 
 def get_food(db, food_id, user_id):
@@ -146,6 +156,12 @@ def create_meal(db, data, user_id):
         meal=data.meal,
         grams=grams,
         **{k: round(getattr(food, k) * grams / 100, 3) for k in MACROS},
+        **{
+            k: round(getattr(food, k) * grams / 100, 3)
+            if getattr(food, k) is not None
+            else None
+            for k in NUTRIENTS
+        },
     )
     return save(db, obj)
 
@@ -159,6 +175,13 @@ def day_summary(db, user_id, day):
         )
     )
     consumed = {k: round(sum(getattr(x, k) for x in entries), 3) for k in MACROS}
+    for nutrient in NUTRIENTS:
+        values = [getattr(entry, nutrient) for entry in entries]
+        consumed[nutrient] = (
+            round(sum(values), 3)
+            if not entries or all(value is not None for value in values)
+            else None
+        )
     target = get_target(db, user_id)
     remaining = {k: round(getattr(target, k) - consumed[k], 3) for k in MACROS} if target else None
     return {
