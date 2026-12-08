@@ -58,21 +58,25 @@ export function CycleScreen({
     queryKey: ["cycle", "overview"],
     queryFn: ({ signal }) =>
       request<CycleOverview>("/cycle/overview", { signal }),
+    enabled: enabled && settings.data?.enabled === true,
   });
   const periods = useQuery({
     queryKey: ["cycle", "periods"],
     queryFn: ({ signal }) =>
       request<CyclePeriod[]>("/cycle/periods", { signal }),
+    enabled: enabled && settings.data?.enabled === true,
   });
   const logs = useQuery({
     queryKey: ["cycle", "logs"],
     queryFn: ({ signal }) =>
       request<CycleDailyLog[]>("/cycle/daily-logs", { signal }),
+    enabled: enabled && settings.data?.enabled === true,
   });
   const recommendations = useQuery({
     queryKey: ["cycle", "recommendations"],
     queryFn: ({ signal }) =>
       request<CycleRecommendations>("/cycle/recommendations", { signal }),
+    enabled: enabled && settings.data?.enabled === true,
   });
   const [enabled, setEnabled] = useState(false);
   const [cycleLength, setCycleLength] = useState("28");
@@ -92,6 +96,15 @@ export function CycleScreen({
       setPeriodLength(String(settings.data.average_period_length));
     }
   }, [settings.data]);
+
+  useEffect(() => {
+    if (settings.data && !settings.data.enabled) {
+      cache.removeQueries({ queryKey: ["cycle", "overview"] });
+      cache.removeQueries({ queryKey: ["cycle", "periods"] });
+      cache.removeQueries({ queryKey: ["cycle", "logs"] });
+      cache.removeQueries({ queryKey: ["cycle", "recommendations"] });
+    }
+  }, [settings.data, cache]);
 
   const todayLog = logs.data?.find((log) => log.recorded_on === today());
   useEffect(() => {
