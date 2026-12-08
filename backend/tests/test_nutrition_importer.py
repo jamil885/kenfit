@@ -21,6 +21,8 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         "nutrient.csv",
         ["id", "name", "unit_name"],
         [
+            {"id": "2047", "name": "Energy (Atwater General Factors)", "unit_name": "KCAL"},
+            {"id": "2048", "name": "Energy (Atwater Specific Factors)", "unit_name": "KCAL"},
             {"id": "1008", "name": "Energy", "unit_name": "KCAL"},
             {"id": "1003", "name": "Protein", "unit_name": "G"},
             {"id": "1005", "name": "Carbohydrate, by difference", "unit_name": "G"},
@@ -51,6 +53,8 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         "food_nutrient.csv",
         ["fdc_id", "nutrient_id", "amount"],
         [
+            {"fdc_id": "12345", "nutrient_id": "2047", "amount": "90"},
+            {"fdc_id": "12345", "nutrient_id": "2048", "amount": "88"},
             {"fdc_id": "12345", "nutrient_id": "1008", "amount": "89"},
             {"fdc_id": "12345", "nutrient_id": "1003", "amount": "1.09"},
             {"fdc_id": "12345", "nutrient_id": "1005", "amount": "22.84"},
@@ -76,7 +80,8 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         )
         assert food is not None
         assert food.data_quality == "analytical"
-        assert food.calories == 89
+        assert food.calories == 88
+        assert food.energy_method == "atwater_specific"
         assert food.fiber_g == 2.6
         assert food.serving_grams == 118
         assert food.source_version == "2026-10"
