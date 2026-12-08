@@ -1,0 +1,88 @@
+import csv
+import sys
+
+from sqlalchemy import func, select
+
+from app.core.database import SessionLocal
+from app.import_usda_fdc import main
+from app.models.nutrition import Food
+
+
+def write_csv(folder, name, fields, rows):
+    with (folder / name).open("w", encoding="latin-1", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatch):
+    write_csv(
+        tmp_path,
+        "nutrient.csv",
+        ["id", "name", "unit_name"],
+        [
+            {"id": "1008", "name": "Energy", "unit_name": "KCAL"},
+            {"id": "1003", "name": "Protein", "unit_name": "G"},
+            {"id": "1005", "name": "Carbohydrate, by difference", "unit_name": "G"},
+            {"id": "1004", "name": "Total lipid (fat)", "unit_name": "G"},
+            {"id": "1079", "name": "Fiber, total dietary", "unit_name": "G"},
+        ],
+    )
+    write_csv(
+        tmp_path,
+        "food_category.csv",
+        ["id", "description"],
+        [{"id": "1", "description": "Fruits"}],
+    )
+    write_csv(
+        tmp_path,
+        "food.csv",
+        ["fdc_id", "data_type", "description", "food_category_id"],
+        [{"fdc_id": "12345", "data_type": "foundation_food", "description": "Test banana", "food_category_id": "1"}],
+    )
+    write_csv(
+        tmp_path,
+        "food_portion.csv",
+        ["fdc_id", "gram_weight", "portion_description"],
+        [{"fdc_id": "12345", "gram_weight": "118", "portion_description": "one medium"}],
+    )
+    write_csv(
+        tmp_path,
+        "food_nutrient.csv",
+        ["fdc_id", "nutrient_id", "amount"],
+        [
+            {"fdc_id": "12345", "nutrient_id": "1008", "amount": "89"},
+            {"fdc_id": "12345", "nutrient_id": "1003", "amount": "1.09"},
+            {"fdc_id": "12345", "nutrient_id": "1005", "amount": "22.84"},
+            {"fdc_id": "12345", "nutrient_id": "1004", "amount": "0.33"},
+            {"fdc_id": "12345", "nutrient_id": "1079", "amount": "2.6"},
+        ],
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["import_usda_fdc", str(tmp_path), "--dataset", "foundation", "--version", "2026-10"],
+    )
+
+    main()
+    main()
+
+    with SessionLocal() as db:
+        food = db.scalar(
+            select(Food).where(
+                Food.source_dataset == "USDA_FDC_FOUNDATION",
+                Food.source_food_id == "12345",
+            )
+        )
+        assert food is not None
+        assert food.data_quality == "analytical"
+        assert food.calories == 89
+        assert food.fiber_g == 2.6
+        assert food.serving_grams == 118
+        assert food.source_version == "2026-10"
+        assert db.scalar(
+            select(func.count()).select_from(Food).where(
+                Food.source_dataset == "USDA_FDC_FOUNDATION",
+                Food.source_food_id == "12345",
+            )
+        ) == 1
