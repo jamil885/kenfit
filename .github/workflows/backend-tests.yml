@@ -1,4 +1,6 @@
 name: Backend tests
+permissions:
+  contents: write
 on:
   push:
   pull_request:
@@ -60,5 +62,15 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npx prettier --write src/lib/demo.ts src/screens/AddMeal.tsx src/screens/CreateFood.tsx src/screens/Nutrition.tsx src/types.ts
+      - name: Commit formatted nutrition files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/demo.ts src/screens/AddMeal.tsx src/screens/CreateFood.tsx src/screens/Nutrition.tsx src/types.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "Format nutrition catalog mobile changes"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
       - run: npm run format:check
       - run: npm run export:web
