@@ -106,7 +106,17 @@ export type Macros = {
   carbs_g: number;
   fat_g: number;
 };
-export type Food = Macros & {
+export type FoodNutrients = {
+  fiber_g: number | null;
+  sugars_g: number | null;
+  saturated_fat_g: number | null;
+  sodium_mg: number | null;
+  cholesterol_mg: number | null;
+  potassium_mg: number | null;
+  calcium_mg: number | null;
+  iron_mg: number | null;
+};
+export type Food = Macros & FoodNutrients & {
   id: number;
   name: string;
   source: string;
@@ -124,16 +134,8 @@ export type Food = Macros & {
   source_version: string | null;
   imported_at: string | null;
   aliases: string[] | null;
-  fiber_g: number | null;
-  sugars_g: number | null;
-  saturated_fat_g: number | null;
-  sodium_mg: number | null;
-  cholesterol_mg: number | null;
-  potassium_mg: number | null;
-  calcium_mg: number | null;
-  iron_mg: number | null;
 };
-export type Meal = Macros & {
+export type Meal = Macros & Partial<FoodNutrients> & {
   id: number;
   food_id: number;
   food_name: string;
@@ -143,7 +145,7 @@ export type Meal = Macros & {
 };
 export type DaySummary = {
   recorded_on: string;
-  consumed: Macros;
+  consumed: Macros & FoodNutrients;
   target: Macros | null;
   remaining: Macros | null;
   entries: Meal[];
