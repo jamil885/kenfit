@@ -1,6 +1,6 @@
 """Import an extracted USDA FoodData Central CSV release into KenFit.
 
-Run from backend/: python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10
+Run from backend/: python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2
 Optional localized overrides CSV columns: fdc_id,aliases,category,preparation,region.
 Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
@@ -73,7 +73,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_directory", type=Path)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
-    parser.add_argument("--version", required=True, help="USDA release label, e.g. 2026-10")
+    parser.add_argument("--version", required=True, help="USDA release label, e.g. 2026-10-v2")
     parser.add_argument("--overrides", type=Path, help="Optional reviewed Spanish aliases and regional metadata CSV")
     parser.add_argument("--batch-size", type=int, default=500)
     args = parser.parse_args()
