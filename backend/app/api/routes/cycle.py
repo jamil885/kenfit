@@ -10,8 +10,8 @@ from app.schemas.cycle import (
     CycleDailyLogResponse,
     CycleOverviewResponse,
     CyclePeriodInput,
-    CycleRecommendationsResponse,
     CyclePeriodResponse,
+    CycleRecommendationsResponse,
     CycleSettingsInput,
     CycleSettingsResponse,
 )
