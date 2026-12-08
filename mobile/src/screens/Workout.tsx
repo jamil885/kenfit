@@ -23,6 +23,7 @@ import type {
   Exercise,
   SetInput,
   WorkoutLog,
+  CycleRecommendations,
 } from "../types";
 type Draft = {
   position: number;
@@ -43,6 +44,11 @@ export function WorkoutScreen({
     queryKey: ["workout", route.params.workoutId],
     queryFn: ({ signal }) =>
       request<Workout>("/workouts/" + route.params.workoutId, { signal }),
+  });
+  const cycle = useQuery({
+    queryKey: ["cycle", "recommendations"],
+    queryFn: ({ signal }) =>
+      request<CycleRecommendations>("/cycle/recommendations", { signal }),
   });
   const exercises = useQuery({
     queryKey: ["exercises"],
@@ -223,6 +229,30 @@ export function WorkoutScreen({
               error={message(exercises.error)}
               retry={() => void exercises.refetch()}
             />
+          )}
+          {cycle.data?.enabled && (
+            <Card>
+              <Text style={styles.eyebrow}>KENFIT CYCLE · BIENESTAR</Text>
+              <Text style={styles.cardTitle}>
+                {cycle.data.training_adjustment === "recovery"
+                  ? "Prioriza recuperación"
+                  : cycle.data.training_adjustment === "adjust"
+                    ? "Ajusta esta sesión si lo necesitas"
+                    : cycle.data.training_adjustment === "maintain"
+                      ? "Puedes mantener tu plan"
+                      : "Escucha cómo te sientes"}
+              </Text>
+              <Text style={styles.body}>{cycle.data.training_message}</Text>
+              <Button
+                title="Actualizar mi bienestar"
+                secondary
+                onPress={() => navigation.navigate("Cycle")}
+              />
+              <Text style={styles.caption}>
+                Esta sugerencia no modifica automáticamente los ejercicios ni
+                tu objetivo. Tú decides cómo continuar.
+              </Text>
+            </Card>
           )}
           <Notice>
             Ajusta los resultados reales y marca cada serie realizada. Los
