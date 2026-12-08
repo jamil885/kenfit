@@ -1,7 +1,16 @@
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, Date, Float, ForeignKey, String
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    String,
+)
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import JSON
 
 from app.core.database import Base
 
@@ -13,9 +22,25 @@ class Food(Base):
             "calories >= 0 AND protein_g >= 0 AND carbs_g >= 0 AND fat_g >= 0",
             name="ck_food_macros",
         ),
+        CheckConstraint(
+            "data_quality IN ('analytical', 'reference', 'calculated', 'label', 'estimated', 'user_provided')",
+            name="ck_food_data_quality",
+        ),
+        CheckConstraint(
+            "COALESCE(fiber_g, 0) >= 0 AND COALESCE(sugars_g, 0) >= 0 "
+            "AND COALESCE(saturated_fat_g, 0) >= 0 AND COALESCE(sodium_mg, 0) >= 0 "
+            "AND COALESCE(cholesterol_mg, 0) >= 0 AND COALESCE(potassium_mg, 0) >= 0 "
+            "AND COALESCE(calcium_mg, 0) >= 0 AND COALESCE(iron_mg, 0) >= 0",
+            name="ck_food_optional_nutrients_nonnegative",
+        ),
+        Index("uq_food_source_record", "source_dataset", "source_food_id", unique=True),
+        Index("ix_foods_category", "category"),
+        Index("ix_foods_data_quality", "data_quality"),
+        Index("ix_foods_preparation", "preparation"),
+        Index("ix_foods_region", "region"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = mapped_column(String(250))
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     source: Mapped[str] = mapped_column(String(20), default="USER")
     calories: Mapped[float] = mapped_column(Float)
@@ -24,6 +49,25 @@ class Food(Base):
     fat_g: Mapped[float] = mapped_column(Float)
     serving_grams: Mapped[float | None] = mapped_column(Float)
     reference: Mapped[str | None] = mapped_column(String(255))
+    category: Mapped[str | None] = mapped_column(String(100))
+    preparation: Mapped[str | None] = mapped_column(String(100))
+    region: Mapped[str | None] = mapped_column(String(100))
+    data_quality: Mapped[str] = mapped_column(String(20), default="user_provided")
+    nutrient_basis: Mapped[str] = mapped_column(String(20), default="per_100g")
+    source_dataset: Mapped[str | None] = mapped_column(String(80))
+    source_food_id: Mapped[str | None] = mapped_column(String(50))
+    source_url: Mapped[str | None] = mapped_column(String(500))
+    source_version: Mapped[str | None] = mapped_column(String(40))
+    imported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    aliases: Mapped[list | None] = mapped_column(JSON)
+    fiber_g: Mapped[float | None] = mapped_column(Float)
+    sugars_g: Mapped[float | None] = mapped_column(Float)
+    saturated_fat_g: Mapped[float | None] = mapped_column(Float)
+    sodium_mg: Mapped[float | None] = mapped_column(Float)
+    cholesterol_mg: Mapped[float | None] = mapped_column(Float)
+    potassium_mg: Mapped[float | None] = mapped_column(Float)
+    calcium_mg: Mapped[float | None] = mapped_column(Float)
+    iron_mg: Mapped[float | None] = mapped_column(Float)
 
 
 class NutritionTarget(Base):
@@ -41,7 +85,7 @@ class MealEntry(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     food_id: Mapped[int] = mapped_column(ForeignKey("foods.id"))
-    food_name: Mapped[str] = mapped_column(String(100))
+    food_name: Mapped[str] = mapped_column(String(250))
     recorded_on: Mapped[date] = mapped_column(Date, index=True)
     meal: Mapped[str] = mapped_column(String(20))
     grams: Mapped[float] = mapped_column(Float)
