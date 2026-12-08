@@ -350,7 +350,7 @@ def test_food_and_meal_snapshots(client, accounts):
     assert response.json()["sodium_mg"] == 10
     assert (
         client.put(
-            f"/nutrition/foods/{food['id']}", json={**data, "calories": 250}, headers=h
+            f"/nutrition/foods/{food['id']}", json={**data, "calories": 250, "fiber_g": 3}, headers=h
         ).status_code
         == 200
     )
@@ -570,3 +570,48 @@ def test_legacy_demo_foods_are_explicitly_estimated(client, accounts):
     assert foods
     assert all(food["source_dataset"] == "LEGACY_DEMO" for food in foods)
     assert all(food["nutrient_basis"] == "per_100g" for food in foods)
+
+
+def test_missing_food_nutrients_are_not_counted_as_zero(client, accounts):
+    h = accounts[0]
+    complete = client.post(
+        "/nutrition/foods",
+        json={
+            "name": "Food with fiber data",
+            "calories": 100,
+            "protein_g": 5,
+            "carbs_g": 10,
+            "fat_g": 2,
+            "fiber_g": 4,
+        },
+        headers=h,
+    ).json()
+    incomplete = client.post(
+        "/nutrition/foods",
+        json={
+            "name": "Food without fiber data",
+            "calories": 100,
+            "protein_g": 5,
+            "carbs_g": 10,
+            "fat_g": 2,
+        },
+        headers=h,
+    ).json()
+    for food in (complete, incomplete):
+        response = client.post(
+            "/nutrition/meals",
+            json={
+                "food_id": food["id"],
+                "recorded_on": str(date.today()),
+                "meal": "lunch",
+                "grams": 100,
+            },
+            headers=h,
+        )
+        assert response.status_code == 201, response.text
+    summary = client.get(
+        "/nutrition/summary",
+        params={"recorded_on": str(date.today())},
+        headers=h,
+    ).json()
+    assert summary["consumed"]["fiber_g"] is None
