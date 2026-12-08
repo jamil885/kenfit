@@ -20,6 +20,12 @@ import { request } from "../lib/api";
 import { format, mealLabels, numeric, message } from "../lib/utils";
 import type { RootStackParams, Food } from "../types";
 
+const energyMethodLabel: Record<NonNullable<Food["energy_method"]>, string> = {
+  atwater_specific: "Atwater específico",
+  atwater_general: "Atwater general",
+  legacy: "Energía USDA histórica",
+};
+
 const qualityLabel: Record<Food["data_quality"], string> = {
   analytical: "USDA · analítico",
   reference: "USDA · referencia",
@@ -153,6 +159,9 @@ export function AddMealScreen({
               {selected.source_version ? ` · ${selected.source_version}` : ""}
               {selected.category ? ` · ${selected.category}` : ""}
               {selected.preparation ? ` · ${selected.preparation}` : ""}
+              {selected.energy_method
+                ? ` · ${energyMethodLabel[selected.energy_method as keyof typeof energyMethodLabel]}`
+                : ""}
             </Text>
             {selected.data_quality === "estimated" && (
               <Notice>
