@@ -21,7 +21,9 @@ DATASETS = {
     "fndds": ("survey_fndds_food", "USDA_FDC_FNDDS", "calculated"),
 }
 NUTRIENT_KEYS = {
-    "energy": "calories",
+    "energy (atwater general factors)": "calories_general",
+    "energy (atwater specific factors)": "calories_specific",
+    "energy": "calories_legacy",
     "protein": "protein_g",
     "carbohydrate, by difference": "carbs_g",
     "total lipid (fat)": "fat_g",
@@ -35,6 +37,16 @@ NUTRIENT_KEYS = {
     "iron, fe": "iron_mg",
 }
 CORE = ("calories", "protein_g", "carbs_g", "fat_g")
+OPTIONAL_NUTRIENTS = (
+    "fiber_g",
+    "sugars_g",
+    "saturated_fat_g",
+    "sodium_mg",
+    "cholesterol_mg",
+    "potassium_mg",
+    "calcium_mg",
+    "iron_mg",
+)
 
 
 def rows(path):
@@ -73,7 +85,7 @@ def main():
     nutrient_names = {}
     for item in load_optional(folder / "nutrient.csv"):
         key = NUTRIENT_KEYS.get((item.get("name") or "").strip().casefold())
-        if key and (key != "calories" or (item.get("unit_name") or "").upper() == "KCAL"):
+        if key and (key.startswith("calories_") or (item.get("unit_name") or "").upper() in ("G", "MG", "MCG")):
             nutrient_names[item["id"]] = key
 
     categories = {
@@ -128,9 +140,20 @@ def main():
     with SessionLocal() as db:
         for fdc_id, record in foods.items():
             nutrients = record["nutrients"]
+            energy_key = next(
+                (key for key in ("calories_specific", "calories_general", "calories_legacy") if key in nutrients),
+                None,
+            )
+            if energy_key is not None:
+                nutrients["calories"] = nutrients[energy_key]
             if any(key not in nutrients for key in CORE):
                 skipped += 1
                 continue
+            energy_method = {
+                "calories_specific": "atwater_specific",
+                "calories_general": "atwater_general",
+                "calories_legacy": "legacy",
+            }[energy_key]
             values = {
                 "name": record["name"],
                 "owner_id": None,
@@ -146,13 +169,14 @@ def main():
                 "region": record["region"],
                 "data_quality": quality,
                 "nutrient_basis": "per_100g",
+                "energy_method": energy_method,
                 "source_dataset": source_dataset,
                 "source_food_id": fdc_id,
                 "source_url": f"https://fdc.nal.usda.gov/food-details/{fdc_id}/nutrients",
                 "source_version": args.version,
                 "imported_at": now,
                 "aliases": record["aliases"],
-                **{key: nutrients.get(key) for key in NUTRIENT_KEYS.values() if key not in CORE},
+                **{key: nutrients.get(key) for key in OPTIONAL_NUTRIENTS},
             }
             food = db.scalar(
                 select(Food).where(
