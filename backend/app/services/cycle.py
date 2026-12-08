@@ -168,3 +168,48 @@ def get_overview(db: Session, user_id: int, as_of: date | None = None):
         "next_period_start": estimate.next_period_start,
         "notice": estimate.notice,
     }
+
+
+def get_recommendations(db: Session, user_id: int):
+    from app.engine.cycle_adaptation import recommend_cycle_adaptation
+
+    settings = get_settings(db, user_id)
+    if settings is None or not settings.enabled:
+        return {
+            "enabled": False,
+            "training_adjustment": None,
+            "training_message": "Activa KenFit Cycle si deseas recibir recomendaciones.",
+            "nutrition_guidance": [],
+            "based_on": [],
+            "notice": "KenFit Cycle está desactivado. No se modifica tu plan.",
+        }
+
+    overview = get_overview(db, user_id)
+    latest_log = db.scalar(
+        select(CycleDailyLog)
+        .where(
+            CycleDailyLog.user_id == user_id,
+            CycleDailyLog.recorded_on == date.today(),
+        )
+        .limit(1)
+    )
+    suggestion = recommend_cycle_adaptation(
+        energy_level=latest_log.energy_level if latest_log else None,
+        pain_level=latest_log.pain_level if latest_log else None,
+        symptoms=latest_log.symptoms if latest_log else [],
+    )
+    return {
+        "enabled": True,
+        "estimated_phase": overview.get("estimated_phase"),
+        "last_reported_on": latest_log.recorded_on if latest_log else None,
+        **suggestion,
+        "nutrition_guidance": [
+            "Mantén una alimentación suficiente y regular acorde con tu objetivo.",
+            "Hidrátate y elige alimentos que toleres bien; no se cambian calorías ni macros por una fase estimada.",
+        ],
+        "notice": (
+            "La fase es una estimación de calendario, no una medición hormonal. "
+            "Estas sugerencias se basan en tu bienestar reportado y no modifican "
+            "automáticamente tu plan ni sustituyen orientación profesional."
+        ),
+    }
