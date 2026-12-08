@@ -54,6 +54,7 @@ class Food(Base):
     region: Mapped[str | None] = mapped_column(String(100))
     data_quality: Mapped[str] = mapped_column(String(20), default="user_provided")
     nutrient_basis: Mapped[str] = mapped_column(String(20), default="per_100g")
+    energy_method: Mapped[str | None] = mapped_column(String(30))
     source_dataset: Mapped[str | None] = mapped_column(String(80))
     source_food_id: Mapped[str | None] = mapped_column(String(50))
     source_url: Mapped[str | None] = mapped_column(String(500))
