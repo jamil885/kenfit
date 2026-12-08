@@ -8,7 +8,7 @@ from app.models.user import User
 from app.schemas.cycle import (
     CycleDailyLogInput,
     CycleDailyLogResponse,
-    CycleOverviewResponse,
+    CycleOverviewResponse,\n    CycleRecommendationsResponse,
     CyclePeriodInput,
     CyclePeriodResponse,
     CycleSettingsInput,
@@ -40,6 +40,14 @@ def read_overview(
     current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     return service.get_overview(db, current_user.id)
+
+
+
+@router.get("/recommendations", response_model=CycleRecommendationsResponse)
+def read_recommendations(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return service.get_recommendations(db, current_user.id)
 
 
 @router.get("/periods", response_model=list[CyclePeriodResponse])
@@ -117,6 +125,25 @@ def add_daily_log(
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "A daily log for that date already exists") from error
+
+
+@router.patch("/daily-logs/{log_id}", response_model=CycleDailyLogResponse)
+def edit_daily_log(
+    log_id: int,
+    data: CycleDailyLogInput,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        log = service.update_daily_log(
+            db, current_user.id, log_id, data.model_dump()
+        )
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "A daily log for that date already exists") from error
+    if log is None:
+        raise HTTPException(404, "Daily log not found")
+    return log
 
 
 @router.delete("/daily-logs/{log_id}", status_code=status.HTTP_204_NO_CONTENT)
