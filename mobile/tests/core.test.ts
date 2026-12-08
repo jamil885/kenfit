@@ -168,3 +168,20 @@ test("demo log keeps prescription snapshot when recorded", async () => {
   assert.equal(log.results[0]?.prescribed_reps, 8);
   assert.equal(log.results[0]?.reps, 7);
 });
+
+
+test("demo preserves unknown nutrient values and computes remaining macros only", async () => {
+  resetDemo();
+  const summary = (await demoRequest(
+    "/nutrition/summary?recorded_on=" + today(),
+    "GET",
+  )) as DaySummary;
+  assert.equal(summary.consumed.fiber_g, null);
+  assert.equal(summary.remaining?.calories, 1640);
+  assert.deepEqual(Object.keys(summary.remaining || {}).sort(), [
+    "calories",
+    "carbs_g",
+    "fat_g",
+    "protein_g",
+  ]);
+});
