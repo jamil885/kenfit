@@ -39,9 +39,9 @@ The offline importer is backend/app/import_usda_fdc.py. It supports:
 - SR Legacy (--dataset sr_legacy, quality reference)
 - FNDDS (--dataset fndds, quality calculated)
 
-Example, run from backend/ after downloading and extracting one official USDA CSV release:
+For the current Foundation Foods release, use the October 2026 v2 CSV archive (the USDA download page notes that the earlier CSV had a correction on November 19, 2026). Example, run from backend/ after extracting the archive:
 
-    python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10
+    python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2
 
 Optional reviewed Spanish aliases and regional metadata can be provided in a CSV with columns fdc_id,aliases,category,preparation,region. Separate aliases with semicolons. Do not guess translations or preparation states; only add reviewed mappings. A blank template is stored at backend/data/nutrition/food_overrides.template.csv.
 
