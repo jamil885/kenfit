@@ -1,7 +1,8 @@
 """Import an extracted USDA FoodData Central CSV release into KenFit.
 
 Run from backend/: python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10
-The input archive is not copied into the repository. Imports are repeatable by FDC ID.
+Optional localized overrides CSV columns: fdc_id,aliases,category,preparation,region.
+Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
 
 import argparse
@@ -17,6 +18,7 @@ from app.models.nutrition import Food
 DATASETS = {
     "foundation": ("foundation_food", "USDA_FDC_FOUNDATION", "analytical"),
     "sr_legacy": ("sr_legacy_food", "USDA_FDC_SR_LEGACY", "reference"),
+    "fndds": ("survey_fndds_food", "USDA_FDC_FNDDS", "calculated"),
 }
 NUTRIENT_KEYS = {
     "energy": "calories",
@@ -60,6 +62,7 @@ def main():
     parser.add_argument("csv_directory", type=Path)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--version", required=True, help="USDA release label, e.g. 2026-10")
+    parser.add_argument("--overrides", type=Path, help="Optional reviewed Spanish aliases and regional metadata CSV")
     parser.add_argument("--batch-size", type=int, default=500)
     args = parser.parse_args()
     if args.batch_size < 1 or args.batch_size > 5000:
@@ -83,6 +86,18 @@ def main():
         if grams and grams > 0 and item.get("fdc_id") not in portions:
             portions[item["fdc_id"]] = grams
 
+    overrides = {}
+    if args.overrides:
+        for item in rows(args.overrides):
+            fdc_id = str(item.get("fdc_id") or "").strip()
+            if fdc_id:
+                overrides[fdc_id] = {
+                    "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
+                    "category": (item.get("category") or "").strip() or None,
+                    "preparation": (item.get("preparation") or "").strip() or None,
+                    "region": (item.get("region") or "").strip() or None,
+                }
+
     foods = {}
     for item in load_optional(folder / "food.csv"):
         if (item.get("data_type") or "").strip().casefold() != expected_type:
@@ -90,9 +105,13 @@ def main():
         fdc_id = str(item.get("fdc_id") or "").strip()
         name = (item.get("description") or "").strip()
         if fdc_id and name:
+            override = overrides.get(fdc_id, {})
             foods[fdc_id] = {
                 "name": name[:250],
-                "category": categories.get(str(item.get("food_category_id") or "")),
+                "category": override.get("category") or categories.get(str(item.get("food_category_id") or "")),
+                "preparation": override.get("preparation"),
+                "region": override.get("region"),
+                "aliases": override.get("aliases") or None,
                 "nutrients": {},
             }
 
@@ -102,7 +121,6 @@ def main():
         if fdc_id in foods and key:
             amount = number(item.get("amount"))
             if amount is not None and amount >= 0:
-                # Preserve the first source value for duplicate nutrient methods.
                 foods[fdc_id]["nutrients"].setdefault(key, amount)
 
     now = datetime.now(timezone.utc)
@@ -124,8 +142,8 @@ def main():
                 "serving_grams": portions.get(fdc_id),
                 "reference": "USDA FoodData Central",
                 "category": record["category"],
-                "preparation": None,
-                "region": None,
+                "preparation": record["preparation"],
+                "region": record["region"],
                 "data_quality": quality,
                 "nutrient_basis": "per_100g",
                 "source_dataset": source_dataset,
@@ -133,7 +151,7 @@ def main():
                 "source_url": f"https://fdc.nal.usda.gov/food-details/{fdc_id}/nutrients",
                 "source_version": args.version,
                 "imported_at": now,
-                "aliases": None,
+                "aliases": record["aliases"],
                 **{key: nutrients.get(key) for key in NUTRIENT_KEYS.values() if key not in CORE},
             }
             food = db.scalar(
