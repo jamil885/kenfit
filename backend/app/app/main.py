@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 import app.models  # Register complete SQLAlchemy metadata.
 from app.api.routes import (
     auth,
+    cycle,
     exercise,
     fitness_profile,
     history,
@@ -34,6 +35,7 @@ app.add_middleware(
 )
 for module in (
     auth,
+    cycle,
     fitness_profile,
     exercise,
     workouts,
