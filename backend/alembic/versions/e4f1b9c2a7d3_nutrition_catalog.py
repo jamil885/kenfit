@@ -18,6 +18,7 @@ def upgrade():
         batch_op.add_column(sa.Column("region", sa.String(100), nullable=True))
         batch_op.add_column(sa.Column("data_quality", sa.String(20), nullable=False, server_default="estimated"))
         batch_op.add_column(sa.Column("nutrient_basis", sa.String(20), nullable=False, server_default="per_100g"))
+        batch_op.add_column(sa.Column("energy_method", sa.String(30), nullable=True))
         batch_op.add_column(sa.Column("source_dataset", sa.String(80), nullable=True))
         batch_op.add_column(sa.Column("source_food_id", sa.String(50), nullable=True))
         batch_op.add_column(sa.Column("source_url", sa.String(500), nullable=True))
@@ -91,7 +92,7 @@ def downgrade():
             "iron_mg", "calcium_mg", "potassium_mg", "cholesterol_mg", "sodium_mg",
             "saturated_fat_g", "sugars_g", "fiber_g", "aliases", "imported_at",
             "source_version", "source_url", "source_food_id", "source_dataset",
-            "nutrient_basis", "data_quality", "region", "preparation", "category",
+            "energy_method", "nutrient_basis", "data_quality", "region", "preparation", "category",
         ):
             batch_op.drop_column(column)
         batch_op.alter_column("name", existing_type=sa.String(250), type_=sa.String(100), existing_nullable=False)
