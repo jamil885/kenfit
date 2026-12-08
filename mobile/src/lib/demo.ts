@@ -103,43 +103,52 @@ export function resetDemo() {
       ).flat(),
     },
   ];
+  const demoFood = (
+    id: number,
+    name: string,
+    calories: number,
+    protein_g: number,
+    carbs_g: number,
+    fat_g: number,
+    serving_grams: number,
+    category: string,
+    preparation: string,
+    aliases: string[],
+  ): Food => ({
+    id,
+    name,
+    calories,
+    protein_g,
+    carbs_g,
+    fat_g,
+    serving_grams,
+    owner_id: null,
+    source: "SYSTEM",
+    reference: "Dato aproximado de demostración",
+    category,
+    preparation,
+    region: null,
+    data_quality: "estimated",
+    nutrient_basis: "per_100g",
+    source_dataset: "LEGACY_DEMO",
+    source_food_id: null,
+    source_url: null,
+    source_version: null,
+    imported_at: null,
+    aliases,
+    fiber_g: null,
+    sugars_g: null,
+    saturated_fat_g: null,
+    sodium_mg: null,
+    cholesterol_mg: null,
+    potassium_mg: null,
+    calcium_mg: null,
+    iron_mg: null,
+  });
   foods = [
-    {
-      id: 1,
-      name: "Arroz blanco, cocido",
-      calories: 130,
-      protein_g: 2.7,
-      carbs_g: 28.2,
-      fat_g: 0.3,
-      serving_grams: 150,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
-    {
-      id: 2,
-      name: "Pechuga de pollo, cocida",
-      calories: 165,
-      protein_g: 31,
-      carbs_g: 0,
-      fat_g: 3.6,
-      serving_grams: 100,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
-    {
-      id: 3,
-      name: "Banana",
-      calories: 89,
-      protein_g: 1.1,
-      carbs_g: 22.8,
-      fat_g: 0.3,
-      serving_grams: 100,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
+    demoFood(1, "Arroz blanco, cocido", 130, 2.7, 28.2, 0.3, 150, "Cereales", "cocido", ["arroz"]),
+    demoFood(2, "Pechuga de pollo, cocida", 165, 31, 0, 3.6, 100, "Carnes", "cocido", ["pollo"]),
+    demoFood(3, "Banana", 89, 1.1, 22.8, 0.3, 100, "Frutas", "crudo", ["guineo", "banano"]),
   ];
   target = { calories: 2000, protein_g: 125, carbs_g: 225, fat_g: 66.7 };
   meals = [
@@ -369,12 +378,37 @@ export async function demoRequest(
         id: ++counter,
         source: "USER",
         owner_id: 1,
+        category: body.category ?? null,
+        preparation: body.preparation ?? null,
+        region: body.region ?? null,
+        data_quality: "user_provided",
+        nutrient_basis: "per_100g",
+        source_dataset: "USER_ENTRY",
+        source_food_id: null,
+        source_url: null,
+        source_version: null,
+        imported_at: null,
+        aliases: body.aliases ?? null,
+        fiber_g: body.fiber_g ?? null,
+        sugars_g: body.sugars_g ?? null,
+        saturated_fat_g: body.saturated_fat_g ?? null,
+        sodium_mg: body.sodium_mg ?? null,
+        cholesterol_mg: body.cholesterol_mg ?? null,
+        potassium_mg: body.potassium_mg ?? null,
+        calcium_mg: body.calcium_mg ?? null,
+        iron_mg: body.iron_mg ?? null,
       } as Food;
       foods.push(food);
       return food;
     }
     const search = url.searchParams.get("search")?.toLowerCase() || "";
-    return page(foods.filter((f) => f.name.toLowerCase().includes(search)));
+    return page(
+      foods.filter(
+        (f) =>
+          f.name.toLowerCase().includes(search) ||
+          (f.aliases || []).some((alias) => alias.toLowerCase().includes(search)),
+      ),
+    );
   }
   if (path === "/nutrition/targets") {
     if (method === "PUT") target = body as Macros;
