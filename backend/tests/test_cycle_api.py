@@ -180,3 +180,28 @@ def test_disabling_cycle_stops_recommendations_and_data_can_be_erased(client, cy
     assert erased.status_code == 204
     assert client.get("/cycle/settings", headers=cycle_user).json() is None
     assert client.get("/cycle/periods", headers=cycle_user).json() == []
+
+
+def test_estimated_phase_alone_never_changes_training_recommendation(
+    client, cycle_user
+):
+    client.put(
+        "/cycle/settings",
+        headers=cycle_user,
+        json={
+            "enabled": True,
+            "average_cycle_length": 28,
+            "average_period_length": 5,
+        },
+    )
+    client.post(
+        "/cycle/periods",
+        headers=cycle_user,
+        json={"start_date": (date.today() - timedelta(days=10)).isoformat()},
+    )
+
+    result = client.get("/cycle/recommendations", headers=cycle_user)
+    assert result.status_code == 200
+    assert result.json()["estimated_phase"] == "follicular_estimated"
+    assert result.json()["training_adjustment"] == "flexible"
+    assert result.json()["based_on"] == []
