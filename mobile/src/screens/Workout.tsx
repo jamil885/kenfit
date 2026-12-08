@@ -249,8 +249,8 @@ export function WorkoutScreen({
                 onPress={() => navigation.navigate("Cycle")}
               />
               <Text style={styles.caption}>
-                Esta sugerencia no modifica automáticamente los ejercicios ni
-                tu objetivo. Tú decides cómo continuar.
+                Esta sugerencia no modifica automáticamente los ejercicios ni tu
+                objetivo. Tú decides cómo continuar.
               </Text>
             </Card>
           )}
