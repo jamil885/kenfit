@@ -16,7 +16,6 @@ import {
 } from "../components/ui";
 import { request } from "../lib/api";
 import { today, displayDate, message } from "../lib/utils";
-import { colors as c } from "../theme";
 import type {
   RootStackParams,
   CycleSettings,
@@ -27,7 +26,7 @@ import type {
 } from "../types";
 
 const symptomOptions = [
-  ["cramps", "Có and/or cramps"],
+  ["cramps", "Cólicos"],
   ["headache", "Dolor de cabeza"],
   ["bloating", "Hinchazón"],
   ["fatigue", "Fatiga"],
