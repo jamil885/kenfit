@@ -176,7 +176,9 @@ export function AddMealScreen({
               </Notice>
             )}
             {selected.reference && (
-              <Text style={styles.caption}>Referencia: {selected.reference}</Text>
+              <Text style={styles.caption}>
+                Referencia: {selected.reference}
+              </Text>
             )}
             {selected.source_url && (
               <Button
