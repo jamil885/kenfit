@@ -25,7 +25,8 @@ import {
 } from "../lib/utils";
 export function ProfileScreen() {
   const { user, profile, saveProfile, signOut } = useSession();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const [step, setStep] = useState(profile ? 2 : 0),
     [birth, setBirth] = useState(profile?.birth_date || ""),
     [gender, setGender] = useState(profile?.gender || "");
