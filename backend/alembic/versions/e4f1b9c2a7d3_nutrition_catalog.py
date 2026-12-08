@@ -50,8 +50,9 @@ def upgrade():
         batch_op.create_index("uq_food_source_record", ["source_dataset", "source_food_id"], unique=True)
 
     op.execute(
-        "UPDATE foods SET source_dataset = CASE WHEN source = 'SYSTEM' "
-        "THEN 'LEGACY_DEMO' ELSE 'USER_ENTRY' END "
+        "UPDATE foods SET "
+        "data_quality = CASE WHEN source = 'SYSTEM' THEN 'estimated' ELSE 'user_provided' END, "
+        "source_dataset = CASE WHEN source = 'SYSTEM' THEN 'LEGACY_DEMO' ELSE 'USER_ENTRY' END "
         "WHERE source_dataset IS NULL"
     )
     with op.batch_alter_table("meal_entries") as batch_op:
