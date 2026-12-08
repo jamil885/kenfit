@@ -49,7 +49,7 @@ EXERCISES = [
         "Use controlled shoulder circles without forcing the range.",
     ),
 ]
-# Representative demo values per 100g; not a verified production nutrition database.
+# Temporary demo values per 100 g. Kept explicitly estimated until replaced by sourced records.
 FOODS = [
     ("White rice, cooked", 130, 2.7, 28.2, 0.3, 150),
     ("Chicken breast, cooked", 165, 31, 0, 3.6, 100),
@@ -110,7 +110,10 @@ def seed(db):
                     serving_grams=serving,
                     owner_id=None,
                     source="SYSTEM",
-                    reference="Demo approximate values; verify against food label or USDA before production",
+                    reference="Temporary demo value; replace with a traceable food composition record",
+                    data_quality="estimated",
+                    nutrient_basis="per_100g",
+                    source_dataset="LEGACY_DEMO",
                 )
             )
     db.flush()
