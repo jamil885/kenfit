@@ -135,6 +135,7 @@ export type Food = Macros &
       | "estimated"
       | "user_provided";
     nutrient_basis: string;
+    energy_method: string | null;
     source_dataset: string | null;
     source_food_id: string | null;
     source_url: string | null;
