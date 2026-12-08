@@ -336,6 +336,8 @@ def test_food_and_meal_snapshots(client, accounts):
         "carbs_g": 30,
         "fat_g": 4,
         "serving_grams": 50,
+        "fiber_g": 2,
+        "sodium_mg": 10,
     }
     food = client.post("/nutrition/foods", json=data, headers=h).json()
     assert client.get(f"/nutrition/foods/{food['id']}", headers=other).status_code == 404
@@ -344,6 +346,8 @@ def test_food_and_meal_snapshots(client, accounts):
     assert response.status_code == 201, response.text
     assert response.json()["grams"] == 100
     assert response.json()["calories"] == 200
+    assert response.json()["fiber_g"] == 2
+    assert response.json()["sodium_mg"] == 10
     assert (
         client.put(
             f"/nutrition/foods/{food['id']}", json={**data, "calories": 250}, headers=h
@@ -354,6 +358,8 @@ def test_food_and_meal_snapshots(client, accounts):
         "/nutrition/summary", params={"recorded_on": str(date.today())}, headers=h
     ).json()
     assert summary["consumed"]["calories"] == 200
+    assert summary["consumed"]["fiber_g"] == 2
+    assert summary["consumed"]["sodium_mg"] == 10
     assert (
         client.delete(f"/nutrition/meals/{response.json()['id']}", headers=other).status_code == 404
     )
