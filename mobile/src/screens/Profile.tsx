@@ -1,8 +1,5 @@
 import { DeleteAccount } from "../components/DeleteAccount";
 import { useState } from "react";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParams } from "../types";
 import { Text, View } from "react-native";
 import {
   Screen,
@@ -25,8 +22,6 @@ import {
 } from "../lib/utils";
 export function ProfileScreen() {
   const { user, profile, saveProfile, signOut } = useSession();
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const [step, setStep] = useState(profile ? 2 : 0),
     [birth, setBirth] = useState(profile?.birth_date || ""),
     [gender, setGender] = useState(profile?.gender || "");
@@ -258,11 +253,6 @@ export function ProfileScreen() {
           }}
         />
       )}
-      <Button
-        title="KenFit Cycle · seguimiento opcional"
-        secondary
-        onPress={() => navigation.navigate("Cycle")}
-      />
       <Button
         title="Cerrar sesión"
         secondary
