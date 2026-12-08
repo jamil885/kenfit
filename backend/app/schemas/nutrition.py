@@ -13,6 +13,18 @@ class Macros(Schema):
     fat_g: float = Field(ge=0, le=1000)
 
 
+
+class NutrientTotals(Macros):
+    fiber_g: float | None
+    sugars_g: float | None
+    saturated_fat_g: float | None
+    sodium_mg: float | None
+    cholesterol_mg: float | None
+    potassium_mg: float | None
+    calcium_mg: float | None
+    iron_mg: float | None
+
+
 class FoodCreate(Macros):
     name: str = Field(min_length=2, max_length=250)
     serving_grams: float | None = Field(default=None, gt=0, le=10000)
@@ -81,11 +93,19 @@ class MealResponse(Macros):
     recorded_on: date
     meal: str
     grams: float
+    fiber_g: float | None
+    sugars_g: float | None
+    saturated_fat_g: float | None
+    sodium_mg: float | None
+    cholesterol_mg: float | None
+    potassium_mg: float | None
+    calcium_mg: float | None
+    iron_mg: float | None
 
 
 class DaySummary(Schema):
     recorded_on: date
-    consumed: Macros
+    consumed: NutrientTotals
     target: Macros | None
     remaining: dict[str, float] | None
     entries: list[MealResponse]
