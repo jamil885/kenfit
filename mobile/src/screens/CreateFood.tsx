@@ -64,8 +64,7 @@ export function CreateFoodScreen({
           sodium_mg: optionalNumber(sodium, "Sodio", 0, 100000) ?? null,
           cholesterol_mg:
             optionalNumber(cholesterol, "Colesterol", 0, 10000) ?? null,
-          potassium_mg:
-            optionalNumber(potassium, "Potasio", 0, 100000) ?? null,
+          potassium_mg: optionalNumber(potassium, "Potasio", 0, 100000) ?? null,
           calcium_mg: optionalNumber(calcium, "Calcio", 0, 100000) ?? null,
           iron_mg: optionalNumber(iron, "Hierro", 0, 10000) ?? null,
         },

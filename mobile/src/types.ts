@@ -116,33 +116,41 @@ export type FoodNutrients = {
   calcium_mg: number | null;
   iron_mg: number | null;
 };
-export type Food = Macros & FoodNutrients & {
-  id: number;
-  name: string;
-  source: string;
-  owner_id: number | null;
-  serving_grams: number | null;
-  reference: string | null;
-  category: string | null;
-  preparation: string | null;
-  region: string | null;
-  data_quality: "analytical" | "reference" | "calculated" | "label" | "estimated" | "user_provided";
-  nutrient_basis: string;
-  source_dataset: string | null;
-  source_food_id: string | null;
-  source_url: string | null;
-  source_version: string | null;
-  imported_at: string | null;
-  aliases: string[] | null;
-};
-export type Meal = Macros & Partial<FoodNutrients> & {
-  id: number;
-  food_id: number;
-  food_name: string;
-  recorded_on: string;
-  meal: string;
-  grams: number;
-};
+export type Food = Macros &
+  FoodNutrients & {
+    id: number;
+    name: string;
+    source: string;
+    owner_id: number | null;
+    serving_grams: number | null;
+    reference: string | null;
+    category: string | null;
+    preparation: string | null;
+    region: string | null;
+    data_quality:
+      | "analytical"
+      | "reference"
+      | "calculated"
+      | "label"
+      | "estimated"
+      | "user_provided";
+    nutrient_basis: string;
+    source_dataset: string | null;
+    source_food_id: string | null;
+    source_url: string | null;
+    source_version: string | null;
+    imported_at: string | null;
+    aliases: string[] | null;
+  };
+export type Meal = Macros &
+  Partial<FoodNutrients> & {
+    id: number;
+    food_id: number;
+    food_name: string;
+    recorded_on: string;
+    meal: string;
+    grams: number;
+  };
 export type DaySummary = {
   recorded_on: string;
   consumed: Macros & FoodNutrients;

@@ -162,8 +162,8 @@ export function AddMealScreen({
             )}
             {selected.data_quality === "user_provided" && (
               <Notice>
-                Alimento personalizado. Comprueba que los datos coincidan con
-                su etiqueta o fuente original.
+                Alimento personalizado. Comprueba que los datos coincidan con su
+                etiqueta o fuente original.
               </Notice>
             )}
             {[

@@ -147,9 +147,34 @@ export function resetDemo() {
     iron_mg: null,
   });
   foods = [
-    demoFood(1, "Arroz blanco, cocido", 130, 2.7, 28.2, 0.3, 150, "Cereales", "cocido", ["arroz"]),
-    demoFood(2, "Pechuga de pollo, cocida", 165, 31, 0, 3.6, 100, "Carnes", "cocido", ["pollo"]),
-    demoFood(3, "Banana", 89, 1.1, 22.8, 0.3, 100, "Frutas", "crudo", ["guineo", "banano"]),
+    demoFood(
+      1,
+      "Arroz blanco, cocido",
+      130,
+      2.7,
+      28.2,
+      0.3,
+      150,
+      "Cereales",
+      "cocido",
+      ["arroz"],
+    ),
+    demoFood(
+      2,
+      "Pechuga de pollo, cocida",
+      165,
+      31,
+      0,
+      3.6,
+      100,
+      "Carnes",
+      "cocido",
+      ["pollo"],
+    ),
+    demoFood(3, "Banana", 89, 1.1, 22.8, 0.3, 100, "Frutas", "crudo", [
+      "guineo",
+      "banano",
+    ]),
   ];
   target = { calories: 2000, protein_g: 125, carbs_g: 225, fat_g: 66.7 };
   meals = [
@@ -407,7 +432,9 @@ export async function demoRequest(
       foods.filter(
         (f) =>
           f.name.toLowerCase().includes(search) ||
-          (f.aliases || []).some((alias) => alias.toLowerCase().includes(search)),
+          (f.aliases || []).some((alias) =>
+            alias.toLowerCase().includes(search),
+          ),
       ),
     );
   }
@@ -440,12 +467,19 @@ export async function demoRequest(
       fiber_g: food.fiber_g === null ? null : (food.fiber_g * grams) / 100,
       sugars_g: food.sugars_g === null ? null : (food.sugars_g * grams) / 100,
       saturated_fat_g:
-        food.saturated_fat_g === null ? null : (food.saturated_fat_g * grams) / 100,
-      sodium_mg: food.sodium_mg === null ? null : (food.sodium_mg * grams) / 100,
+        food.saturated_fat_g === null
+          ? null
+          : (food.saturated_fat_g * grams) / 100,
+      sodium_mg:
+        food.sodium_mg === null ? null : (food.sodium_mg * grams) / 100,
       cholesterol_mg:
-        food.cholesterol_mg === null ? null : (food.cholesterol_mg * grams) / 100,
-      potassium_mg: food.potassium_mg === null ? null : (food.potassium_mg * grams) / 100,
-      calcium_mg: food.calcium_mg === null ? null : (food.calcium_mg * grams) / 100,
+        food.cholesterol_mg === null
+          ? null
+          : (food.cholesterol_mg * grams) / 100,
+      potassium_mg:
+        food.potassium_mg === null ? null : (food.potassium_mg * grams) / 100,
+      calcium_mg:
+        food.calcium_mg === null ? null : (food.calcium_mg * grams) / 100,
       iron_mg: food.iron_mg === null ? null : (food.iron_mg * grams) / 100,
     };
     meals.push(meal);
