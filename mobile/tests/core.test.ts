@@ -169,7 +169,6 @@ test("demo log keeps prescription snapshot when recorded", async () => {
   assert.equal(log.results[0]?.reps, 7);
 });
 
-
 test("demo preserves unknown nutrient values and computes remaining macros only", async () => {
   resetDemo();
   const summary = (await demoRequest(
