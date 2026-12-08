@@ -36,11 +36,11 @@ def list_periods(db: Session, user_id: int):
 
 def _validate_period_overlap(db: Session, user_id: int, start_date: date, end_date: date | None, exclude_id: int | None = None):
     periods = db.scalars(select(CyclePeriod).where(CyclePeriod.user_id == user_id))
-    new_end = end_date or date.max
+    new_end = end_date or start_date
     for period in periods:
         if period.id == exclude_id:
             continue
-        old_end = period.end_date or date.max
+        old_end = period.end_date or period.start_date
         if start_date <= old_end and period.start_date <= new_end:
             raise ValueError("Period dates overlap an existing record")
 
