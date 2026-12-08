@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import String, cast, func, or_, select
 
 from app.models.fitness_profile import FitnessProfile
 from app.models.nutrition import Food, MealEntry, NutritionTarget
@@ -21,17 +21,50 @@ def get_food(db, food_id, user_id):
     return obj
 
 
-def list_foods(db, user_id, offset=0, limit=50, search=None):
+def list_foods(
+    db,
+    user_id,
+    offset=0,
+    limit=50,
+    search=None,
+    category=None,
+    preparation=None,
+    data_quality=None,
+    region=None,
+):
     stmt = select(Food).where(or_(Food.owner_id == user_id, Food.source == "SYSTEM"))
     if search:
+        term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
         stmt = stmt.where(
-            Food.name.ilike("%" + search.replace("%", "\\%").replace("_", "\\_") + "%", escape="\\")
+            or_(
+                Food.name.ilike(term, escape="\\"),
+                cast(Food.aliases, String).ilike(term, escape="\\"),
+            )
         )
-    return list(db.scalars(stmt.order_by(Food.id).offset(offset).limit(limit)))
+    if category:
+        stmt = stmt.where(Food.category.ilike(category))
+    if preparation:
+        stmt = stmt.where(Food.preparation.ilike(preparation))
+    if data_quality:
+        stmt = stmt.where(Food.data_quality == data_quality)
+    if region:
+        stmt = stmt.where(Food.region.ilike("%" + region.replace("%", "\\%") + "%", escape="\\"))
+    return list(db.scalars(stmt.order_by(func.lower(Food.name), Food.id).offset(offset).limit(limit)))
 
 
 def create_food(db, data, user_id):
-    return save(db, Food(**data.model_dump(), owner_id=user_id, source="USER"))
+    values = data.model_dump()
+    return save(
+        db,
+        Food(
+            **values,
+            owner_id=user_id,
+            source="USER",
+            data_quality="user_provided",
+            nutrient_basis="per_100g",
+            source_dataset="USER_ENTRY",
+        ),
+    )
 
 
 def update_food(db, food_id, data, user_id):
@@ -40,6 +73,9 @@ def update_food(db, food_id, data, user_id):
         raise HTTPException(403, "Platform food is read only")
     for k, v in data.model_dump().items():
         setattr(obj, k, v)
+    obj.data_quality = "user_provided"
+    obj.nutrient_basis = "per_100g"
+    obj.source_dataset = "USER_ENTRY"
     return save(db, obj)
 
 
