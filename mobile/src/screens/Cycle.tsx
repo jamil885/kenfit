@@ -207,6 +207,10 @@ export function CycleScreen({
                 setPain("0");
                 setPeriodStart("");
                 setPeriodEnd("");
+                cache.removeQueries({ queryKey: ["cycle", "overview"] });
+                cache.removeQueries({ queryKey: ["cycle", "periods"] });
+                cache.removeQueries({ queryKey: ["cycle", "logs"] });
+                cache.removeQueries({ queryKey: ["cycle", "recommendations"] });
                 await invalidate();
               })
               .catch((e) => setError(message(e)))
