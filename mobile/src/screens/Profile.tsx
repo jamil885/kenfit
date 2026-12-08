@@ -1,5 +1,5 @@
 import { DeleteAccount } from "../components/DeleteAccount";
-import { useState } from "react";
+import { useState } from "react";\nimport { useNavigation } from "@react-navigation/native";\nimport type { NativeStackNavigationProp } from "@react-navigation/native-stack";\nimport type { RootStackParams } from "../types";
 import { Text, View } from "react-native";
 import {
   Screen,
@@ -21,7 +21,7 @@ import {
   message,
 } from "../lib/utils";
 export function ProfileScreen() {
-  const { user, profile, saveProfile, signOut } = useSession();
+  const { user, profile, saveProfile, signOut } = useSession();\n  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const [step, setStep] = useState(profile ? 2 : 0),
     [birth, setBirth] = useState(profile?.birth_date || ""),
     [gender, setGender] = useState(profile?.gender || "");
