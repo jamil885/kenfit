@@ -152,7 +152,7 @@ export type RootStackParams = {
   CreateFood: undefined;
   LogDetail: { logId: number };
   CreateWorkout: { workoutId?: number } | undefined;
-  CreateExercise: undefined;
+  CreateExercise: undefined;\n  Cycle: undefined;
 };
 export type TabParams = {
   Home: undefined;
