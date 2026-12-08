@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
@@ -14,15 +14,34 @@ class Macros(Schema):
 
 
 class FoodCreate(Macros):
-    name: str = Field(min_length=2, max_length=100)
+    name: str = Field(min_length=2, max_length=250)
     serving_grams: float | None = Field(default=None, gt=0, le=10000)
     reference: str | None = Field(default=None, max_length=255)
+    category: str | None = Field(default=None, max_length=100)
+    preparation: str | None = Field(default=None, max_length=100)
+    region: str | None = Field(default=None, max_length=100)
+    aliases: list[str] | None = Field(default=None, max_length=20)
+    fiber_g: float | None = Field(default=None, ge=0, le=1000)
+    sugars_g: float | None = Field(default=None, ge=0, le=1000)
+    saturated_fat_g: float | None = Field(default=None, ge=0, le=1000)
+    sodium_mg: float | None = Field(default=None, ge=0, le=100000)
+    cholesterol_mg: float | None = Field(default=None, ge=0, le=10000)
+    potassium_mg: float | None = Field(default=None, ge=0, le=100000)
+    calcium_mg: float | None = Field(default=None, ge=0, le=100000)
+    iron_mg: float | None = Field(default=None, ge=0, le=10000)
 
 
 class FoodResponse(FoodCreate):
     id: int
     source: str
     owner_id: int | None
+    data_quality: str
+    nutrient_basis: str
+    source_dataset: str | None
+    source_food_id: str | None
+    source_url: str | None
+    source_version: str | None
+    imported_at: datetime | None
 
 
 class TargetCreate(Macros):
