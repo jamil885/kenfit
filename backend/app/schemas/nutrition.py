@@ -49,6 +49,7 @@ class FoodResponse(FoodCreate):
     owner_id: int | None
     data_quality: str
     nutrient_basis: str
+    energy_method: str | None
     source_dataset: str | None
     source_food_id: str | None
     source_url: str | None
