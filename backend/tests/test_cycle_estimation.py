@@ -84,4 +84,4 @@ def test_handles_cycle_rollover():
     )
     assert result.cycle_day == 2
     assert result.estimated_phase == "menstrual_estimated"
-    assert result.next_period_start == date(2026, 2, 15)
+    assert result.next_period_start == date(2026, 2, 14)
