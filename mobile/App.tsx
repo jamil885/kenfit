@@ -25,7 +25,8 @@ import { TargetsScreen } from "./src/screens/Targets";
 import { CreateFoodScreen } from "./src/screens/CreateFood";
 import { LogDetailScreen } from "./src/screens/LogDetail";
 import { CreateWorkoutScreen } from "./src/screens/CreateWorkout";
-import { CreateExerciseScreen } from "./src/screens/CreateExercise";\nimport { CycleScreen } from "./src/screens/Cycle";
+import { CreateExerciseScreen } from "./src/screens/CreateExercise";
+import { CycleScreen } from "./src/screens/Cycle";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -200,6 +201,11 @@ function Navigation() {
           name="CreateWorkout"
           component={CreateWorkoutScreen}
           options={{ title: "Crear sesión" }}
+        />
+        <Stack.Screen
+          name="Cycle"
+          component={CycleScreen}
+          options={{ title: "KenFit Cycle" }}
         />
         <Stack.Screen
           name="CreateExercise"
