@@ -1,5 +1,5 @@
-from app.models.cycle import CycleDailyLog, CyclePeriod, CycleSettings
 from app.models.account import AuthRateLimit, PasswordReset
+from app.models.cycle import CycleDailyLog, CyclePeriod, CycleSettings
 from app.models.discipline import Discipline
 from app.models.exercise import Exercise
 from app.models.exercise_muscle import ExerciseMuscle
