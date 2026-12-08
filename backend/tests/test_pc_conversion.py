@@ -76,7 +76,7 @@ def test_pc_conversion_dry_run_commit_and_sequences():
     archive = report["archive_schema"]
     try:
         with engine.begin() as conn:
-            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "c8f3a1d92e70"
+            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "e4f1b9c2a7d3"
             assert (
                 conn.scalar(sa.text("SELECT password_hash FROM users WHERE id=10"))
                 == "retained-hash"
