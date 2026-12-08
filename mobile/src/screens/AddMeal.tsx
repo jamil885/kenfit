@@ -175,6 +175,16 @@ export function AddMealScreen({
                 etiqueta o fuente original.
               </Notice>
             )}
+            {selected.reference && (
+              <Text style={styles.caption}>Referencia: {selected.reference}</Text>
+            )}
+            {selected.source_url && (
+              <Button
+                title="Consultar fuente original"
+                secondary
+                onPress={() => void Linking.openURL(selected.source_url!)}
+              />
+            )}
             {[
               ["Fibra", selected.fiber_g, "g"],
               ["Azúcares", selected.sugars_g, "g"],
