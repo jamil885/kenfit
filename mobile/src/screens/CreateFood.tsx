@@ -27,6 +27,7 @@ export function CreateFoodScreen({
     [category, setCategory] = useState(""),
     [preparation, setPreparation] = useState(""),
     [region, setRegion] = useState(""),
+    [aliases, setAliases] = useState(""),
     [fiber, setFiber] = useState(""),
     [sugars, setSugars] = useState(""),
     [saturatedFat, setSaturatedFat] = useState(""),
@@ -57,6 +58,9 @@ export function CreateFoodScreen({
           category: category.trim() || null,
           preparation: preparation.trim() || null,
           region: region.trim() || null,
+          aliases: aliases.trim()
+            ? aliases.split(",").map((alias) => alias.trim()).filter(Boolean).slice(0, 20)
+            : null,
           fiber_g: optionalNumber(fiber, "Fibra", 0, 1000) ?? null,
           sugars_g: optionalNumber(sugars, "Azúcares", 0, 1000) ?? null,
           saturated_fat_g:
@@ -192,6 +196,12 @@ export function CreateFoodScreen({
         value={region}
         onChangeText={setRegion}
         maxLength={100}
+      />
+      <Field
+        label="Nombres alternativos, separados por comas"
+        value={aliases}
+        onChangeText={setAliases}
+        maxLength={500}
       />
       <Field
         label="Fuente o referencia, opcional"
