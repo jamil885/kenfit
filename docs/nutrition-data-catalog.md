@@ -24,7 +24,7 @@ Build a traceable, extensible food catalog with international coverage and prior
 
 - Keep source for ownership/visibility (SYSTEM or USER); provenance is stored separately.
 - source_dataset + source_food_id identify an external record and are protected by a unique index, making imports repeatable.
-- Provenance includes source URL, dataset release, import timestamp, data-quality class, and nutrient basis.
+- Provenance includes source URL, dataset release, import timestamp, data-quality class, nutrient basis, and the calorie-energy method used where the source exposes it.
 - Nutrient basis is explicit (per_100g). Values are normalized to 100 g of edible food where the source defines that basis.
 - Data quality values: analytical, reference, calculated, label, estimated, and user_provided.
 - Optional nutrients: fiber, total sugars, saturated fat, sodium, cholesterol, potassium, calcium, and iron. A missing value stays null; it is not converted to zero.
@@ -48,6 +48,7 @@ Optional reviewed Spanish aliases and regional metadata can be provided in a CSV
 The importer:
 - reads the extracted CSVs offline (no runtime USDA API key or dependency);
 - requires calories, protein, carbohydrate, and fat to be present, and skips records missing any core value rather than substituting zero;
+- for Foundation Foods, prefers Atwater specific energy (nutrient 2048), then Atwater general energy (2047); for legacy records it uses Energy (1008). The selected method is stored on the food record;
 - stores other nutrients as nullable values;
 - uses the source food ID rather than name matching;
 - updates only records owned by that USDA dataset and is idempotent by source ID;
