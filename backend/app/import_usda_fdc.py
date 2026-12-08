@@ -38,7 +38,7 @@ CORE = ("calories", "protein_g", "carbs_g", "fat_g")
 
 
 def rows(path):
-    with path.open(encoding="utf-8-sig", newline="") as handle:
+    with path.open(encoding="latin-1", newline="") as handle:
         yield from csv.DictReader(handle)
 
 
