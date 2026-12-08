@@ -8,6 +8,7 @@ import type {
   Weight,
   WorkoutLog,
   Macros,
+  FoodNutrients,
   LogInput,
   SetInput,
 } from "../types";
@@ -436,6 +437,16 @@ export async function demoRequest(
       protein_g: (food.protein_g * grams) / 100,
       carbs_g: (food.carbs_g * grams) / 100,
       fat_g: (food.fat_g * grams) / 100,
+      fiber_g: food.fiber_g === null ? null : (food.fiber_g * grams) / 100,
+      sugars_g: food.sugars_g === null ? null : (food.sugars_g * grams) / 100,
+      saturated_fat_g:
+        food.saturated_fat_g === null ? null : (food.saturated_fat_g * grams) / 100,
+      sodium_mg: food.sodium_mg === null ? null : (food.sodium_mg * grams) / 100,
+      cholesterol_mg:
+        food.cholesterol_mg === null ? null : (food.cholesterol_mg * grams) / 100,
+      potassium_mg: food.potassium_mg === null ? null : (food.potassium_mg * grams) / 100,
+      calcium_mg: food.calcium_mg === null ? null : (food.calcium_mg * grams) / 100,
+      iron_mg: food.iron_mg === null ? null : (food.iron_mg * grams) / 100,
     };
     meals.push(meal);
     return meal;
@@ -448,10 +459,41 @@ export async function demoRequest(
   if (path === "/nutrition/summary") {
     const day = url.searchParams.get("recorded_on") || today();
     const entries = meals.filter((x) => x.recorded_on === day);
-    const consumed = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+    const consumed: Macros & FoodNutrients = {
+      calories: 0,
+      protein_g: 0,
+      carbs_g: 0,
+      fat_g: 0,
+      fiber_g: null,
+      sugars_g: null,
+      saturated_fat_g: null,
+      sodium_mg: null,
+      cholesterol_mg: null,
+      potassium_mg: null,
+      calcium_mg: null,
+      iron_mg: null,
+    };
     for (const e of entries)
-      for (const k of Object.keys(consumed) as (keyof Macros)[])
+      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const)
         consumed[k] += e[k];
+    for (const k of [
+      "fiber_g",
+      "sugars_g",
+      "saturated_fat_g",
+      "sodium_mg",
+      "cholesterol_mg",
+      "potassium_mg",
+      "calcium_mg",
+      "iron_mg",
+    ] as const) {
+      const values = entries.map((entry) => entry[k]);
+      consumed[k] =
+        values.length === 0
+          ? 0
+          : values.every((value) => value !== null && value !== undefined)
+            ? values.reduce((sum, value) => sum + (value ?? 0), 0)
+            : null;
+    }
     const remaining = { ...consumed };
     for (const k of Object.keys(remaining) as (keyof Macros)[])
       remaining[k] = target[k] - consumed[k];
