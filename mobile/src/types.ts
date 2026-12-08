@@ -183,7 +183,8 @@ export type CycleRecommendations = {
   based_on: string[];
   notice: string;
 };
-\nexport type RootStackParams = {
+
+export type RootStackParams = {
   Main: undefined;
   Workout: { workoutId: number };
   Plan: { planId: number };
@@ -192,7 +193,8 @@ export type CycleRecommendations = {
   CreateFood: undefined;
   LogDetail: { logId: number };
   CreateWorkout: { workoutId?: number } | undefined;
-  CreateExercise: undefined;\n  Cycle: undefined;
+  CreateExercise: undefined;
+  Cycle: undefined;
 };
 export type TabParams = {
   Home: undefined;
