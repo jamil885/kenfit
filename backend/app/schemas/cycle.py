@@ -85,3 +85,15 @@ class CycleOverviewResponse(Schema):
     estimated_phase: str | None = None
     next_period_start: date | None = None
     notice: str
+
+
+
+class CycleRecommendationsResponse(Schema):
+    enabled: bool
+    estimated_phase: str | None = None
+    last_reported_on: date | None = None
+    training_adjustment: str | None = None
+    training_message: str
+    nutrition_guidance: list[str] = Field(default_factory=list)
+    based_on: list[str] = Field(default_factory=list)
+    notice: str
