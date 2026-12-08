@@ -30,7 +30,7 @@ Build a traceable, extensible food catalog with international coverage and prior
 - Optional nutrients: fiber, total sugars, saturated fat, sodium, cholesterol, potassium, calcium, and iron. A missing value stays null; it is not converted to zero.
 - Category, preparation, region, and localized aliases are supported.
 - Food and meal snapshot names support 250 characters.
-- Existing meal entries continue to snapshot calories and macros. Extended micronutrients are currently shown on food details but are not yet accumulated into historical meal totals.
+- Meal entries snapshot calories, macros, and available optional nutrients. Daily totals preserve unknown values as null if any logged food lacks that nutrient; missing data are never treated as zero.
 
 ## Import workflow
 
@@ -63,7 +63,7 @@ Start with Foundation Foods and SR Legacy. FNDDS can be added selectively after 
 - Search checks food names and reviewed aliases. The mobile picker queries the backend as the user types rather than downloading the entire catalog.
 - The food picker displays quality/source badges and flags estimated and user-provided values.
 - Custom foods remain available and are classified as user_provided.
-- Optional nutrients are displayed only when the source supplies a value.
+- Optional nutrients are displayed only when the source supplies a value and are accumulated into meal/day snapshots without silently substituting zero.
 
 ## Regional localization plan
 
