@@ -528,9 +528,12 @@ export async function demoRequest(
             ? values.reduce((sum, value) => sum + (value ?? 0), 0)
             : null;
     }
-    const remaining = { ...consumed };
-    for (const k of Object.keys(remaining) as (keyof Macros)[])
-      remaining[k] = target[k] - consumed[k];
+    const remaining: Macros = {
+      calories: target.calories - consumed.calories,
+      protein_g: target.protein_g - consumed.protein_g,
+      carbs_g: target.carbs_g - consumed.carbs_g,
+      fat_g: target.fat_g - consumed.fat_g,
+    };
     return { recorded_on: day, entries, consumed, target, remaining };
   }
   throw new Error(
