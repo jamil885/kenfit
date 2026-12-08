@@ -113,6 +113,25 @@ export type Food = Macros & {
   owner_id: number | null;
   serving_grams: number | null;
   reference: string | null;
+  category: string | null;
+  preparation: string | null;
+  region: string | null;
+  data_quality: "analytical" | "reference" | "calculated" | "label" | "estimated" | "user_provided";
+  nutrient_basis: string;
+  source_dataset: string | null;
+  source_food_id: string | null;
+  source_url: string | null;
+  source_version: string | null;
+  imported_at: string | null;
+  aliases: string[] | null;
+  fiber_g: number | null;
+  sugars_g: number | null;
+  saturated_fat_g: number | null;
+  sodium_mg: number | null;
+  cholesterol_mg: number | null;
+  potassium_mg: number | null;
+  calcium_mg: number | null;
+  iron_mg: number | null;
 };
 export type Meal = Macros & {
   id: number;
