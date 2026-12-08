@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,31 +16,50 @@ import {
   Empty,
   styles,
 } from "../components/ui";
-import { request, allPages } from "../lib/api";
+import { request } from "../lib/api";
 import { format, mealLabels, numeric, message } from "../lib/utils";
 import type { RootStackParams, Food } from "../types";
+
+const qualityLabel: Record<Food["data_quality"], string> = {
+  analytical: "USDA · analítico",
+  reference: "USDA · referencia",
+  calculated: "USDA · calculado",
+  label: "Etiqueta",
+  estimated: "Estimado",
+  user_provided: "Personalizado",
+};
+
 export function AddMealScreen({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "AddMeal">) {
   const cache = useQueryClient();
   const [search, setSearch] = useState(""),
+    [debouncedSearch, setDebouncedSearch] = useState(""),
     [selected, setSelected] = useState<Food | null>(null),
     [meal, setMeal] = useState("lunch"),
     [unit, setUnit] = useState("grams"),
     [amount, setAmount] = useState("100"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const foods = useQuery({
-    queryKey: ["foods"],
-    queryFn: ({ signal }) => allPages<Food>("/nutrition/foods", signal),
+    queryKey: ["foods", debouncedSearch],
+    queryFn: ({ signal }) =>
+      request<Food[]>(
+        `/nutrition/foods?limit=30&search=${encodeURIComponent(debouncedSearch)}`,
+        { signal },
+      ),
   });
-  const filtered = foods.data?.filter((f) =>
-    f.name.toLowerCase().includes(search.toLowerCase()),
-  );
   const quantity = Number(amount.replace(",", "."));
   const grams =
     unit === "grams" ? quantity : quantity * (selected?.serving_grams || 0);
+
   const save = async () => {
     setBusy(true);
     setError(null);
@@ -69,6 +88,7 @@ export function AddMealScreen({
       setBusy(false);
     }
   };
+
   return (
     <Screen>
       <Heading
@@ -92,13 +112,13 @@ export function AddMealScreen({
               error={message(foods.error)}
               retry={() => void foods.refetch()}
             />
-          ) : filtered?.length ? (
+          ) : foods.data?.length ? (
             <Card>
-              {filtered.map((food) => (
+              {foods.data.map((food) => (
                 <Row
                   key={food.id}
                   title={food.name}
-                  subtitle={`${format(food.calories)} kcal / 100 g`}
+                  subtitle={`${format(food.calories)} kcal / 100 g · ${qualityLabel[food.data_quality]}`}
                   onPress={() => {
                     setSelected(food);
                     setUnit("grams");
@@ -128,14 +148,39 @@ export function AddMealScreen({
               {format(selected.calories)} kcal · {format(selected.protein_g, 1)}{" "}
               g proteína por 100 g
             </Text>
-            {selected.reference
-              ?.toLowerCase()
-              .match(/demo|demostr|approximate/) && (
+            <Text style={styles.caption}>
+              {qualityLabel[selected.data_quality]}
+              {selected.source_version ? ` · ${selected.source_version}` : ""}
+              {selected.category ? ` · ${selected.category}` : ""}
+              {selected.preparation ? ` · ${selected.preparation}` : ""}
+            </Text>
+            {selected.data_quality === "estimated" && (
               <Notice>
-                Dato de demostración. Verifica la etiqueta del alimento antes de
-                usarlo como referencia real.
+                Este valor es aproximado y no está verificado. Evita usarlo como
+                referencia nutricional precisa.
               </Notice>
             )}
+            {selected.data_quality === "user_provided" && (
+              <Notice>
+                Alimento personalizado. Comprueba que los datos coincidan con
+                su etiqueta o fuente original.
+              </Notice>
+            )}
+            {[
+              ["Fibra", selected.fiber_g, "g"],
+              ["Azúcares", selected.sugars_g, "g"],
+              ["Grasa saturada", selected.saturated_fat_g, "g"],
+              ["Sodio", selected.sodium_mg, "mg"],
+              ["Potasio", selected.potassium_mg, "mg"],
+              ["Calcio", selected.calcium_mg, "mg"],
+              ["Hierro", selected.iron_mg, "mg"],
+            ]
+              .filter((item) => item[1] !== null)
+              .map(([label, value, unitLabel]) => (
+                <Text key={String(label)} style={styles.caption}>
+                  {label}: {format(Number(value), 1)} {unitLabel} / 100 g
+                </Text>
+              ))}
             <Button
               title="Cambiar alimento"
               secondary
