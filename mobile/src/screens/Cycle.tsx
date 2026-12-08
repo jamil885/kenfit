@@ -25,6 +25,13 @@ import type {
   CycleRecommendations,
 } from "../types";
 
+const phaseLabels: Record<string, string> = {
+  menstrual_estimated: "Menstrual (estimada)",
+  follicular_estimated: "Folicular (estimada)",
+  ovulatory_window_estimated: "Ventana ovulatoria (estimada)",
+  luteal_estimated: "Lútea (estimada)",
+};
+
 const symptomOptions = [
   ["cramps", "Cólicos"],
   ["headache", "Dolor de cabeza"],
@@ -219,7 +226,8 @@ export function CycleScreen({
       <Notice>
         Tu ciclo es información privada. KenFit Cycle está desactivado hasta que
         decidas activarlo. Las estimaciones no son diagnósticos ni confirman la
-        ovulación.
+        ovulación. Si tus ciclos son irregulares o usas anticonceptivos
+        hormonales, la estimación puede no representar tu situación.
       </Notice>
       <ErrorBox
         error={error || (settings.error ? message(settings.error) : null)}
@@ -276,8 +284,10 @@ export function CycleScreen({
             <Card>
               <Text style={styles.eyebrow}>FASE ESTIMADA</Text>
               <Text style={styles.cardTitle}>
-                {overview.data.estimated_phase?.replaceAll("_", " ") ||
-                  "Sin estimación todavía"}
+                {overview.data.estimated_phase
+                  ? phaseLabels[overview.data.estimated_phase] ||
+                    "Fase no disponible"
+                  : "Sin estimación todavía"}
               </Text>
               {overview.data.cycle_day != null && (
                 <Text style={styles.body}>
