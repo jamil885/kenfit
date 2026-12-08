@@ -59,7 +59,11 @@ export function CreateFoodScreen({
           preparation: preparation.trim() || null,
           region: region.trim() || null,
           aliases: aliases.trim()
-            ? aliases.split(",").map((alias) => alias.trim()).filter(Boolean).slice(0, 20)
+            ? aliases
+                .split(",")
+                .map((alias) => alias.trim())
+                .filter(Boolean)
+                .slice(0, 20)
             : null,
           fiber_g: optionalNumber(fiber, "Fibra", 0, 1000) ?? null,
           sugars_g: optionalNumber(sugars, "Azúcares", 0, 1000) ?? null,
