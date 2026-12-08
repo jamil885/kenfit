@@ -49,6 +49,7 @@ export function CycleScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Cycle">) {
   const cache = useQueryClient();
+  const [enabled, setEnabled] = useState(false);
   const settings = useQuery({
     queryKey: ["cycle", "settings"],
     queryFn: ({ signal }) =>
@@ -78,7 +79,6 @@ export function CycleScreen({
       request<CycleRecommendations>("/cycle/recommendations", { signal }),
     enabled: enabled && settings.data?.enabled === true,
   });
-  const [enabled, setEnabled] = useState(false);
   const [cycleLength, setCycleLength] = useState("28");
   const [periodLength, setPeriodLength] = useState("5");
   const [periodStart, setPeriodStart] = useState("");
