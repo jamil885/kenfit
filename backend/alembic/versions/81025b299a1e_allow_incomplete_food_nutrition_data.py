@@ -1,0 +1,93 @@
+"""Allow incomplete food nutrition data.
+
+Revision ID: 81025b299a1e
+Revises: e4f1b9c2a7d3
+"""
+
+from alembic import op
+import sqlalchemy as sa
+
+
+revision = "81025b299a1e"
+down_revision = "e4f1b9c2a7d3"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    # Remove the original constraint before allowing NULL values.
+    op.drop_constraint(
+        "ck_food_macros",
+        "foods",
+        type_="check",
+    )
+
+    # Allow incomplete nutritional information.
+    with op.batch_alter_table("foods") as batch_op:
+        for column in ("calories", "protein_g", "carbs_g", "fat_g"):
+            batch_op.alter_column(
+                column,
+                existing_type=sa.Float(),
+                existing_nullable=False,
+                nullable=True,
+            )
+
+    # Preserve non-negative validation for all available values.
+    op.create_check_constraint(
+        "ck_food_macros",
+        "foods",
+        """
+        (calories IS NULL OR calories >= 0)
+        AND (protein_g IS NULL OR protein_g >= 0)
+        AND (carbs_g IS NULL OR carbs_g >= 0)
+        AND (fat_g IS NULL OR fat_g >= 0)
+        """,
+    )
+
+
+def downgrade() -> None:
+    # Refuse rollback if incomplete foods exist.
+    connection = op.get_bind()
+    incomplete_foods = connection.execute(
+        sa.text(
+            """
+            SELECT COUNT(*)
+            FROM foods
+            WHERE calories IS NULL
+               OR protein_g IS NULL
+               OR carbs_g IS NULL
+               OR fat_g IS NULL
+            """
+        )
+    ).scalar_one()
+
+    if incomplete_foods:
+        raise RuntimeError(
+            f"Cannot downgrade: {incomplete_foods} foods have incomplete macros."
+        )
+
+    op.drop_constraint(
+        "ck_food_macros",
+        "foods",
+        type_="check",
+    )
+
+    with op.batch_alter_table("foods") as batch_op:
+        for column in ("calories", "protein_g", "carbs_g", "fat_g"):
+            batch_op.alter_column(
+                column,
+                existing_type=sa.Float(),
+                existing_nullable=True,
+                nullable=False,
+            )
+
+    op.create_check_constraint(
+        "ck_food_macros",
+        "foods",
+        """
+        calories >= 0
+        AND protein_g >= 0
+        AND carbs_g >= 0
+        AND fat_g >= 0
+        """,
+    ) 

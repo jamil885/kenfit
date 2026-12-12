@@ -14,6 +14,13 @@ class Macros(Schema):
 
 
 
+class FoodMacros(Schema):
+    calories: float | None = Field(default=None, ge=0, le=10000)
+    protein_g: float | None = Field(default=None, ge=0, le=1000)
+    carbs_g: float | None = Field(default=None, ge=0, le=2000)
+    fat_g: float | None = Field(default=None, ge=0, le=1000)
+
+
 class NutrientTotals(Macros):
     fiber_g: float | None
     sugars_g: float | None
@@ -25,7 +32,7 @@ class NutrientTotals(Macros):
     iron_mg: float | None
 
 
-class FoodCreate(Macros):
+class FoodCreate(FoodMacros):
     name: str = Field(min_length=2, max_length=250)
     serving_grams: float | None = Field(default=None, gt=0, le=10000)
     reference: str | None = Field(default=None, max_length=255)

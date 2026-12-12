@@ -19,7 +19,10 @@ class Food(Base):
     __tablename__ = "foods"
     __table_args__ = (
         CheckConstraint(
-            "calories >= 0 AND protein_g >= 0 AND carbs_g >= 0 AND fat_g >= 0",
+            "(calories IS NULL OR calories >= 0) "
+            "AND (protein_g IS NULL OR protein_g >= 0) "
+            "AND (carbs_g IS NULL OR carbs_g >= 0) "
+            "AND (fat_g IS NULL OR fat_g >= 0)",
             name="ck_food_macros",
         ),
         CheckConstraint(
@@ -43,10 +46,10 @@ class Food(Base):
     name: Mapped[str] = mapped_column(String(250))
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     source: Mapped[str] = mapped_column(String(20), default="USER")
-    calories: Mapped[float] = mapped_column(Float)
-    protein_g: Mapped[float] = mapped_column(Float)
-    carbs_g: Mapped[float] = mapped_column(Float)
-    fat_g: Mapped[float] = mapped_column(Float)
+    calories: Mapped[float | None] = mapped_column(Float, nullable=True)
+    protein_g: Mapped[float | None] = mapped_column(Float, nullable=True)
+    carbs_g: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fat_g: Mapped[float | None] = mapped_column(Float, nullable=True)
     serving_grams: Mapped[float | None] = mapped_column(Float)
     reference: Mapped[str | None] = mapped_column(String(255))
     category: Mapped[str | None] = mapped_column(String(100))

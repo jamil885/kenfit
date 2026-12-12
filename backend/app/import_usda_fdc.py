@@ -1,12 +1,18 @@
 """Import an extracted USDA FoodData Central CSV release into KenFit.
 
-Run from backend/: python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2
+Run from backend/:
+    python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2
+
+Preview without modifying the database:
+    python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2 --dry-run
+
 Optional localized overrides CSV columns: fdc_id,aliases,category,preparation,region.
 Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
 
 import argparse
 import csv
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,7 +42,6 @@ NUTRIENT_KEYS = {
     "calcium, ca": "calcium_mg",
     "iron, fe": "iron_mg",
 }
-CORE = ("calories", "protein_g", "carbs_g", "fat_g")
 OPTIONAL_NUTRIENTS = (
     "fiber_g",
     "sugars_g",
@@ -47,6 +52,7 @@ OPTIONAL_NUTRIENTS = (
     "calcium_mg",
     "iron_mg",
 )
+CORE_MACROS = ("protein_g", "carbs_g", "fat_g")
 
 
 def rows(path):
@@ -76,9 +82,16 @@ def main():
     parser.add_argument("--version", required=True, help="USDA release label, e.g. 2026-10-v2")
     parser.add_argument("--overrides", type=Path, help="Optional reviewed Spanish aliases and regional metadata CSV")
     parser.add_argument("--batch-size", type=int, default=500)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview insert/update counts without modifying the database",
+    )
     args = parser.parse_args()
     if args.batch_size < 1 or args.batch_size > 5000:
         parser.error("--batch-size must be between 1 and 5000")
+    if not args.csv_directory.is_dir():
+        parser.error(f"CSV directory does not exist: {args.csv_directory}")
 
     folder = args.csv_directory
     expected_type, source_dataset, quality = DATASETS[args.dataset]
@@ -139,33 +152,56 @@ def main():
             if amount is not None and amount >= 0:
                 foods[fdc_id]["nutrients"].setdefault(key, amount)
 
+    if not foods:
+        parser.error(
+            f"No foods of data_type={expected_type!r} were found in {folder}. "
+            "Check the selected dataset and CSV release."
+        )
+
     now = datetime.now(timezone.utc)
-    imported = skipped = 0
+    inserted = updated = 0
+    incomplete_macros = 0
+    missing_energy = 0
+    energy_methods = Counter()
+
     with SessionLocal() as db:
-        for fdc_id, record in foods.items():
+        for processed, (fdc_id, record) in enumerate(foods.items(), start=1):
             nutrients = record["nutrients"]
             energy_key = next(
-                (key for key in ("calories_specific", "calories_general", "calories_legacy") if key in nutrients),
+                (
+                    key
+                    for key in (
+                        "calories_legacy",
+                        "calories_specific",
+                        "calories_general",
+                    )
+                    if key in nutrients
+                ),
                 None,
             )
             if energy_key is not None:
                 nutrients["calories"] = nutrients[energy_key]
-            if any(key not in nutrients for key in CORE):
-                skipped += 1
-                continue
+
             energy_method = {
+                "calories_legacy": "legacy",
                 "calories_specific": "atwater_specific",
                 "calories_general": "atwater_general",
-                "calories_legacy": "legacy",
-            }[energy_key]
+            }.get(energy_key)
+
+            if any(nutrients.get(key) is None for key in CORE_MACROS):
+                incomplete_macros += 1
+            if nutrients.get("calories") is None:
+                missing_energy += 1
+            energy_methods[energy_method or "missing"] += 1
+
             values = {
                 "name": record["name"],
                 "owner_id": None,
                 "source": "SYSTEM",
-                "calories": nutrients["calories"],
-                "protein_g": nutrients["protein_g"],
-                "carbs_g": nutrients["carbs_g"],
-                "fat_g": nutrients["fat_g"],
+                "calories": nutrients.get("calories"),
+                "protein_g": nutrients.get("protein_g"),
+                "carbs_g": nutrients.get("carbs_g"),
+                "fat_g": nutrients.get("fat_g"),
                 "serving_grams": portions.get(fdc_id),
                 "reference": "USDA FoodData Central",
                 "category": record["category"],
@@ -182,6 +218,7 @@ def main():
                 "aliases": record["aliases"],
                 **{key: nutrients.get(key) for key in OPTIONAL_NUTRIENTS},
             }
+
             food = db.scalar(
                 select(Food).where(
                     Food.source_dataset == source_dataset,
@@ -189,20 +226,33 @@ def main():
                 )
             )
             if food is None:
-                db.add(Food(**values))
+                inserted += 1
+                if not args.dry_run:
+                    db.add(Food(**values))
             else:
-                for key, value in values.items():
-                    setattr(food, key, value)
-            imported += 1
-            if imported % args.batch_size == 0:
-                db.commit()
-        db.commit()
+                updated += 1
+                if not args.dry_run:
+                    for key, value in values.items():
+                        setattr(food, key, value)
 
-    print(
-        f"USDA import complete: {imported} foods inserted/updated; "
-        f"{skipped} skipped (missing core nutrient values); "
-        f"dataset={source_dataset}; release={args.version}."
-    )
+            if not args.dry_run and processed % args.batch_size == 0:
+                db.commit()
+
+        if not args.dry_run:
+            db.commit()
+
+    mode = "DRY RUN — no database changes made" if args.dry_run else "USDA import complete"
+    print(f"{mode}:")
+    print(f"  Foods scanned: {len(foods)}")
+    print(f"  Would insert / inserted: {inserted}")
+    print(f"  Would update / updated: {updated}")
+    print(f"  Foods with one or more missing core macros: {incomplete_macros}")
+    print(f"  Foods without an energy value: {missing_energy}")
+    print("  Energy method selection:")
+    for method, count in sorted(energy_methods.items()):
+        print(f"    {method}: {count}")
+    print(f"  Dataset: {source_dataset}")
+    print(f"  Release: {args.version}")
 
 
 if __name__ == "__main__":

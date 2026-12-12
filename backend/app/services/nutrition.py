@@ -145,6 +145,11 @@ def create_meal(db, data, user_id):
     food = get_food(db, data.food_id, user_id)
     if data.servings is not None and food.serving_grams is None:
         raise HTTPException(422, "This food has no defined serving; use grams")
+    if any(getattr(food, key) is None for key in MACROS):
+        raise HTTPException(
+            422,
+            "This food has incomplete nutritional information and cannot be logged",
+        )
     grams = data.grams if data.grams is not None else data.servings * food.serving_grams
     if grams > 10000:
         raise HTTPException(422, "Quantity exceeds 10000 grams")
