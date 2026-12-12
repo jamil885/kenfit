@@ -19,7 +19,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
-from app.models.nutrition import Food
+from app.models.nutrition import Food, FoodPortion
 
 DATASETS = {
     "foundation": ("foundation_food", "USDA_FDC_FOUNDATION", "analytical"),
@@ -112,8 +112,15 @@ def main():
     portions = {}
     for item in load_optional(folder / "food_portion.csv", required=False):
         grams = number(item.get("gram_weight"))
-        if grams and grams > 0 and item.get("fdc_id") not in portions:
-            portions[item["fdc_id"]] = grams
+        fdc_id = str(item.get("fdc_id") or "").strip()
+        if grams and grams > 0 and fdc_id:
+            portions.setdefault(fdc_id, []).append({
+                "source_portion_id": str(item.get("id") or "").strip() or None,
+                "name": (item.get("portion_description") or item.get("modifier") or "USDA portion").strip()[:150],
+                "grams": grams, "sequence": number(item.get("seq_num")) or 999999,
+            })
+    for values in portions.values():
+        values.sort(key=lambda value: value["sequence"])
 
     overrides = {}
     if args.overrides:
@@ -122,6 +129,8 @@ def main():
             if fdc_id:
                 overrides[fdc_id] = {
                     "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
+                    "name_es": (item.get("name_es") or "").strip() or None,
+                    "category_es": (item.get("category_es") or "").strip() or None,
                     "category": (item.get("category") or "").strip() or None,
                     "preparation": (item.get("preparation") or "").strip() or None,
                     "region": (item.get("region") or "").strip() or None,
@@ -137,6 +146,8 @@ def main():
             override = overrides.get(fdc_id, {})
             foods[fdc_id] = {
                 "name": name[:250],
+                "name_es": override.get("name_es"),
+                "category_es": override.get("category_es"),
                 "category": override.get("category") or categories.get(str(item.get("food_category_id") or "")),
                 "preparation": override.get("preparation"),
                 "region": override.get("region"),
@@ -202,7 +213,7 @@ def main():
                 "protein_g": nutrients.get("protein_g"),
                 "carbs_g": nutrients.get("carbs_g"),
                 "fat_g": nutrients.get("fat_g"),
-                "serving_grams": portions.get(fdc_id),
+                "serving_grams": portions.get(fdc_id, [{}])[0].get("grams"),
                 "reference": "USDA FoodData Central",
                 "category": record["category"],
                 "preparation": record["preparation"],
@@ -228,12 +239,30 @@ def main():
             if food is None:
                 inserted += 1
                 if not args.dry_run:
-                    db.add(Food(**values))
+                    food = Food(**values)
+                    db.add(food)
+                    db.flush()
             else:
                 updated += 1
                 if not args.dry_run:
                     for key, value in values.items():
                         setattr(food, key, value)
+
+            if not args.dry_run and food is not None:
+                for index, pdata in enumerate(portions.get(fdc_id, [])):
+                    portion = None
+                    if pdata["source_portion_id"]:
+                        portion = db.scalar(select(FoodPortion).where(
+                            FoodPortion.food_id == food.id,
+                            FoodPortion.source_portion_id == pdata["source_portion_id"],
+                        ))
+                    if portion is None:
+                        portion = FoodPortion(food_id=food.id, source_portion_id=pdata["source_portion_id"],
+                            name=pdata["name"], grams=pdata["grams"])
+                        db.add(portion)
+                    else:
+                        portion.name, portion.grams = pdata["name"], pdata["grams"]
+                    portion.is_default = index == 0
 
             if not args.dry_run and processed % args.batch_size == 0:
                 db.commit()

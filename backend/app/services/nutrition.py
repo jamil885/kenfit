@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy import String, cast, func, or_, select
 
 from app.models.fitness_profile import FitnessProfile
-from app.models.nutrition import Food, MealEntry, NutritionTarget
+from app.models.nutrition import Food, FoodPortion, MealEntry, NutritionTarget
 from app.services.content import save
 
 MACROS = ("calories", "protein_g", "carbs_g", "fat_g")
@@ -141,8 +141,21 @@ def estimate(db, data, user_id):
     }
 
 
+def list_food_portions(db, food_id, user_id):
+    get_food(db, food_id, user_id)
+    return list(db.scalars(select(FoodPortion).where(FoodPortion.food_id == food_id)
+        .order_by(FoodPortion.is_default.desc(), FoodPortion.grams, FoodPortion.id)))
+
+
 def create_meal(db, data, user_id):
     food = get_food(db, data.food_id, user_id)
+    portion = None
+    if data.portion_id is not None:
+        portion = db.scalar(select(FoodPortion).where(
+            FoodPortion.id == data.portion_id, FoodPortion.food_id == food.id
+        ))
+        if portion is None:
+            raise HTTPException(404, "Porción no encontrada para este alimento")
     if data.servings is not None and food.serving_grams is None:
         raise HTTPException(422, "This food has no defined serving; use grams")
     if any(getattr(food, key) is None for key in MACROS):
@@ -150,13 +163,21 @@ def create_meal(db, data, user_id):
             422,
             "This food has incomplete nutritional information and cannot be logged",
         )
-    grams = data.grams if data.grams is not None else data.servings * food.serving_grams
+    if portion is not None:
+        grams = portion.grams * data.quantity
+    elif data.grams is not None:
+        grams = data.grams
+    else:
+        grams = data.servings * food.serving_grams
     if grams > 10000:
         raise HTTPException(422, "Quantity exceeds 10000 grams")
     obj = MealEntry(
         user_id=user_id,
         food_id=food.id,
-        food_name=food.name,
+        food_name=food.name_es or food.name,
+        portion_id=portion.id if portion else None,
+        portion_name=(portion.name_es or portion.name) if portion else ("Porción estándar" if data.servings is not None else None),
+        quantity=data.quantity if portion else data.servings,
         recorded_on=data.recorded_on,
         meal=data.meal,
         grams=grams,

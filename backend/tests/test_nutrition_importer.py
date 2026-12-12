@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from app.core.database import SessionLocal
 from app.import_usda_fdc import main
-from app.models.nutrition import Food
+from app.models.nutrition import Food, FoodPortion
 
 
 def write_csv(folder, name, fields, rows):
@@ -45,8 +45,11 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
     write_csv(
         tmp_path,
         "food_portion.csv",
-        ["fdc_id", "gram_weight", "portion_description"],
-        [{"fdc_id": "12345", "gram_weight": "118", "portion_description": "one medium"}],
+        ["id", "fdc_id", "gram_weight", "portion_description", "seq_num"],
+        [
+            {"id": "501", "fdc_id": "12345", "gram_weight": "118", "portion_description": "one medium", "seq_num": "1"},
+            {"id": "502", "fdc_id": "12345", "gram_weight": "150", "portion_description": "one large", "seq_num": "2"},
+        ],
     )
     write_csv(
         tmp_path,
@@ -84,6 +87,10 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         assert food.energy_method == "atwater_specific"
         assert food.fiber_g == 2.6
         assert food.serving_grams == 118
+        portions = list(db.scalars(select(FoodPortion).where(FoodPortion.food_id == food.id).order_by(FoodPortion.grams)))
+        assert len(portions) == 2
+        assert portions[0].grams == 118 and portions[0].is_default is True
+        assert portions[1].grams == 150
         assert food.source_version == "2026-10"
         assert db.scalar(
             select(func.count()).select_from(Food).where(

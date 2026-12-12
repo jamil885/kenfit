@@ -13,6 +13,7 @@ from app.schemas.nutrition import (
     EstimateRequest,
     FoodCreate,
     FoodResponse,
+    FoodPortionResponse,
     Macros,
     MealCreate,
     MealResponse,
@@ -49,6 +50,11 @@ def create_food(
     data: FoodCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ):
     return service.create_food(db, data, user.id)
+
+
+@router.get("/foods/{food_id}/portions", response_model=list[FoodPortionResponse])
+def food_portions(food_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return service.list_food_portions(db, food_id, user.id)
 
 
 @router.get("/foods/{food_id}", response_model=FoodResponse)
