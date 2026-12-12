@@ -50,8 +50,14 @@ def register(
 )
 def login(
     user: UserLogin,
+    request: Request,
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    if not account.rate_limit(db, "login-ip", client_ip, 20):
+        raise HTTPException(429, "Too many login attempts. Try again later.")
+    if not account.rate_limit(db, "login-email", str(user.email).lower(), 10):
+        raise HTTPException(429, "Too many login attempts. Try again later.")
     authenticated_user = authenticate_user(
         db=db,
         email=user.email,
