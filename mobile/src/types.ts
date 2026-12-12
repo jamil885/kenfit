@@ -116,10 +116,24 @@ export type FoodNutrients = {
   calcium_mg: number | null;
   iron_mg: number | null;
 };
-export type Food = Macros &
-  FoodNutrients & {
+export type FoodPortion = {
+  id: number;
+  food_id: number;
+  name: string;
+  name_es: string | null;
+  grams: number;
+  is_default: boolean;
+};
+export type Food = {
+    calories: number | null;
+    protein_g: number | null;
+    carbs_g: number | null;
+    fat_g: number | null;
+  } & FoodNutrients & {
     id: number;
     name: string;
+    name_es: string | null;
+    category_es: string | null;
     source: string;
     owner_id: number | null;
     serving_grams: number | null;
@@ -151,6 +165,9 @@ export type Meal = Macros &
     recorded_on: string;
     meal: string;
     grams: number;
+    portion_id: number | null;
+    portion_name: string | null;
+    quantity: number | null;
   };
 export type DaySummary = {
   recorded_on: string;
