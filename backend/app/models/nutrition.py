@@ -83,7 +83,7 @@ class FoodPortion(Base):
         Index("ix_food_portions_food", "food_id"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
-    food_id: Mapped[int] = mapped_column(ForeignKey("foods.id", ondelete="CASCADE"), index=True)
+    food_id: Mapped[int] = mapped_column(ForeignKey("foods.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String(150))
     name_es: Mapped[str | None] = mapped_column(String(150))
     grams: Mapped[float] = mapped_column(Float)

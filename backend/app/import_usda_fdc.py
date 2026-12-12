@@ -6,7 +6,7 @@ Run from backend/:
 Preview without modifying the database:
     python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2 --dry-run
 
-Optional localized overrides CSV columns: fdc_id,name_es,aliases,category,category_es,preparation,region.
+Optional localized overrides CSV columns: fdc_id,name_es,aliases,category,category_es,preparation,region,portions_es. Portions_es uses | between portion translations in USDA sequence order.
 Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
 
@@ -131,6 +131,7 @@ def main():
                     "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
                     "name_es": (item.get("name_es") or "").strip() or None,
                     "category_es": (item.get("category_es") or "").strip() or None,
+                    "portions_es": [x.strip() for x in (item.get("portions_es") or "").split("|") if x.strip()],
                     "category": (item.get("category") or "").strip() or None,
                     "preparation": (item.get("preparation") or "").strip() or None,
                     "region": (item.get("region") or "").strip() or None,
@@ -265,6 +266,8 @@ def main():
                     else:
                         portion.name, portion.grams = pdata["name"], pdata["grams"]
                     portion.is_default = index == 0
+                    translations = record.get("portions_es") or []
+                    portion.name_es = translations[index][:150] if index < len(translations) else None
 
             if not args.dry_run and processed % args.batch_size == 0:
                 db.commit()
