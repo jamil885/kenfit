@@ -48,6 +48,7 @@ def list_foods(
         stmt = stmt.where(
             or_(
                 Food.name.ilike(term, escape="\\"),
+                Food.name_es.ilike(term, escape="\\"),
                 cast(Food.aliases, String).ilike(term, escape="\\"),
             )
         )
