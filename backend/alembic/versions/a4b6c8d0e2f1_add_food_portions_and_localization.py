@@ -1,4 +1,4 @@
-""""Add localized food names and food-specific portions."""
+"""Add localized food names and food-specific portions."""
 from alembic import op
 import sqlalchemy as sa
 
@@ -59,4 +59,3 @@ def downgrade() -> None:
     op.drop_table("food_portions")
     op.drop_column("foods", "category_es")
     op.drop_column("foods", "name_es")
-}
