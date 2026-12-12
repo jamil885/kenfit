@@ -149,6 +149,7 @@ def main():
                 "name": name[:250],
                 "name_es": override.get("name_es"),
                 "category_es": override.get("category_es"),
+                "portions_es": override.get("portions_es") or [],
                 "category": override.get("category") or categories.get(str(item.get("food_category_id") or "")),
                 "preparation": override.get("preparation"),
                 "region": override.get("region"),
