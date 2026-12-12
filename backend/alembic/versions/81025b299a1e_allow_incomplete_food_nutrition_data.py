@@ -4,8 +4,8 @@ Revision ID: 81025b299a1e
 Revises: e4f1b9c2a7d3
 """
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 
 revision = "81025b299a1e"
@@ -19,58 +19,17 @@ def upgrade() -> None:
     with op.batch_alter_table("foods") as batch_op:
         batch_op.drop_constraint("ck_food_macros", type_="check")
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
-            batch_op.alter_column(
-                column,
-                existing_type=sa.Float(),
-                existing_nullable=False,
-                nullable=True,
-            )
-        batch_op.create_check_constraint(
-            "ck_food_macros",
-            """
-            (calories IS NULL OR calories >= 0)
-            AND (protein_g IS NULL OR protein_g >= 0)
-            AND (carbs_g IS NULL OR carbs_g >= 0)
-            AND (fat_g IS NULL OR fat_g >= 0)
-            """,
-        )
+            batch_op.alter_column(column, existing_type=sa.Float(), existing_nullable=False, nullable=True)
+        batch_op.create_check_constraint("ck_food_macros", "(calories IS NULL OR calories >= 0) AND (protein_g IS NULL OR protein_g >= 0) AND (carbs_g IS NULL OR carbs_g >= 0) AND (fat_g IS NULL OR fat_g >= 0)")
 
 
 def downgrade() -> None:
     connection = op.get_bind()
-    incomplete_foods = connection.execute(
-        sa.text(
-            """
-            SELECT COUNT(*)
-            FROM foods
-            WHERE calories IS NULL
-               OR protein_g IS NULL
-               OR carbs_g IS NULL
-               OR fat_g IS NULL
-            """
-        )
-    ).scalar_one()
-
+    incomplete_foods = connection.execute(sa.text("SELECT COUNT(*) FROM foods WHERE calories IS NULL OR protein_g IS NULL OR carbs_g IS NULL OR fat_g IS NULL")).scalar_one()
     if incomplete_foods:
-        raise RuntimeError(
-            f"Cannot downgrade: {incomplete_foods} foods have incomplete macros."
-        )
-
+        raise RuntimeError(f"Cannot downgrade: {incomplete_foods} foods have incomplete macros.")
     with op.batch_alter_table("foods") as batch_op:
         batch_op.drop_constraint("ck_food_macros", type_="check")
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
-            batch_op.alter_column(
-                column,
-                existing_type=sa.Float(),
-                existing_nullable=True,
-                nullable=False,
-            )
-        batch_op.create_check_constraint(
-            "ck_food_macros",
-            """
-            calories >= 0
-            AND protein_g >= 0
-            AND carbs_g >= 0
-            AND fat_g >= 0
-            """,
-        )
+            batch_op.alter_column(column, existing_type=sa.Float(), existing_nullable=True, nullable=False)
+        batch_op.create_check_constraint("ck_food_macros", "calories >= 0 AND protein_g >= 0 AND carbs_g >= 0 AND fat_g >= 0")
