@@ -6,7 +6,7 @@ Run from backend/:
 Preview without modifying the database:
     python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2 --dry-run
 
-Optional localized overrides CSV columns: fdc_id,aliases,category,preparation,region.
+Optional localized overrides CSV columns: fdc_id,name_es,aliases,category,category_es,preparation,region.
 Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
 
@@ -207,6 +207,8 @@ def main():
 
             values = {
                 "name": record["name"],
+                "name_es": record["name_es"],
+                "category_es": record["category_es"],
                 "owner_id": None,
                 "source": "SYSTEM",
                 "calories": nutrients.get("calories"),

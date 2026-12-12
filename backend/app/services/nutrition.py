@@ -52,14 +52,14 @@ def list_foods(
             )
         )
     if category:
-        stmt = stmt.where(Food.category.ilike(category))
+        stmt = stmt.where(or_(Food.category.ilike(category), Food.category_es.ilike(category)))
     if preparation:
         stmt = stmt.where(Food.preparation.ilike(preparation))
     if data_quality:
         stmt = stmt.where(Food.data_quality == data_quality)
     if region:
         stmt = stmt.where(Food.region.ilike("%" + region.replace("%", "\\%") + "%", escape="\\"))
-    return list(db.scalars(stmt.order_by(func.lower(Food.name), Food.id).offset(offset).limit(limit)))
+    return list(db.scalars(stmt.order_by(func.lower(func.coalesce(Food.name_es, Food.name)), Food.id).offset(offset).limit(limit)))
 
 
 def create_food(db, data, user_id):
