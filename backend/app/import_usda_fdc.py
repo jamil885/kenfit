@@ -16,7 +16,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.database import SessionLocal
 from app.models.nutrition import Food, FoodPortion
@@ -110,7 +110,9 @@ def main():
         for item in load_optional(folder / "food_category.csv", required=False)
     }
     portions = {}
-    for item in load_optional(folder / "food_portion.csv", required=False):
+    portion_file = folder / "food_portion.csv"
+    has_portion_source = portion_file.is_file()
+    for item in load_optional(portion_file, required=False):
         grams = number(item.get("gram_weight"))
         fdc_id = str(item.get("fdc_id") or "").strip()
         if grams and grams > 0 and fdc_id:
@@ -131,7 +133,7 @@ def main():
                     "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
                     "name_es": (item.get("name_es") or "").strip() or None,
                     "category_es": (item.get("category_es") or "").strip() or None,
-                    "portions_es": [x.strip() for x in (item.get("portions_es") or "").split("|") if x.strip()],
+                    "portions_es": [x.strip() for x in (item.get("portions_es") or "").split("|")],
                     "category": (item.get("category") or "").strip() or None,
                     "preparation": (item.get("preparation") or "").strip() or None,
                     "region": (item.get("region") or "").strip() or None,
@@ -268,7 +270,26 @@ def main():
                         portion.name, portion.grams = pdata["name"], pdata["grams"]
                     portion.is_default = index == 0
                     translations = record.get("portions_es") or []
-                    portion.name_es = translations[index][:150] if index < len(translations) else None
+                    translated_name = translations[index].strip() if index < len(translations) else ""
+                    portion.name_es = translated_name[:150] or None
+
+                # Keep USDA-managed portions synchronized when the source file is present.
+                # User-created portions (source_portion_id=NULL) are never removed.
+                if has_portion_source:
+                    current_source_ids = [
+                        item["source_portion_id"]
+                        for item in portions.get(fdc_id, [])
+                        if item["source_portion_id"]
+                    ]
+                    stale_portions = delete(FoodPortion).where(
+                        FoodPortion.food_id == food.id,
+                        FoodPortion.source_portion_id.is_not(None),
+                    )
+                    if current_source_ids:
+                        stale_portions = stale_portions.where(
+                            ~FoodPortion.source_portion_id.in_(current_source_ids)
+                        )
+                    db.execute(stale_portions)
 
             if not args.dry_run and processed % args.batch_size == 0:
                 db.commit()
