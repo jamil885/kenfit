@@ -18,7 +18,7 @@ import {
 } from "../components/ui";
 import { request } from "../lib/api";
 import { format, mealLabels, numeric, message } from "../lib/utils";
-import type { RootStackParams, Food } from "../types";
+import type { RootStackParams, Food, FoodPortion } from "../types";
 
 const energyMethodLabel: Record<NonNullable<Food["energy_method"]>, string> = {
   atwater_specific: "Atwater específico",
@@ -62,28 +62,77 @@ export function AddMealScreen({
         { signal },
       ),
   });
+
+  const portions = useQuery({
+    queryKey: ["food-portions", selected?.id],
+    enabled: selected !== null,
+    queryFn: ({ signal }) =>
+      request<FoodPortion[]>(`/nutrition/foods/${selected!.id}/portions`, {
+        signal,
+      }),
+  });
+
+  useEffect(() => {
+    if (!selected || !portions.data?.length) return;
+    const defaultPortion =
+      portions.data.find((portion) => portion.is_default) ?? portions.data[0];
+    setUnit(`portion:${defaultPortion.id}`);
+    setAmount("1");
+  }, [selected?.id, portions.data]);
+
+  const selectedPortion = unit.startsWith("portion:")
+    ? portions.data?.find(
+        (portion) => portion.id === Number(unit.slice("portion:".length)),
+      )
+    : undefined;
   const quantity = Number(amount.replace(",", "."));
   const grams =
-    unit === "grams" ? quantity : quantity * (selected?.serving_grams || 0);
+    unit === "grams"
+      ? quantity
+      : unit === "servings"
+        ? quantity * (selected?.serving_grams ?? 0)
+        : quantity * (selectedPortion?.grams ?? 0);
+  const hasCompleteMacros =
+    selected !== null &&
+    selected.calories !== null &&
+    selected.protein_g !== null &&
+    selected.carbs_g !== null &&
+    selected.fat_g !== null;
 
   const save = async () => {
     setBusy(true);
     setError(null);
     try {
       if (!selected) throw new Error("Selecciona un alimento.");
+      if (!hasCompleteMacros) {
+        throw new Error(
+          "Este alimento tiene información nutricional incompleta y no se puede registrar.",
+        );
+      }
       const value = numeric(
         amount,
         "Cantidad",
         0.01,
         unit === "grams" ? 10000 : 100,
       );
+      const quantityPayload =
+        unit === "grams"
+          ? { grams: value }
+          : unit === "servings"
+            ? { servings: value }
+            : selectedPortion
+              ? { portion_id: selectedPortion.id, quantity: value }
+              : null;
+      if (!quantityPayload) {
+        throw new Error("Selecciona una porción válida para este alimento.");
+      }
       await request("/nutrition/meals", {
         method: "POST",
         body: {
           food_id: selected.id,
           recorded_on: route.params.date,
           meal,
-          ...(unit === "grams" ? { grams: value } : { servings: value }),
+          ...quantityPayload,
         },
       });
       await cache.invalidateQueries({ queryKey: ["nutrition"] });
@@ -123,8 +172,8 @@ export function AddMealScreen({
               {foods.data.map((food) => (
                 <Row
                   key={food.id}
-                  title={food.name}
-                  subtitle={`${format(food.calories)} kcal / 100 g · ${qualityLabel[food.data_quality]}`}
+                  title={food.name_es || food.name}
+                  subtitle={`${food.calories === null ? "N/D" : format(food.calories)} kcal / 100 g · ${qualityLabel[food.data_quality]}`}
                   onPress={() => {
                     setSelected(food);
                     setUnit("grams");
@@ -149,18 +198,26 @@ export function AddMealScreen({
       ) : (
         <>
           <Card>
-            <Text style={styles.cardTitle}>{selected.name}</Text>
+            <Text style={styles.cardTitle}>
+              {selected.name_es || selected.name}
+            </Text>
             <Text style={styles.body}>
-              {format(selected.calories)} kcal · {format(selected.protein_g, 1)}{" "}
-              g proteína por 100 g
+              {selected.calories === null
+                ? "Calorías no disponibles"
+                : `${format(selected.calories)} kcal`}{" "}
+              · {selected.protein_g === null
+                ? "Proteína no disponible"
+                : `${format(selected.protein_g, 1)} g proteína`} por 100 g
             </Text>
             <Text style={styles.caption}>
               {qualityLabel[selected.data_quality]}
               {selected.source_version ? ` · ${selected.source_version}` : ""}
-              {selected.category ? ` · ${selected.category}` : ""}
+              {selected.category_es || selected.category
+                ? ` · ${selected.category_es || selected.category}`
+                : ""}
               {selected.preparation ? ` · ${selected.preparation}` : ""}
               {selected.energy_method
-                ? ` · ${energyMethodLabel[selected.energy_method as keyof typeof energyMethodLabel]}`
+                ? ` · ${energyMethodLabel[selected.energy_method]}`
                 : ""}
             </Text>
             {selected.data_quality === "estimated" && (
@@ -173,6 +230,12 @@ export function AddMealScreen({
               <Notice>
                 Alimento personalizado. Comprueba que los datos coincidan con su
                 etiqueta o fuente original.
+              </Notice>
+            )}
+            {!hasCompleteMacros && (
+              <Notice>
+                Este alimento tiene macros incompletos. No se puede registrar
+                hasta contar con calorías, proteínas, carbohidratos y grasas.
               </Notice>
             )}
             {selected.reference && (
@@ -218,48 +281,65 @@ export function AddMealScreen({
               label,
             }))}
           />
-          <Chips
-            label="Forma de medir"
-            value={unit}
-            onChange={(v) => {
-              setUnit(v);
-              setAmount(v === "grams" ? "100" : "1");
-            }}
-            values={[
-              { value: "grams", label: "Gramos" },
-              ...(selected.serving_grams
-                ? [
-                    {
-                      value: "servings",
-                      label: `Porción (${selected.serving_grams} g)`,
-                    },
-                  ]
-                : []),
-            ]}
-          />
+          {portions.isPending ? (
+            <Loading />
+          ) : portions.error ? (
+            <ErrorBox error={message(portions.error)} />
+          ) : (
+            <Chips
+              label="Forma de medir"
+              value={unit}
+              onChange={(value) => {
+                setUnit(value);
+                setAmount(value === "grams" ? "100" : "1");
+              }}
+              values={[
+                { value: "grams", label: "Gramos" },
+                ...(portions.data ?? []).map((portion) => ({
+                  value: `portion:${portion.id}`,
+                  label: `${portion.name_es || portion.name} · ${format(portion.grams, 1)} g`,
+                })),
+                ...(selected.serving_grams
+                  ? [
+                      {
+                        value: "servings",
+                        label: `Porción estándar · ${format(selected.serving_grams, 1)} g`,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
           <Field
-            label={unit === "grams" ? "Cantidad (g)" : "Número de porciones"}
+            label={
+              unit === "grams"
+                ? "Cantidad (g)"
+                : unit === "servings"
+                  ? "Número de porciones"
+                  : "Cantidad de porciones"
+            }
             value={amount}
             onChangeText={setAmount}
             keyboardType="decimal-pad"
           />
-          {Number.isFinite(grams) && grams > 0 && (
+          {Number.isFinite(grams) && grams > 0 && hasCompleteMacros && (
             <Card>
               <Text style={styles.eyebrow}>ESTA CANTIDAD APORTA</Text>
               <Text style={styles.stat}>
-                {format((selected.calories * grams) / 100)} kcal
+                {format((selected.calories! * grams) / 100)} kcal
               </Text>
               <Text style={styles.body}>
                 {format(grams, 1)} g de alimento ·{" "}
-                {format((selected.protein_g * grams) / 100, 1)} g proteína ·{" "}
-                {format((selected.carbs_g * grams) / 100, 1)} g carbos ·{" "}
-                {format((selected.fat_g * grams) / 100, 1)} g grasas
+                {format((selected.protein_g! * grams) / 100, 1)} g proteína ·{" "}
+                {format((selected.carbs_g! * grams) / 100, 1)} g carbos ·{" "}
+                {format((selected.fat_g! * grams) / 100, 1)} g grasas
               </Text>
             </Card>
           )}
           <Button
             title="Guardar comida"
             loading={busy}
+            disabled={!hasCompleteMacros || portions.isPending || Boolean(portions.error)}
             onPress={() => void save()}
           />
         </>
