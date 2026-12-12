@@ -22,7 +22,7 @@ from app.schemas.nutrition import (
 from app.services import nutrition as service
 from app.services.training import user_record
 
-router = APIRouter(prefix="/nutrition", tags=["Nutrition"])
+router = APIRouter(prefix="/nutrition", tags=["Nutrición"])
 
 
 @router.get("/foods", response_model=list[FoodResponse])

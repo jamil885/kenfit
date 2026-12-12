@@ -100,14 +100,14 @@ class MealCreate(Schema):
     _date = field_validator("recorded_on")(not_future)
 
     @model_validator(mode="after")
-    def quantity(self):
+    def validate_quantity_mode(self):
         modes = sum(value is not None for value in (self.grams, self.servings, self.portion_id))
         if modes != 1:
-            raise ValueError("Specify exactly one of grams, servings or portion_id")
+            raise ValueError("Especifica solo una opción: gramos, porciones o porción seleccionada")
         if self.portion_id is not None and self.quantity is None:
-            raise ValueError("Quantity is required when selecting a portion")
+            raise ValueError("Indica la cantidad de porciones")
         if self.portion_id is None and self.quantity is not None:
-            raise ValueError("Quantity can only be used with portion_id")
+            raise ValueError("La cantidad solo se usa al seleccionar una porción")
         return self
 
 

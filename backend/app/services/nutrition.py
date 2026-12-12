@@ -27,7 +27,7 @@ def get_food(db, food_id, user_id):
         )
     )
     if obj is None:
-        raise HTTPException(404, "Food not found")
+        raise HTTPException(404, "Alimento no encontrado")
     return obj
 
 
@@ -81,7 +81,7 @@ def create_food(db, data, user_id):
 def update_food(db, food_id, data, user_id):
     obj = get_food(db, food_id, user_id)
     if obj.owner_id != user_id or obj.source != "USER":
-        raise HTTPException(403, "Platform food is read only")
+        raise HTTPException(403, "Los alimentos de la plataforma son de solo lectura")
     for k, v in data.model_dump().items():
         setattr(obj, k, v)
     obj.data_quality = "user_provided"
@@ -107,7 +107,7 @@ def set_target(db, data, user_id):
 def estimate(db, data, user_id):
     profile = db.scalar(select(FitnessProfile).where(FitnessProfile.user_id == user_id))
     if profile is None:
-        raise HTTPException(409, "Create a fitness profile first")
+        raise HTTPException(409, "Primero debes crear tu perfil físico")
     today = date.today()
     age = (
         today.year
@@ -115,7 +115,7 @@ def estimate(db, data, user_id):
         - ((today.month, today.day) < (profile.birth_date.month, profile.birth_date.day))
     )
     if not 18 <= age <= 80:
-        raise HTTPException(422, "This estimate is limited to adults aged 18–80")
+        raise HTTPException(422, "Esta estimación está limitada a adultos de 18 a 80 años")
     bmr = (
         10 * profile.weight_kg
         + 6.25 * profile.height_cm
@@ -125,7 +125,7 @@ def estimate(db, data, user_id):
     calories = round(bmr * data.activity_factor + data.calorie_adjustment)
     if calories < 1200 or calories > 5000:
         raise HTTPException(
-            422, "Estimate is outside the supported range; set a reviewed target manually"
+            422, "La estimación está fuera del rango permitido; establece un objetivo revisado manualmente"
         )
     # MVP configurable macro allocation, not a clinical prescription.
     protein = round(calories * 0.25 / 4, 1)
@@ -158,11 +158,11 @@ def create_meal(db, data, user_id):
         if portion is None:
             raise HTTPException(404, "Porción no encontrada para este alimento")
     if data.servings is not None and food.serving_grams is None:
-        raise HTTPException(422, "This food has no defined serving; use grams")
+        raise HTTPException(422, "Este alimento no tiene una porción estándar; usa gramos o selecciona una porción")
     if any(getattr(food, key) is None for key in MACROS):
         raise HTTPException(
             422,
-            "This food has incomplete nutritional information and cannot be logged",
+            "Este alimento tiene información nutricional incompleta y no se puede registrar",
         )
     if portion is not None:
         grams = portion.grams * data.quantity
@@ -171,7 +171,7 @@ def create_meal(db, data, user_id):
     else:
         grams = data.servings * food.serving_grams
     if grams > 10000:
-        raise HTTPException(422, "Quantity exceeds 10000 grams")
+        raise HTTPException(422, "La cantidad supera los 10 000 gramos")
     obj = MealEntry(
         user_id=user_id,
         food_id=food.id,
