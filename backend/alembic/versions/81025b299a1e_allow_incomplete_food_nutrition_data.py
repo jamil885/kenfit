@@ -1,4 +1,4 @@
-"Allow incomplete food nutrition data.
+"""Allow incomplete food nutrition data.
 
 Revision ID: 81025b299a1e
 Revises: e4f1b9c2a7d3
