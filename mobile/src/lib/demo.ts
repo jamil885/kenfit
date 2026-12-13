@@ -484,13 +484,13 @@ export async function demoRequest(
   if (path === "/nutrition/meals" && method === "POST") {
     const food = find(foods, body.food_id);
     const portion = body.portion_id
-      ? (food.serving_grams
-          ? {
-              id: food.id * 1000 + 1,
-              name: "Porción estándar",
-              grams: food.serving_grams,
-            }
-          : null)
+      ? food.serving_grams
+        ? {
+            id: food.id * 1000 + 1,
+            name: "Porción estándar",
+            grams: food.serving_grams,
+          }
+        : null
       : null;
     if (body.portion_id && (!portion || portion.id !== body.portion_id))
       throw new Error("Porción no encontrada para este alimento.");
@@ -558,9 +558,16 @@ export async function demoRequest(
       calcium_mg: null,
       iron_mg: null,
     };
-    for (const e of entries)
-      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const)
+    for (const e of entries) {
+      for (const k of [
+        "calories",
+        "protein_g",
+        "carbs_g",
+        "fat_g",
+      ] as const) {
         consumed[k] += e[k];
+      }
+    }
     for (const k of [
       "fiber_g",
       "sugars_g",
