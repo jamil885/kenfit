@@ -40,6 +40,17 @@ La última ejecución CI disponible para el commit anterior a las correcciones d
 
 Las correcciones de lint y de la expectativa de migraciones ya están aplicadas en la rama de trabajo. La suite completa se repetirá al cerrar las fases de integración; hasta entonces no se declara esta versión validada.
 
+## Configuración obligatoria del entorno productivo
+
+Antes de desplegar, el entorno debe definir explícitamente:
+- `APP_ENV=production`.
+- `DATABASE_URL` apuntando a la base PostgreSQL de producción.
+- `JWT_SECRET_KEY` con al menos 32 caracteres aleatorios y exclusivos del entorno.
+- `CORS_ORIGINS` con los orígenes exactos permitidos; no usar `*`.
+- `MAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` y un `SMTP_FROM` verificado que no use localhost.
+
+La validación de configuración ahora rechaza un entorno marcado como producción si faltan los orígenes CORS o SMTP. No he modificado variables de Render ni credenciales externas.
+
 ## Límites antes del lanzamiento público
 
 El backend MVP está implementado para revisión e integración; no se presenta como una aplicación ya validada para producción.
