@@ -38,9 +38,13 @@ TanStack Query administra caché, cargas y recargas. La caché se vacía al camb
 
 ## Estado de validación
 
-La ejecución CI anterior a las últimas modificaciones confirmó que el trabajo móvil pasaba TypeScript, pruebas, formato y exportación web. Desde entonces se conectaron las porciones específicas, la localización y el logout revocable; estos cambios quedan pendientes de la validación integral al final de las fases.
+Validación CI completada sobre el commit `25e0ccb`:
+- TypeScript: correcto.
+- Pruebas móviles: 13 pasaron, 0 fallaron.
+- Prettier: correcto.
+- Exportación web Expo: completada.
 
-La exportación web y los paquetes JavaScript/Hermes verifican compilación, pero no producen un APK/IPA ni sustituyen las pruebas en dispositivos Android reales.
+Esto valida compilación y pruebas automatizadas, pero no sustituye una nueva instalación y prueba funcional del APK en dispositivos Android reales.
 
 ## Pendiente para una app publicable
 
