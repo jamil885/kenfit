@@ -119,6 +119,8 @@ export function resetDemo() {
   ): Food => ({
     id,
     name,
+    name_es: name,
+    category_es: category,
     calories,
     protein_g,
     carbs_g,
