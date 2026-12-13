@@ -171,9 +171,9 @@ def main():
                 (
                     key
                     for key in (
-                        "calories_legacy",
                         "calories_specific",
                         "calories_general",
+                        "calories_legacy",
                     )
                     if key in nutrients
                 ),
