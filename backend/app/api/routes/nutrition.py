@@ -12,6 +12,7 @@ from app.schemas.nutrition import (
     DaySummary,
     EstimateRequest,
     FoodCreate,
+    FoodPortionResponse,
     FoodResponse,
     Macros,
     MealCreate,
@@ -21,7 +22,7 @@ from app.schemas.nutrition import (
 from app.services import nutrition as service
 from app.services.training import user_record
 
-router = APIRouter(prefix="/nutrition", tags=["Nutrition"])
+router = APIRouter(prefix="/nutrition", tags=["Nutrición"])
 
 
 @router.get("/foods", response_model=list[FoodResponse])
@@ -51,8 +52,17 @@ def create_food(
     return service.create_food(db, data, user.id)
 
 
+@router.get("/foods/{food_id}/portions", response_model=list[FoodPortionResponse])
+def food_portions(
+    food_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+):
+    return service.list_food_portions(db, food_id, user.id)
+
+
 @router.get("/foods/{food_id}", response_model=FoodResponse)
-def food(food_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def food(
+    food_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+):
     return service.get_food(db, food_id, user.id)
 
 

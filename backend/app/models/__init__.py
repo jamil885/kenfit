@@ -5,7 +5,7 @@ from app.models.exercise import Exercise
 from app.models.exercise_muscle import ExerciseMuscle
 from app.models.fitness_profile import FitnessProfile
 from app.models.muscle_group import MuscleGroup
-from app.models.nutrition import Food, MealEntry, NutritionTarget
+from app.models.nutrition import Food, FoodPortion, MealEntry, NutritionTarget
 from app.models.training import (
     PlanDay,
     SetResult,

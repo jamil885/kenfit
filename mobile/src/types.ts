@@ -116,33 +116,46 @@ export type FoodNutrients = {
   calcium_mg: number | null;
   iron_mg: number | null;
 };
-export type Food = Macros &
-  FoodNutrients & {
-    id: number;
-    name: string;
-    source: string;
-    owner_id: number | null;
-    serving_grams: number | null;
-    reference: string | null;
-    category: string | null;
-    preparation: string | null;
-    region: string | null;
-    data_quality:
-      | "analytical"
-      | "reference"
-      | "calculated"
-      | "label"
-      | "estimated"
-      | "user_provided";
-    nutrient_basis: string;
-    energy_method: string | null;
-    source_dataset: string | null;
-    source_food_id: string | null;
-    source_url: string | null;
-    source_version: string | null;
-    imported_at: string | null;
-    aliases: string[] | null;
-  };
+export type FoodPortion = {
+  id: number;
+  food_id: number;
+  name: string;
+  name_es: string | null;
+  grams: number;
+  is_default: boolean;
+};
+export type Food = FoodNutrients & {
+  id: number;
+  name: string;
+  name_es: string | null;
+  category_es: string | null;
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  source: string;
+  owner_id: number | null;
+  serving_grams: number | null;
+  reference: string | null;
+  category: string | null;
+  preparation: string | null;
+  region: string | null;
+  data_quality:
+    | "analytical"
+    | "reference"
+    | "calculated"
+    | "label"
+    | "estimated"
+    | "user_provided";
+  nutrient_basis: string;
+  energy_method: string | null;
+  source_dataset: string | null;
+  source_food_id: string | null;
+  source_url: string | null;
+  source_version: string | null;
+  imported_at: string | null;
+  aliases: string[] | null;
+};
 export type Meal = Macros &
   Partial<FoodNutrients> & {
     id: number;
@@ -151,6 +164,9 @@ export type Meal = Macros &
     recorded_on: string;
     meal: string;
     grams: number;
+    portion_id: number | null;
+    portion_name: string | null;
+    quantity: number | null;
   };
 export type DaySummary = {
   recorded_on: string;

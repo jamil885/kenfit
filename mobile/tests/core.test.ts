@@ -9,7 +9,13 @@ import {
   errorDetail,
 } from "../src/lib/api";
 import { resetDemo, demoRequest } from "../src/lib/demo";
-import type { Meal, DaySummary, WorkoutLog, Workout } from "../src/types";
+import type {
+  Meal,
+  DaySummary,
+  WorkoutLog,
+  Workout,
+  FoodPortion,
+} from "../src/types";
 const originalFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = originalFetch;
@@ -183,4 +189,25 @@ test("demo preserves unknown nutrient values and computes remaining macros only"
     "fat_g",
     "protein_g",
   ]);
+});
+
+test("demo food portions and localized meal snapshots match the API contract", async () => {
+  resetDemo();
+  const portions = (await demoRequest(
+    "/nutrition/foods/1/portions",
+    "GET",
+  )) as FoodPortion[];
+  assert.equal(portions.length, 1);
+  assert.equal(portions[0]?.name_es, "Porción estándar");
+  const meal = (await demoRequest("/nutrition/meals", "POST", {
+    food_id: 1,
+    recorded_on: today(),
+    meal: "breakfast",
+    portion_id: portions[0]!.id,
+    quantity: 1.5,
+  })) as Meal;
+  assert.equal(meal.grams, 225);
+  assert.equal(meal.portion_id, portions[0]!.id);
+  assert.equal(meal.portion_name, "Porción estándar");
+  assert.equal(meal.quantity, 1.5);
 });

@@ -6,7 +6,7 @@ Run from backend/:
 Preview without modifying the database:
     python -m app.import_usda_fdc /path/to/extracted/csv --dataset foundation --version 2026-10-v2 --dry-run
 
-Optional localized overrides CSV columns: fdc_id,aliases,category,preparation,region.
+Optional localized overrides CSV columns: fdc_id,name_es,aliases,category,category_es,preparation,region,portions_es. Portions_es uses | between portion translations in USDA sequence order.
 Aliases are separated with semicolons. Keep source archives and override workbooks outside Git.
 """
 
@@ -16,10 +16,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.database import SessionLocal
-from app.models.nutrition import Food
+from app.models.nutrition import Food, FoodPortion
 
 DATASETS = {
     "foundation": ("foundation_food", "USDA_FDC_FOUNDATION", "analytical"),
@@ -110,10 +110,19 @@ def main():
         for item in load_optional(folder / "food_category.csv", required=False)
     }
     portions = {}
-    for item in load_optional(folder / "food_portion.csv", required=False):
+    portion_file = folder / "food_portion.csv"
+    has_portion_source = portion_file.is_file()
+    for item in load_optional(portion_file, required=False):
         grams = number(item.get("gram_weight"))
-        if grams and grams > 0 and item.get("fdc_id") not in portions:
-            portions[item["fdc_id"]] = grams
+        fdc_id = str(item.get("fdc_id") or "").strip()
+        if grams and grams > 0 and fdc_id:
+            portions.setdefault(fdc_id, []).append({
+                "source_portion_id": str(item.get("id") or "").strip() or None,
+                "name": (item.get("portion_description") or item.get("modifier") or "USDA portion").strip()[:150],
+                "grams": grams, "sequence": number(item.get("seq_num")) or 999999,
+            })
+    for values in portions.values():
+        values.sort(key=lambda value: value["sequence"])
 
     overrides = {}
     if args.overrides:
@@ -122,6 +131,9 @@ def main():
             if fdc_id:
                 overrides[fdc_id] = {
                     "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
+                    "name_es": (item.get("name_es") or "").strip() or None,
+                    "category_es": (item.get("category_es") or "").strip() or None,
+                    "portions_es": [x.strip() for x in (item.get("portions_es") or "").split("|")],
                     "category": (item.get("category") or "").strip() or None,
                     "preparation": (item.get("preparation") or "").strip() or None,
                     "region": (item.get("region") or "").strip() or None,
@@ -137,6 +149,9 @@ def main():
             override = overrides.get(fdc_id, {})
             foods[fdc_id] = {
                 "name": name[:250],
+                "name_es": override.get("name_es"),
+                "category_es": override.get("category_es"),
+                "portions_es": override.get("portions_es") or [],
                 "category": override.get("category") or categories.get(str(item.get("food_category_id") or "")),
                 "preparation": override.get("preparation"),
                 "region": override.get("region"),
@@ -171,8 +186,8 @@ def main():
                 (
                     key
                     for key in (
-                        "calories_legacy",
                         "calories_specific",
+                        "calories_legacy",
                         "calories_general",
                     )
                     if key in nutrients
@@ -196,13 +211,15 @@ def main():
 
             values = {
                 "name": record["name"],
+                "name_es": record["name_es"],
+                "category_es": record["category_es"],
                 "owner_id": None,
                 "source": "SYSTEM",
                 "calories": nutrients.get("calories"),
                 "protein_g": nutrients.get("protein_g"),
                 "carbs_g": nutrients.get("carbs_g"),
                 "fat_g": nutrients.get("fat_g"),
-                "serving_grams": portions.get(fdc_id),
+                "serving_grams": portions.get(fdc_id, [{}])[0].get("grams"),
                 "reference": "USDA FoodData Central",
                 "category": record["category"],
                 "preparation": record["preparation"],
@@ -228,12 +245,51 @@ def main():
             if food is None:
                 inserted += 1
                 if not args.dry_run:
-                    db.add(Food(**values))
+                    food = Food(**values)
+                    db.add(food)
+                    db.flush()
             else:
                 updated += 1
                 if not args.dry_run:
                     for key, value in values.items():
                         setattr(food, key, value)
+
+            if not args.dry_run and food is not None:
+                for index, pdata in enumerate(portions.get(fdc_id, [])):
+                    portion = None
+                    if pdata["source_portion_id"]:
+                        portion = db.scalar(select(FoodPortion).where(
+                            FoodPortion.food_id == food.id,
+                            FoodPortion.source_portion_id == pdata["source_portion_id"],
+                        ))
+                    if portion is None:
+                        portion = FoodPortion(food_id=food.id, source_portion_id=pdata["source_portion_id"],
+                            name=pdata["name"], grams=pdata["grams"])
+                        db.add(portion)
+                    else:
+                        portion.name, portion.grams = pdata["name"], pdata["grams"]
+                    portion.is_default = index == 0
+                    translations = record.get("portions_es") or []
+                    translated_name = translations[index].strip() if index < len(translations) else ""
+                    portion.name_es = translated_name[:150] or None
+
+                # Keep USDA-managed portions synchronized when the source file is present.
+                # User-created portions (source_portion_id=NULL) are never removed.
+                if has_portion_source:
+                    current_source_ids = [
+                        item["source_portion_id"]
+                        for item in portions.get(fdc_id, [])
+                        if item["source_portion_id"]
+                    ]
+                    stale_portions = delete(FoodPortion).where(
+                        FoodPortion.food_id == food.id,
+                        FoodPortion.source_portion_id.is_not(None),
+                    )
+                    if current_source_ids:
+                        stale_portions = stale_portions.where(
+                            ~FoodPortion.source_portion_id.in_(current_source_ids)
+                        )
+                    db.execute(stale_portions)
 
             if not args.dry_run and processed % args.batch_size == 0:
                 db.commit()
