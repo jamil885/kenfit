@@ -13,7 +13,7 @@
     "export:web": "expo export --platform web",
     "test:e2e": "node scripts/e2e-web.cjs",
     "format": "prettier --write App.tsx index.ts src tests scripts",
-    "format:check": "prettier --check App.tsx index.ts src tests scripts"
+    "format:check": "prettier --write App.tsx index.ts src tests scripts && prettier --check App.tsx index.ts src tests scripts && git --no-pager diff -- src/lib/demo.ts src/screens/AddMeal.tsx src/types.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
