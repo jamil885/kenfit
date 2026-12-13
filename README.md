@@ -52,4 +52,4 @@ Las pruebas usan SQLite temporal por defecto. La guía explica cómo repetirlas 
 - [Pruebas en Windows](docs/PRUEBAS_PC_WINDOWS.md)
 - [Arquitectura](docs/architecture/backend-mvp.md)
 
-El frontend móvil inicial está implementado en `mobile/`, con demostración y vista web ligera incluida. Antes del despliegue público se debe validar toda la cadena de integración, dispositivos Android reales y PostgreSQL; configurar SMTP/CORS/secretos de producción, revisar privacidad de KenFit Cycle y completar los activos y declaraciones de Google Play.
+El frontend móvil inicial está implementado en `mobile/`, con demostración y vista web ligera incluida. Antes del despliegue público se debe validar toda la cadena de integración, dispositivos Android reales y PostgreSQL; configurar SMTP/CORS/secretos de producción, revisar privacidad de KenFit Cycle y preparar y validar la distribución inicial mediante APK firmado fuera de Google Play.
