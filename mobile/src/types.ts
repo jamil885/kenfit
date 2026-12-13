@@ -124,39 +124,38 @@ export type FoodPortion = {
   grams: number;
   is_default: boolean;
 };
-export type Food = {
-    calories: number | null;
-    protein_g: number | null;
-    carbs_g: number | null;
-    fat_g: number | null;
-  } & FoodNutrients & {
-    id: number;
-    name: string;
-    name_es: string | null;
-    category_es: string | null;
-    source: string;
-    owner_id: number | null;
-    serving_grams: number | null;
-    reference: string | null;
-    category: string | null;
-    preparation: string | null;
-    region: string | null;
-    data_quality:
-      | "analytical"
-      | "reference"
-      | "calculated"
-      | "label"
-      | "estimated"
-      | "user_provided";
-    nutrient_basis: string;
-    energy_method: string | null;
-    source_dataset: string | null;
-    source_food_id: string | null;
-    source_url: string | null;
-    source_version: string | null;
-    imported_at: string | null;
-    aliases: string[] | null;
-  };
+export type Food = FoodNutrients & {
+  id: number;
+  name: string;
+  name_es: string | null;
+  category_es: string | null;
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  source: string;
+  owner_id: number | null;
+  serving_grams: number | null;
+  reference: string | null;
+  category: string | null;
+  preparation: string | null;
+  region: string | null;
+  data_quality:
+    | "analytical"
+    | "reference"
+    | "calculated"
+    | "label"
+    | "estimated"
+    | "user_provided";
+  nutrient_basis: string;
+  energy_method: string | null;
+  source_dataset: string | null;
+  source_food_id: string | null;
+  source_url: string | null;
+  source_version: string | null;
+  imported_at: string | null;
+  aliases: string[] | null;
+};
 export type Meal = Macros &
   Partial<FoodNutrients> & {
     id: number;
