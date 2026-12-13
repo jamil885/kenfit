@@ -76,6 +76,7 @@ export function AddMealScreen({
     if (!selected || !portions.data?.length) return;
     const defaultPortion =
       portions.data.find((portion) => portion.is_default) ?? portions.data[0];
+    if (!defaultPortion) return;
     setUnit(`portion:${defaultPortion.id}`);
     setAmount("1");
   }, [selected?.id, portions.data]);
