@@ -39,6 +39,24 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     epoch.current++;
     void cache.cancelQueries();
     cache.clear();
+    try {
+      const activeToken = await readToken();
+      if (activeToken) {
+        // Revoke the server token when possible. A network failure must not
+        // prevent local sign-out, and this request intentionally has no
+        // expired-token callback to avoid recursively invoking signOut.
+        configureApi(activeToken, false);
+        try {
+          await request("/auth/logout", { method: "POST" });
+        } catch {
+          setNotice(
+            "Se cerró la sesión en este dispositivo, pero no se pudo revocar el token en el servidor.",
+          );
+        }
+      }
+    } catch {
+      setNotice("No se pudo comprobar el token local antes de cerrar sesión.");
+    }
     configureApi(null, false);
     setUser(null);
     setProfile(null);
