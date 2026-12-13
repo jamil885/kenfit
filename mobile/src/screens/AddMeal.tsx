@@ -340,7 +340,11 @@ export function AddMealScreen({
           <Button
             title="Guardar comida"
             loading={busy}
-            disabled={!hasCompleteMacros || (unit.startsWith("portion:") && (portions.isPending || Boolean(portions.error)))}
+            disabled={
+              !hasCompleteMacros ||
+              (unit.startsWith("portion:") &&
+                (portions.isPending || Boolean(portions.error)))
+            }
             onPress={() => void save()}
           />
         </>
