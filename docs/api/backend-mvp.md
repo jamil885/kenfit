@@ -10,7 +10,7 @@ Todas las rutas siguientes, salvo registro/login y health, requieren `Authorizat
 |---|---|
 | `/auth/register`, `/auth/login` | POST |
 | `/auth/me` | GET, DELETE (DELETE requiere contraseña) |
-| `/auth/logout` | POST; revoca la versión del token actual |
+| `/auth/logout` | POST; incrementa `token_version` e invalida todos los access tokens anteriores de la cuenta |
 | `/auth/forgot-password`, `/auth/reset-password` | POST |
 | `/auth/me` | GET |
 | `/fitness-profile` | POST, GET, PATCH; PUT parcial compatible |
