@@ -33,12 +33,12 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 
 ## Estado de validación
 
-La última ejecución CI disponible para el commit anterior a las correcciones detectó:
-- SQLite: 61 pruebas pasaron; Ruff falló por tres errores de orden de imports.
-- PostgreSQL: 64 pruebas pasaron y una falló porque la prueba de conversión esperaba una revisión Alembic antigua.
-- Mobile: TypeScript, pruebas, formato y exportación pasaron.
+Validación CI completada sobre el commit `25e0ccb`:
+- SQLite: 63 pruebas pasaron, 4 omitidas justificadamente; Ruff terminó sin errores.
+- PostgreSQL: 67 pruebas pasaron.
+- Mobile: TypeScript correcto, 13 pruebas pasaron, Prettier correcto y exportación web completada.
 
-Las correcciones de lint y de la expectativa de migraciones ya están aplicadas en la rama de trabajo. La suite completa se repetirá al cerrar las fases de integración; hasta entonces no se declara esta versión validada.
+Estas pruebas usan SQLite temporal y la base PostgreSQL dedicada de CI. No equivalen a una validación sobre la base de producción; no se ejecutaron migraciones ni importaciones sobre Neon/Render.
 
 ## Configuración obligatoria del entorno productivo
 
