@@ -9,6 +9,9 @@ Todas las rutas siguientes, salvo registro/login y health, requieren `Authorizat
 | Recurso | Operaciones |
 |---|---|
 | `/auth/register`, `/auth/login` | POST |
+| `/auth/me` | GET, DELETE (DELETE requiere contraseña) |
+| `/auth/logout` | POST; revoca la versión del token actual |
+| `/auth/forgot-password`, `/auth/reset-password` | POST |
 | `/auth/me` | GET |
 | `/fitness-profile` | POST, GET, PATCH; PUT parcial compatible |
 | `/exercises` | GET paginado, POST |
@@ -27,6 +30,7 @@ Todas las rutas siguientes, salvo registro/login y health, requieren `Authorizat
 | `/progress/summary` | GET |
 | `/nutrition/foods` | GET paginado, POST |
 | `/nutrition/foods/{id}` | GET, PUT de alimento propio |
+| `/nutrition/foods/{id}/portions` | GET porciones disponibles y localizadas |
 | `/nutrition/estimate` | POST, vista previa sin guardar |
 | `/nutrition/targets` | GET, PUT |
 | `/nutrition/meals` | POST |
@@ -158,7 +162,9 @@ Las calorías de la meta deben concordar con 4 kcal/g de proteína, 4 kcal/g de 
 {"food_id":1,"recorded_on":"2026-10-05","meal":"lunch","grams":150}
 ```
 
-Alternativa: `servings: 1.5` en lugar de `grams`. No se admiten ambas. Si el alimento no define porción, usa gramos. Valores de `meal`: `breakfast`, `lunch`, `dinner`, `snack`.
+Alternativa: `servings: 1.5` en lugar de `grams` para la porción estándar heredada. Para una porción específica del catálogo, consulta GET `/nutrition/foods/{id}/portions` y envía `portion_id` junto con `quantity`, por ejemplo: `{"food_id":1,"recorded_on":"2026-10-05","meal":"lunch","portion_id":12,"quantity":1.5}`. Envía solo un modo: `grams`, `servings` o `portion_id` + `quantity`. Si el alimento no tiene macros principales completos, el backend rechaza el registro; los nutrientes desconocidos permanecen como null, nunca como cero. Valores de `meal`: `breakfast`, `lunch`, `dinner`, `snack`.
+
+Los alimentos y porciones pueden incluir `name_es`/`category_es`. El cliente muestra el valor en español cuando existe y usa `name`/`category` como fallback. Las traducciones son revisadas manualmente; el importador no traduce automáticamente todo USDA.
 
 El resumen diario incluye consumido, meta, saldo y comidas. Si no existe meta, `target` y `remaining` son null. El saldo puede ser negativo cuando se supera una meta.
 
