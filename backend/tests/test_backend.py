@@ -69,6 +69,21 @@ def test_auth_and_duplicate_email(client, accounts):
     )
 
 
+def test_logout_revokes_access_tokens(client, accounts):
+    headers = accounts[0]
+    assert client.get("/auth/me", headers=headers).status_code == 200
+    response = client.post("/auth/logout", headers=headers)
+    assert response.status_code == 204
+    assert client.get("/auth/me", headers=headers).status_code == 401
+
+
+def test_login_attempts_are_rate_limited(client):
+    payload = {"email": "unknown@example.com", "password": "WrongPassword"}
+    for _ in range(10):
+        assert client.post("/auth/login", json=payload).status_code == 401
+    assert client.post("/auth/login", json=payload).status_code == 429
+
+
 @pytest.mark.parametrize(
     "payload", [{"sub": "1"}, {"sub": "nope", "exp": 4102444800}, {"sub": "1", "exp": 1}]
 )
