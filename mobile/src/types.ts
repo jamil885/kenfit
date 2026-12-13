@@ -143,6 +143,47 @@ export type Estimate = Macros & {
   method: string;
   notice: string;
 };
+
+export type CycleSettings = {
+  enabled: boolean;
+  average_cycle_length: number;
+  average_period_length: number;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+};
+export type CyclePeriod = {
+  id: number;
+  user_id: number;
+  start_date: string;
+  end_date: string | null;
+};
+export type CycleDailyLog = {
+  id: number;
+  user_id: number;
+  recorded_on: string;
+  symptoms: string[];
+  energy_level: number | null;
+  pain_level: number | null;
+};
+export type CycleOverview = {
+  enabled: boolean;
+  cycle_day: number | null;
+  estimated_phase: string | null;
+  next_period_start: string | null;
+  notice: string;
+};
+export type CycleRecommendations = {
+  enabled: boolean;
+  estimated_phase: string | null;
+  last_reported_on: string | null;
+  training_adjustment: "maintain" | "adjust" | "recovery" | "flexible" | null;
+  training_message: string;
+  nutrition_guidance: string[];
+  based_on: string[];
+  notice: string;
+};
+
 export type RootStackParams = {
   Main: undefined;
   Workout: { workoutId: number };
@@ -153,6 +194,7 @@ export type RootStackParams = {
   LogDetail: { logId: number };
   CreateWorkout: { workoutId?: number } | undefined;
   CreateExercise: undefined;
+  Cycle: undefined;
 };
 export type TabParams = {
   Home: undefined;
