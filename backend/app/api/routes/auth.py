@@ -87,6 +87,16 @@ def get_me(
 ):
     return current_user
 
+@router.post("/logout", status_code=204)
+def logout(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    current_user.token_version += 1
+    db.commit()
+    return Response(status_code=204)
+
+
 
 @router.post("/forgot-password")
 def forgot_password(
