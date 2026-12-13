@@ -559,12 +559,7 @@ export async function demoRequest(
       iron_mg: null,
     };
     for (const e of entries) {
-      for (const k of [
-        "calories",
-        "protein_g",
-        "carbs_g",
-        "fat_g",
-      ] as const) {
+      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const) {
         consumed[k] += e[k];
       }
     }
