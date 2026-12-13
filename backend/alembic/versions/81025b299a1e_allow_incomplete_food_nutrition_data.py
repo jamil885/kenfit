@@ -4,8 +4,9 @@ Revision ID: 81025b299a1e
 Revises: e4f1b9c2a7d3
 """
 
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 
 revision = "81025b299a1e"
@@ -15,15 +16,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Remove the original constraint before allowing NULL values.
-    op.drop_constraint(
-        "ck_food_macros",
-        "foods",
-        type_="check",
-    )
-
-    # Allow incomplete nutritional information.
+    # SQLite requires batch mode to rebuild the table when changing constraints.
+    # Keep the constraint change and nullability changes in one batch operation.
     with op.batch_alter_table("foods") as batch_op:
+        batch_op.drop_constraint("ck_food_macros", type_="check")
+
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
             batch_op.alter_column(
                 column,
@@ -32,21 +29,20 @@ def upgrade() -> None:
                 nullable=True,
             )
 
-    # Preserve non-negative validation for all available values.
-    op.create_check_constraint(
-        "ck_food_macros",
-        "foods",
-        """
-        (calories IS NULL OR calories >= 0)
-        AND (protein_g IS NULL OR protein_g >= 0)
-        AND (carbs_g IS NULL OR carbs_g >= 0)
-        AND (fat_g IS NULL OR fat_g >= 0)
-        """,
-    )
+        # Preserve non-negative validation for every value that is present.
+        batch_op.create_check_constraint(
+            "ck_food_macros",
+            """
+            (calories IS NULL OR calories >= 0)
+            AND (protein_g IS NULL OR protein_g >= 0)
+            AND (carbs_g IS NULL OR carbs_g >= 0)
+            AND (fat_g IS NULL OR fat_g >= 0)
+            """,
+        )
 
 
 def downgrade() -> None:
-    # Refuse rollback if incomplete foods exist.
+    # Refuse rollback if incomplete foods exist; never invent missing macros.
     connection = op.get_bind()
     incomplete_foods = connection.execute(
         sa.text(
@@ -66,13 +62,9 @@ def downgrade() -> None:
             f"Cannot downgrade: {incomplete_foods} foods have incomplete macros."
         )
 
-    op.drop_constraint(
-        "ck_food_macros",
-        "foods",
-        type_="check",
-    )
-
     with op.batch_alter_table("foods") as batch_op:
+        batch_op.drop_constraint("ck_food_macros", type_="check")
+
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
             batch_op.alter_column(
                 column,
@@ -81,13 +73,12 @@ def downgrade() -> None:
                 nullable=False,
             )
 
-    op.create_check_constraint(
-        "ck_food_macros",
-        "foods",
-        """
-        calories >= 0
-        AND protein_g >= 0
-        AND carbs_g >= 0
-        AND fat_g >= 0
-        """,
-    ) 
+        batch_op.create_check_constraint(
+            "ck_food_macros",
+            """
+            calories >= 0
+            AND protein_g >= 0
+            AND carbs_g >= 0
+            AND fat_g >= 0
+            """,
+        )
