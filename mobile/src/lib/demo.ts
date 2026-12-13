@@ -502,7 +502,9 @@ export async function demoRequest(
       food_id: food.id,
       food_name: food.name_es || food.name,
       portion_id: portion?.id ?? null,
-      portion_name: portion?.name ?? (body.servings !== undefined ? "Porción estándar" : null),
+      portion_name:
+        portion?.name ??
+        (body.servings !== undefined ? "Porción estándar" : null),
       quantity: body.quantity ?? body.servings ?? null,
       recorded_on: body.recorded_on,
       meal: body.meal,
