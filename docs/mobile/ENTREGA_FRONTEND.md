@@ -11,7 +11,7 @@
 | Ejecución | Registro de series reales por repeticiones, tiempo o distancia; carga y RPE; cronómetro y descanso |
 | Sesiones propias | Crear ejercicios, crear sesiones, duplicar oficiales y editar una sesión privada |
 | Historial | Registro completo/parcial/omitido; prescripción frente a resultados y sugerencias de progresión |
-| Nutrición | Catálogo, alimentos propios, registro por gramos/porciones, eliminación de comidas y consulta por fecha |
+| Nutrición | Catálogo con búsqueda en español, alimentos propios, porciones específicas del alimento, registro por gramos/porción/porción estándar, cálculo previo, eliminación de comidas y consulta por fecha |
 | Metas | Estimación vista previa y guardado explícito de calorías/macros |
 | Progreso | Peso por fecha, evolución relativa y lista de sesiones registradas |
 | Demostración | Experiencia separada con estado en memoria y señalización constante de datos de ejemplo |
@@ -50,14 +50,14 @@ TanStack Query administra caché, cargas y recargas. La caché se vacía al camb
 
 1. Ejecutar y revisar Android/iOS reales: teclado, áreas seguras, navegación atrás, SecureStore, accesibilidad, red y ciclo de vida.
 2. Repetir la integración con PostgreSQL en la PC principal.
-3. Añadir recuperación de contraseña, verificación de email, refresh/revocación de sesiones y gestión/eliminación de cuenta al backend y cliente.
+3. Completar verificación de email y decidir si se necesita refresh token. Recuperación, eliminación de cuenta y revocación de sesión al cerrar sesión ya están integradas; deben validarse en el entorno real.
 4. Incorporar editores avanzados de splits/planes, activación de un plan con fecha inicial, cambios de fases y selección de entrenamiento por fecha.
 5. Guardar borradores y una cola de registros offline. Actualmente, cerrar una pantalla puede perder un borrador sin guardar; el modo real necesita conexión.
 6. Añadir historial/versionado completo de plantillas, contenido compartido, recursos multimedia y automatización avanzada.
 7. Sustituir catálogo demo y revisar reglas deportivas/nutricionales con profesionales.
 8. Ajustar icono final, pantalla de arranque, identificadores de tienda, HTTPS, builds, privacidad y publicación.
 
-La app maneja los access tokens existentes. Al recibir un 401, limpia la sesión y pide entrar de nuevo; no inventa un endpoint de refresh que el backend aún no tiene. Logout elimina la sesión del cliente, pero no revoca el JWT en el servidor.
+La app almacena el access token nativo mediante SecureStore. Al recibir un 401, limpia la sesión y pide entrar de nuevo; no inventa un endpoint de refresh. El logout intenta revocar el token en el servidor mediante `/auth/logout` y siempre limpia la sesión local, incluso si la red falla. La recuperación de contraseña invalida las sesiones anteriores mediante `token_version`.
 
 La vista de peso utiliza una escala relativa etiquetada; el peso no se presenta como única medida de progreso. Las estimaciones nutricionales se revisan antes de guardarlas. El registro de entrenamiento exige marcar lo realizado; no convierte la prescripción automáticamente en un resultado.
 
