@@ -1,4 +1,4 @@
-# Entrega del backend KenFit — 5 de octubre de 2026
+# Estado técnico del backend KenFit — 12 de diciembre de 2026
 
 ## Alcance implementado
 
@@ -31,17 +31,14 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 - El generador de fuerza usa una plantilla de peso corporal de 1–3 días. Las sesiones y planes manuales pueden representar otras disciplinas y frecuencias.
 - La disponibilidad y el nivel ajustan volumen/duración; el objetivo de ganancia muscular ajusta repeticiones. El equipo no selecciona automáticamente un programa avanzado de gimnasio: el generador básico permanece centrado en peso corporal.
 
-## Verificación realizada
+## Estado de validación
 
-- 34 pruebas pasaron usando SQLite temporal con migraciones reales y claves foráneas habilitadas en la API.
-- Pruebas de autenticación, aislamiento entre usuarios, protección del catálogo oficial, referencias privadas, validación, snapshots, nutrición, onboarding, generación y progreso.
-- Migración desde la revisión anterior con usuarios, perfiles, ejercicios y grupos musculares existentes; datos conservados.
-- Downgrade del esquema nuevo probado en la base SQLite de prueba.
-- `alembic check` sin diferencias pendientes; SQL de migraciones generado para el dialecto PostgreSQL.
-- `ruff check` y comprobación de dependencias sin errores.
-- Una advertencia de deprecación del cliente de pruebas de Starlette/httpx, sin errores de ejecución.
+La última ejecución CI disponible para el commit anterior a las correcciones detectó:
+- SQLite: 61 pruebas pasaron; Ruff falló por tres errores de orden de imports.
+- PostgreSQL: 64 pruebas pasaron y una falló porque la prueba de conversión esperaba una revisión Alembic antigua.
+- Mobile: TypeScript, pruebas, formato y exportación pasaron.
 
-**No se ejecutó una instancia real de PostgreSQL ni Docker aquí.** La guía permite repetir la suite en `kenfit_test` y validar las migraciones sobre un respaldo restaurado de tu base en la PC principal.
+Las correcciones de lint y de la expectativa de migraciones ya están aplicadas en la rama de trabajo. La suite completa se repetirá al cerrar las fases de integración; hasta entonces no se declara esta versión validada.
 
 ## Límites antes del lanzamiento público
 
