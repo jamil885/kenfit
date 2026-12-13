@@ -156,7 +156,8 @@ export type Food = FoodNutrients & {
   imported_at: string | null;
   aliases: string[] | null;
 };
-export type Meal = Macros & Partial<FoodNutrients> & {
+export type Meal = Macros &
+  Partial<FoodNutrients> & {
     id: number;
     food_id: number;
     food_name: string;
