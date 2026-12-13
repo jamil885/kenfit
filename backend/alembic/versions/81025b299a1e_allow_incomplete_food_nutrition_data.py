@@ -5,7 +5,6 @@ Revises: e4f1b9c2a7d3
 """
 
 import sqlalchemy as sa
-
 from alembic import op
 
 
