@@ -1,6 +1,7 @@
 """Add localized food names and food-specific portions."""
 
 import sqlalchemy as sa
+
 from alembic import op
 
 
