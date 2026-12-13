@@ -9,7 +9,13 @@ import {
   errorDetail,
 } from "../src/lib/api";
 import { resetDemo, demoRequest } from "../src/lib/demo";
-import type { Meal, DaySummary, WorkoutLog, Workout, FoodPortion } from "../src/types";
+import type {
+  Meal,
+  DaySummary,
+  WorkoutLog,
+  Workout,
+  FoodPortion,
+} from "../src/types";
 const originalFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = originalFetch;
