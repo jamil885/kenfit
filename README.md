@@ -9,15 +9,16 @@ Backend MVP de una app móvil de entrenamiento, nutrición y seguimiento.
 ## Incluido
 
 - FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, Argon2 y JWT.
-- Registro, login, usuario actual y perfil con preferencias de disponibilidad.
+- Registro, login, revocación de sesión, recuperación de contraseña, eliminación de cuenta y perfil con preferencias de disponibilidad.
 - Catálogo extensible de disciplinas y ejercicios; contenido oficial y privado.
 - Workouts y prescripciones por repeticiones, tiempo, distancia, carga e intensidad.
 - Splits por ciclos y planes con semanas, días y fases.
 - Duplicación de contenido con referencia al original; permisos por propietario.
 - Historial de series con copias de la prescripción y seguimiento de peso.
 - Generación de planes iniciales y sugerencias de progresión mediante reglas.
-- Alimentos, comidas por gramos/porciones, estimación y metas de calorías/macros.
-- Migración compatible con las revisiones anteriores y pruebas automatizadas.
+- Catálogo USDA trazable, nombres y porciones localizadas, comidas por gramos/porciones específicas, estimación y metas de calorías/macros; los nutrientes desconocidos se conservan como null.
+- Registro opcional de bienestar/ciclo con estimaciones explícitas y no clínicas.
+- Migraciones Alembic y pruebas automatizadas para SQLite/PostgreSQL.
 
 ## Arranque local
 
@@ -51,4 +52,4 @@ Las pruebas usan SQLite temporal por defecto. La guía explica cómo repetirlas 
 - [Pruebas en Windows](docs/PRUEBAS_PC_WINDOWS.md)
 - [Arquitectura](docs/architecture/backend-mvp.md)
 
-El frontend móvil inicial está implementado en `mobile/`, con demostración y vista web ligera incluida. Antes del despliegue público se debe validar en dispositivos reales y con PostgreSQL, y completar los pendientes de producción indicados en las entregas.
+El frontend móvil inicial está implementado en `mobile/`, con demostración y vista web ligera incluida. Antes del despliegue público se debe validar toda la cadena de integración, dispositivos Android reales y PostgreSQL; configurar SMTP/CORS/secretos de producción, revisar privacidad de KenFit Cycle y completar los activos y declaraciones de Google Play.
