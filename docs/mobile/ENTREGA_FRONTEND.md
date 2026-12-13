@@ -55,7 +55,7 @@ Esto valida compilación y pruebas automatizadas, pero no sustituye una nueva in
 5. Guardar borradores y una cola de registros offline. Actualmente, cerrar una pantalla puede perder un borrador sin guardar; el modo real necesita conexión.
 6. Añadir historial/versionado completo de plantillas, contenido compartido, recursos multimedia y automatización avanzada.
 7. Sustituir catálogo demo y revisar reglas deportivas/nutricionales con profesionales.
-8. Ajustar icono final, pantalla de arranque, identificadores de tienda, HTTPS, builds, privacidad y publicación.
+8. Ajustar icono final, pantalla de arranque, identificadores de aplicación, HTTPS, build APK firmado, privacidad y mecanismo de distribución directa a testers/usuarios. La primera versión se distribuirá como APK; Google Play queda fuera del alcance inicial.
 
 La app almacena el access token nativo mediante SecureStore. Al recibir un 401, limpia la sesión y pide entrar de nuevo; no inventa un endpoint de refresh. El logout intenta revocar el token en el servidor mediante `/auth/logout` y siempre limpia la sesión local, incluso si la red falla. La recuperación de contraseña y el logout incrementan `token_version`, invalidando todos los access tokens emitidos anteriormente para esa cuenta.
 
