@@ -18,13 +18,13 @@
       }
     },
     "production": {
-      "distribution": "store",
+      "distribution": "internal",
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://kenfit.onrender.com"
       },
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"
       }
     }
   }
