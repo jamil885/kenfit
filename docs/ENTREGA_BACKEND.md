@@ -6,7 +6,7 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 
 | Módulo | Comportamiento entregado |
 |---|---|
-| Auth | Registro, login JWT, `/auth/me`, Argon2, bloqueo de usuarios inactivos, tokens con vencimiento obligatorio |
+| Auth | Registro, login JWT, `/auth/me`, logout con revocación por `token_version`, recuperación/reset por correo, eliminación de cuenta, Argon2, bloqueo de usuarios inactivos y límites persistentes para login/recuperación/eliminación |
 | Perfil | Creación, lectura, PUT compatible y PATCH; preferencias de días, equipo, tiempo y disciplina |
 | Ejercicios | CRUD con borrado lógico, ownership, duplicación, grupos musculares y catálogo relacional de disciplinas |
 | Workouts | CRUD de sesiones, prescripciones ordenadas, repeticiones/tiempo/distancia y duplicación |
@@ -15,7 +15,7 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 | Historial | Series realmente ejecutadas y snapshots de nombre y métricas prescritas |
 | Progresión | Sugerencias orientativas de carga; no modifica rutinas automáticamente |
 | Generación | Plantillas iniciales de fuerza, running y movilidad según disponibilidad y nivel |
-| Nutrición | Alimentos oficiales/de usuario, comidas por gramos o porciones, metas editables y resumen diario |
+| Nutrición | Catálogo trazable USDA y alimentos propios, nutrientes incompletos como null, porciones específicas, nombres/categorías en español, comidas por gramos/porción/porción estándar, metas editables y resumen diario |
 | Estimación | Mifflin–St Jeor, factor de actividad y ajuste explícitos; no guarda metas sin acción del usuario |
 | Progreso | Peso por fecha, actualización del mismo día y resumen de entrenamientos |
 
@@ -52,7 +52,7 @@ El backend MVP está implementado para revisión e integración; no se presenta 
 3. Los seis alimentos del seed son **datos aproximados de demostración**, claramente marcados en `reference`. Sustituirlos por etiquetas verificadas o un catálogo autorizado y trazable antes de publicarlos como base nutricional definitiva.
 4. Ajustar preferencias y reglas nutricionales con revisión profesional. La distribución inicial de macros es configurable mediante las metas; se excluye nutrición clínica y no se genera un menú automático.
 5. Preparar HTTPS, límites de solicitudes y protección contra intentos de login, despliegue, backups, observabilidad y gestión de secretos.
-6. Para una experiencia móvil comercial, completar recuperación de contraseña, verificación de email, refresh/logout de sesiones y gestión/eliminación de cuenta. Esta entrega conserva el alcance de registro/login mediante access tokens; expiran a los 30 minutos por defecto.
+6. Verificar SMTP y revocación de sesión en el entorno real. La verificación de email y refresh tokens no están implementados; no deben presentarse como disponibles. Los access tokens expiran a los 30 minutos por defecto y el logout/reset incrementa `token_version` para invalidarlos.
 7. IA, pagos, notificaciones, catálogo multimedia, compartir contenido y adaptación avanzada quedan para etapas posteriores.
 
 ## Referencias de implementación
