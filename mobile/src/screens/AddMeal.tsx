@@ -206,9 +206,11 @@ export function AddMealScreen({
               {selected.calories === null
                 ? "Calorías no disponibles"
                 : `${format(selected.calories)} kcal`}{" "}
-              · {selected.protein_g === null
+              ·{" "}
+              {selected.protein_g === null
                 ? "Proteína no disponible"
-                : `${format(selected.protein_g, 1)} g proteína`} por 100 g
+                : `${format(selected.protein_g, 1)} g proteína`}{" "}
+              por 100 g
             </Text>
             <Text style={styles.caption}>
               {qualityLabel[selected.data_quality]}
