@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.engine.female_athlete import build_female_athlete_guidance
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.user import User
@@ -15,7 +17,6 @@ from app.services.recommendations import generate, progression
 
 router = APIRouter(prefix="/recommendations", tags=["Rule based recommendations"])
 
-from app.engine.female_athlete import build_female_athlete_guidance
 
 @router.get("/female-athlete", response_model=FemaleAthleteGuidanceResponse)
 def female_athlete_guidance(
