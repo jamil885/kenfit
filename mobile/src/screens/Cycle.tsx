@@ -423,8 +423,8 @@ export function CycleScreen({
           <Card>
             <Text style={styles.body}>
               Registra energía, recuperación y cómo te afecta cualquier síntoma.
-              Las recomendaciones se basan en tu respuesta individual, no en
-              una regla fija por fase menstrual.
+              Las recomendaciones se basan en tu respuesta individual, no en una
+              regla fija por fase menstrual.
             </Text>
             <RatingScale
               label="Energía"
