@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.engine.female_athlete import build_female_athlete_guidance
 from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.user import User
+from app.engine.female_athlete import build_female_athlete_guidance
 from app.models.fitness_profile import FitnessProfile
+from app.models.user import User
 from app.schemas.training import (
     FemaleAthleteGuidanceResponse,
     GenerateRequest,
