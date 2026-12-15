@@ -80,7 +80,9 @@ def main():
     parser.add_argument("csv_directory", type=Path)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--version", required=True, help="USDA release label, e.g. 2026-10-v2")
-    parser.add_argument("--overrides", type=Path, help="Optional reviewed Spanish aliases and regional metadata CSV")
+    parser.add_argument(
+        "--overrides", type=Path, help="Optional reviewed Spanish aliases and regional metadata CSV"
+    )
     parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument(
         "--dry-run",
@@ -130,10 +132,17 @@ def main():
             fdc_id = str(item.get("fdc_id") or "").strip()
             if fdc_id:
                 overrides[fdc_id] = {
-                    "aliases": [x.strip() for x in (item.get("aliases") or "").split(";") if x.strip()],
+                    "aliases": [
+                        x.strip()
+                        for x in (item.get("aliases") or "").split(";")
+                        if x.strip()
+                    ],
                     "name_es": (item.get("name_es") or "").strip() or None,
                     "category_es": (item.get("category_es") or "").strip() or None,
-                    "portions_es": [x.strip() for x in (item.get("portions_es") or "").split("|")],
+                    "portions_es": [
+                        x.strip()
+                        for x in (item.get("portions_es") or "").split("|")
+                    ],
                     "category": (item.get("category") or "").strip() or None,
                     "preparation": (item.get("preparation") or "").strip() or None,
                     "region": (item.get("region") or "").strip() or None,
@@ -152,7 +161,8 @@ def main():
                 "name_es": override.get("name_es"),
                 "category_es": override.get("category_es"),
                 "portions_es": override.get("portions_es") or [],
-                "category": override.get("category") or categories.get(str(item.get("food_category_id") or "")),
+                "category": override.get("category")
+                or categories.get(str(item.get("food_category_id") or "")),
                 "preparation": override.get("preparation"),
                 "region": override.get("region"),
                 "aliases": override.get("aliases") or None,

@@ -21,9 +21,7 @@ router = APIRouter(prefix="/cycle", tags=["KenFit Cycle"])
 
 
 @router.get("/settings", response_model=CycleSettingsResponse | None)
-def read_settings(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
+def read_settings(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return service.get_settings(db, current_user.id)
 
 
@@ -37,11 +35,8 @@ def write_settings(
 
 
 @router.get("/overview", response_model=CycleOverviewResponse)
-def read_overview(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
+def read_overview(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return service.get_overview(db, current_user.id)
-
 
 
 @router.get("/recommendations", response_model=CycleRecommendationsResponse)
@@ -52,9 +47,7 @@ def read_recommendations(
 
 
 @router.get("/periods", response_model=list[CyclePeriodResponse])
-def read_periods(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
+def read_periods(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return service.list_periods(db, current_user.id)
 
 
@@ -105,9 +98,7 @@ def remove_period(
 
 
 @router.get("/daily-logs", response_model=list[CycleDailyLogResponse])
-def read_daily_logs(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
+def read_daily_logs(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return service.list_daily_logs(db, current_user.id)
 
 
@@ -136,9 +127,7 @@ def edit_daily_log(
     db: Session = Depends(get_db),
 ):
     try:
-        log = service.update_daily_log(
-            db, current_user.id, log_id, data.model_dump()
-        )
+        log = service.update_daily_log(db, current_user.id, log_id, data.model_dump())
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "A daily log for that date already exists") from error
@@ -159,8 +148,6 @@ def remove_daily_log(
 
 
 @router.delete("/data", status_code=status.HTTP_204_NO_CONTENT)
-def erase_cycle_data(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
+def erase_cycle_data(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     service.delete_cycle_data(db, current_user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

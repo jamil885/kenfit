@@ -13,7 +13,6 @@ class Macros(Schema):
     fat_g: float = Field(ge=0, le=1000)
 
 
-
 class FoodMacros(Schema):
     calories: float | None = Field(default=None, ge=0, le=10000)
     protein_g: float | None = Field(default=None, ge=0, le=1000)

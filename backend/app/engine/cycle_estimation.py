@@ -41,9 +41,7 @@ def estimate_cycle(
     elapsed_days = (today - last_period_start).days
     cycle_number, day_offset = divmod(elapsed_days, cycle_length_days)
     cycle_day = day_offset + 1
-    next_period_start = last_period_start + timedelta(
-        days=(cycle_number + 1) * cycle_length_days
-    )
+    next_period_start = last_period_start + timedelta(days=(cycle_number + 1) * cycle_length_days)
 
     # Calendar estimate only: ovulation is conventionally approximated as
     # occurring about 14 days before the next expected period.

@@ -38,11 +38,14 @@ def test_cycle_period_crud_and_user_isolation(client, accounts):
     period_id = created.json()["id"]
 
     assert client.get("/cycle/periods", headers=second).json() == []
-    assert client.patch(
-        f"/cycle/periods/{period_id}",
-        headers=second,
-        json={"start_date": start.isoformat(), "end_date": None},
-    ).status_code == 404
+    assert (
+        client.patch(
+            f"/cycle/periods/{period_id}",
+            headers=second,
+            json={"start_date": start.isoformat(), "end_date": None},
+        ).status_code
+        == 404
+    )
 
     updated = client.patch(
         f"/cycle/periods/{period_id}",
@@ -91,16 +94,19 @@ def test_daily_logs_are_validated_private_and_editable(client, accounts):
     assert created.status_code == 201, created.text
     log_id = created.json()["id"]
     assert client.get("/cycle/daily-logs", headers=second).json() == []
-    assert client.patch(
-        f"/cycle/daily-logs/{log_id}",
-        headers=second,
-        json={
-            "recorded_on": today,
-            "symptoms": [],
-            "energy_level": 4,
-            "pain_level": 0,
-        },
-    ).status_code == 404
+    assert (
+        client.patch(
+            f"/cycle/daily-logs/{log_id}",
+            headers=second,
+            json={
+                "recorded_on": today,
+                "symptoms": [],
+                "energy_level": 4,
+                "pain_level": 0,
+            },
+        ).status_code
+        == 404
+    )
 
     updated = client.patch(
         f"/cycle/daily-logs/{log_id}",
@@ -182,9 +188,7 @@ def test_disabling_cycle_stops_recommendations_and_data_can_be_erased(client, cy
     assert client.get("/cycle/periods", headers=cycle_user).json() == []
 
 
-def test_estimated_phase_alone_never_changes_training_recommendation(
-    client, cycle_user
-):
+def test_estimated_phase_alone_never_changes_training_recommendation(client, cycle_user):
     client.put(
         "/cycle/settings",
         headers=cycle_user,
