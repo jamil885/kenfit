@@ -44,6 +44,8 @@ class Food(Base):
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(250))
+    name_es: Mapped[str | None] = mapped_column(String(250))
+    category_es: Mapped[str | None] = mapped_column(String(100))
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     source: Mapped[str] = mapped_column(String(20), default="USER")
     calories: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -73,6 +75,21 @@ class Food(Base):
     calcium_mg: Mapped[float | None] = mapped_column(Float)
     iron_mg: Mapped[float | None] = mapped_column(Float)
 
+class FoodPortion(Base):
+    __tablename__ = "food_portions"
+    __table_args__ = (
+        CheckConstraint("grams > 0", name="ck_food_portion_grams_positive"),
+        Index("uq_food_portion_source", "food_id", "source_portion_id", unique=True),
+        Index("ix_food_portions_food", "food_id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    food_id: Mapped[int] = mapped_column(ForeignKey("foods.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(150))
+    name_es: Mapped[str | None] = mapped_column(String(150))
+    grams: Mapped[float] = mapped_column(Float)
+    is_default: Mapped[bool] = mapped_column(default=False)
+    source_portion_id: Mapped[str | None] = mapped_column(String(50))
+
 
 class NutritionTarget(Base):
     __tablename__ = "nutrition_targets"
@@ -90,6 +107,9 @@ class MealEntry(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     food_id: Mapped[int] = mapped_column(ForeignKey("foods.id"))
     food_name: Mapped[str] = mapped_column(String(250))
+    portion_id: Mapped[int | None] = mapped_column(ForeignKey("food_portions.id", ondelete="SET NULL"))
+    portion_name: Mapped[str | None] = mapped_column(String(150))
+    quantity: Mapped[float | None] = mapped_column(Float)
     recorded_on: Mapped[date] = mapped_column(Date, index=True)
     meal: Mapped[str] = mapped_column(String(20))
     grams: Mapped[float] = mapped_column(Float)

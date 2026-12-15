@@ -15,11 +15,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # SQLite requires batch mode to rebuild the table when changing constraints.
-    # Keep the constraint change and nullability changes in one batch operation.
+    # Batch mode supports PostgreSQL and SQLite constraint changes.
+    # SQLite rebuilds the table when constraints are changed.
+    # Keep constraint and nullability changes in one batch operation.
     with op.batch_alter_table("foods") as batch_op:
         batch_op.drop_constraint("ck_food_macros", type_="check")
-
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
             batch_op.alter_column(
                 column,
@@ -27,7 +27,6 @@ def upgrade() -> None:
                 existing_nullable=False,
                 nullable=True,
             )
-
         # Preserve non-negative validation for every value that is present.
         batch_op.create_check_constraint(
             "ck_food_macros",
@@ -57,11 +56,12 @@ def downgrade() -> None:
     ).scalar_one()
 
     if incomplete_foods:
-        raise RuntimeError(f"Cannot downgrade: {incomplete_foods} foods have incomplete macros.")
+        raise RuntimeError(
+            f"Cannot downgrade: {incomplete_foods} foods have incomplete macros."
+        )
 
     with op.batch_alter_table("foods") as batch_op:
         batch_op.drop_constraint("ck_food_macros", type_="check")
-
         for column in ("calories", "protein_g", "carbs_g", "fat_g"):
             batch_op.alter_column(
                 column,
@@ -69,7 +69,6 @@ def downgrade() -> None:
                 existing_nullable=True,
                 nullable=False,
             )
-
         batch_op.create_check_constraint(
             "ck_food_macros",
             """

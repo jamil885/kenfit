@@ -1,4 +1,4 @@
-# Entrega del backend KenFit — 5 de octubre de 2026
+# Estado técnico del backend KenFit — 12 de diciembre de 2026
 
 ## Alcance implementado
 
@@ -6,7 +6,7 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 
 | Módulo | Comportamiento entregado |
 |---|---|
-| Auth | Registro, login JWT, `/auth/me`, Argon2, bloqueo de usuarios inactivos, tokens con vencimiento obligatorio |
+| Auth | Registro, login JWT, `/auth/me`, logout con revocación por `token_version`, recuperación/reset por correo, eliminación de cuenta, Argon2, bloqueo de usuarios inactivos y límites persistentes para login/recuperación/eliminación |
 | Perfil | Creación, lectura, PUT compatible y PATCH; preferencias de días, equipo, tiempo y disciplina |
 | Ejercicios | CRUD con borrado lógico, ownership, duplicación, grupos musculares y catálogo relacional de disciplinas |
 | Workouts | CRUD de sesiones, prescripciones ordenadas, repeticiones/tiempo/distancia y duplicación |
@@ -15,7 +15,7 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 | Historial | Series realmente ejecutadas y snapshots de nombre y métricas prescritas |
 | Progresión | Sugerencias orientativas de carga; no modifica rutinas automáticamente |
 | Generación | Plantillas iniciales de fuerza, running y movilidad según disponibilidad y nivel |
-| Nutrición | Alimentos oficiales/de usuario, comidas por gramos o porciones, metas editables y resumen diario |
+| Nutrición | Catálogo trazable USDA y alimentos propios, nutrientes incompletos como null, porciones específicas, nombres/categorías en español, comidas por gramos/porción/porción estándar, metas editables y resumen diario |
 | Estimación | Mifflin–St Jeor, factor de actividad y ajuste explícitos; no guarda metas sin acción del usuario |
 | Progreso | Peso por fecha, actualización del mismo día y resumen de entrenamientos |
 
@@ -31,17 +31,25 @@ La especificación adjunta de entrenamiento guía la separación de ejercicio, s
 - El generador de fuerza usa una plantilla de peso corporal de 1–3 días. Las sesiones y planes manuales pueden representar otras disciplinas y frecuencias.
 - La disponibilidad y el nivel ajustan volumen/duración; el objetivo de ganancia muscular ajusta repeticiones. El equipo no selecciona automáticamente un programa avanzado de gimnasio: el generador básico permanece centrado en peso corporal.
 
-## Verificación realizada
+## Estado de validación
 
-- 34 pruebas pasaron usando SQLite temporal con migraciones reales y claves foráneas habilitadas en la API.
-- Pruebas de autenticación, aislamiento entre usuarios, protección del catálogo oficial, referencias privadas, validación, snapshots, nutrición, onboarding, generación y progreso.
-- Migración desde la revisión anterior con usuarios, perfiles, ejercicios y grupos musculares existentes; datos conservados.
-- Downgrade del esquema nuevo probado en la base SQLite de prueba.
-- `alembic check` sin diferencias pendientes; SQL de migraciones generado para el dialecto PostgreSQL.
-- `ruff check` y comprobación de dependencias sin errores.
-- Una advertencia de deprecación del cliente de pruebas de Starlette/httpx, sin errores de ejecución.
+Validación CI completada sobre el commit `25e0ccb`:
+- SQLite: 63 pruebas pasaron, 4 omitidas justificadamente; Ruff terminó sin errores.
+- PostgreSQL: 67 pruebas pasaron.
+- Mobile: TypeScript correcto, 13 pruebas pasaron, Prettier correcto y exportación web completada.
 
-**No se ejecutó una instancia real de PostgreSQL ni Docker aquí.** La guía permite repetir la suite en `kenfit_test` y validar las migraciones sobre un respaldo restaurado de tu base en la PC principal.
+Estas pruebas usan SQLite temporal y la base PostgreSQL dedicada de CI. No equivalen a una validación sobre la base de producción; no se ejecutaron migraciones ni importaciones sobre Neon/Render.
+
+## Configuración obligatoria del entorno productivo
+
+Antes de desplegar, el entorno debe definir explícitamente:
+- `APP_ENV=production`.
+- `DATABASE_URL` apuntando a la base PostgreSQL de producción.
+- `JWT_SECRET_KEY` con al menos 32 caracteres aleatorios y exclusivos del entorno.
+- `CORS_ORIGINS` con los orígenes exactos permitidos; no usar `*`.
+- `MAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` y un `SMTP_FROM` verificado que no use localhost.
+
+La validación de configuración ahora rechaza un entorno marcado como producción si faltan los orígenes CORS o SMTP. No he modificado variables de Render ni credenciales externas.
 
 ## Límites antes del lanzamiento público
 
@@ -52,7 +60,7 @@ El backend MVP está implementado para revisión e integración; no se presenta 
 3. Los seis alimentos del seed son **datos aproximados de demostración**, claramente marcados en `reference`. Sustituirlos por etiquetas verificadas o un catálogo autorizado y trazable antes de publicarlos como base nutricional definitiva.
 4. Ajustar preferencias y reglas nutricionales con revisión profesional. La distribución inicial de macros es configurable mediante las metas; se excluye nutrición clínica y no se genera un menú automático.
 5. Preparar HTTPS, límites de solicitudes y protección contra intentos de login, despliegue, backups, observabilidad y gestión de secretos.
-6. Para una experiencia móvil comercial, completar recuperación de contraseña, verificación de email, refresh/logout de sesiones y gestión/eliminación de cuenta. Esta entrega conserva el alcance de registro/login mediante access tokens; expiran a los 30 minutos por defecto.
+6. Verificar SMTP y revocación de sesión en el entorno real. La verificación de email y refresh tokens no están implementados; no deben presentarse como disponibles. Los access tokens expiran a los 30 minutos por defecto y el logout/reset incrementa `token_version` para invalidarlos.
 7. IA, pagos, notificaciones, catálogo multimedia, compartir contenido y adaptación avanzada quedan para etapas posteriores.
 
 ## Referencias de implementación

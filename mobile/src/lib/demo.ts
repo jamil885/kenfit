@@ -9,6 +9,7 @@ import type {
   WorkoutLog,
   Macros,
   FoodNutrients,
+  FoodPortion,
   LogInput,
   SetInput,
 } from "../types";
@@ -118,6 +119,8 @@ export function resetDemo() {
   ): Food => ({
     id,
     name,
+    name_es: name,
+    category_es: category,
     calories,
     protein_g,
     carbs_g,
@@ -182,8 +185,11 @@ export function resetDemo() {
     {
       id: 1,
       food_id: 1,
-      food_name: foods[0]!.name,
+      food_name: foods[0]!.name_es || foods[0]!.name,
       recorded_on: today(),
+      portion_id: null,
+      portion_name: null,
+      quantity: null,
       meal: "lunch",
       grams: 150,
       calories: 195,
@@ -194,8 +200,11 @@ export function resetDemo() {
     {
       id: 2,
       food_id: 2,
-      food_name: foods[1]!.name,
+      food_name: foods[1]!.name_es || foods[1]!.name,
       recorded_on: today(),
+      portion_id: null,
+      portion_name: null,
+      quantity: null,
       meal: "lunch",
       grams: 100,
       calories: 165,
@@ -398,6 +407,23 @@ export async function demoRequest(
           : null,
     };
   }
+  const portionPath = path.match(/^\/nutrition\/foods\/(\d+)\/portions$/);
+  if (portionPath && method === "GET") {
+    const food = find(foods, Number(portionPath[1]));
+    const portion: FoodPortion[] = food.serving_grams
+      ? [
+          {
+            id: food.id * 1000 + 1,
+            food_id: food.id,
+            name: "Standard serving",
+            name_es: "Porción estándar",
+            grams: food.serving_grams,
+            is_default: true,
+          },
+        ]
+      : [];
+    return portion;
+  }
   if (path === "/nutrition/foods") {
     if (method === "POST") {
       const food = {
@@ -405,6 +431,8 @@ export async function demoRequest(
         id: ++counter,
         source: "USER",
         owner_id: 1,
+        name_es: body.name_es ?? body.name,
+        category_es: body.category_es ?? body.category ?? null,
         category: body.category ?? null,
         preparation: body.preparation ?? null,
         region: body.region ?? null,
@@ -434,6 +462,7 @@ export async function demoRequest(
       foods.filter(
         (f) =>
           f.name.toLowerCase().includes(search) ||
+          (f.name_es || "").toLowerCase().includes(search) ||
           (f.aliases || []).some((alias) =>
             alias.toLowerCase().includes(search),
           ),
@@ -454,18 +483,38 @@ export async function demoRequest(
     };
   if (path === "/nutrition/meals" && method === "POST") {
     const food = find(foods, body.food_id);
-    const grams = body.grams ?? body.servings * (food.serving_grams ?? 100);
+    const portion = body.portion_id
+      ? food.serving_grams
+        ? {
+            id: food.id * 1000 + 1,
+            name: "Porción estándar",
+            grams: food.serving_grams,
+          }
+        : null
+      : null;
+    if (body.portion_id && (!portion || portion.id !== body.portion_id))
+      throw new Error("Porción no encontrada para este alimento.");
+    const grams =
+      body.grams ??
+      (body.servings !== undefined
+        ? body.servings * (food.serving_grams ?? 100)
+        : body.quantity * (portion?.grams ?? 0));
     const meal = {
       id: ++counter,
       food_id: food.id,
-      food_name: food.name,
+      food_name: food.name_es || food.name,
+      portion_id: portion?.id ?? null,
+      portion_name:
+        portion?.name ??
+        (body.servings !== undefined ? "Porción estándar" : null),
+      quantity: body.quantity ?? body.servings ?? null,
       recorded_on: body.recorded_on,
       meal: body.meal,
       grams,
-      calories: (food.calories * grams) / 100,
-      protein_g: (food.protein_g * grams) / 100,
-      carbs_g: (food.carbs_g * grams) / 100,
-      fat_g: (food.fat_g * grams) / 100,
+      calories: (food.calories! * grams) / 100,
+      protein_g: (food.protein_g! * grams) / 100,
+      carbs_g: (food.carbs_g! * grams) / 100,
+      fat_g: (food.fat_g! * grams) / 100,
       fiber_g: food.fiber_g === null ? null : (food.fiber_g * grams) / 100,
       sugars_g: food.sugars_g === null ? null : (food.sugars_g * grams) / 100,
       saturated_fat_g:
@@ -509,9 +558,11 @@ export async function demoRequest(
       calcium_mg: null,
       iron_mg: null,
     };
-    for (const e of entries)
-      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const)
+    for (const e of entries) {
+      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const) {
         consumed[k] += e[k];
+      }
+    }
     for (const k of [
       "fiber_g",
       "sugars_g",

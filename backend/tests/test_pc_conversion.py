@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 
 from app.core.database import Base, engine
 from app.migrate_pc import convert
@@ -76,7 +78,13 @@ def test_pc_conversion_dry_run_commit_and_sequences():
     archive = report["archive_schema"]
     try:
         with engine.begin() as conn:
-            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "81025b299a1e"
+            current_head = ScriptDirectory.from_config(
+                Config(str(Path(__file__).parents[1] / "alembic.ini"))
+            ).get_current_head()
+            assert (
+                conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
+                == current_head
+            )
             assert (
                 conn.scalar(sa.text("SELECT password_hash FROM users WHERE id=10"))
                 == "retained-hash"

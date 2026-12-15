@@ -33,6 +33,8 @@ class NutrientTotals(Macros):
 
 class FoodCreate(FoodMacros):
     name: str = Field(min_length=2, max_length=250)
+    name_es: str | None = Field(default=None, max_length=250)
+    category_es: str | None = Field(default=None, max_length=100)
     serving_grams: float | None = Field(default=None, gt=0, le=10000)
     reference: str | None = Field(default=None, max_length=255)
     category: str | None = Field(default=None, max_length=100)
@@ -62,6 +64,14 @@ class FoodResponse(FoodCreate):
     source_version: str | None
     imported_at: datetime | None
 
+class FoodPortionResponse(Schema):
+    id: int
+    food_id: int
+    name: str
+    name_es: str | None
+    grams: float
+    is_default: bool
+
 
 class TargetCreate(Macros):
     @model_validator(mode="after")
@@ -84,12 +94,19 @@ class MealCreate(Schema):
     meal: Literal["breakfast", "lunch", "dinner", "snack"]
     grams: float | None = Field(default=None, gt=0, le=10000)
     servings: float | None = Field(default=None, gt=0, le=100)
+    portion_id: int | None = Field(default=None, gt=0)
+    quantity: float | None = Field(default=None, gt=0, le=100)
     _date = field_validator("recorded_on")(not_future)
 
     @model_validator(mode="after")
-    def quantity(self):
-        if (self.grams is None) == (self.servings is None):
-            raise ValueError("Specify exactly one of grams or servings")
+    def validate_quantity_mode(self):
+        modes = sum(value is not None for value in (self.grams, self.servings, self.portion_id))
+        if modes != 1:
+            raise ValueError("Especifica solo una opción: gramos, porciones o porción seleccionada")
+        if self.portion_id is not None and self.quantity is None:
+            raise ValueError("Indica la cantidad de porciones")
+        if self.portion_id is None and self.quantity is not None:
+            raise ValueError("La cantidad solo se usa al seleccionar una porción")
         return self
 
 
@@ -100,6 +117,9 @@ class MealResponse(Macros):
     recorded_on: date
     meal: str
     grams: float
+    portion_id: int | None = None
+    portion_name: str | None = None
+    quantity: float | None = None
     fiber_g: float | None
     sugars_g: float | None
     saturated_fat_g: float | None

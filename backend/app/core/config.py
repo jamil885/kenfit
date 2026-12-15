@@ -23,11 +23,20 @@ class Settings(BaseSettings):
     smtp_from: str = "KenFit <no-reply@localhost>"
 
     @model_validator(mode="after")
-    def mail_config(self):
-        if self.app_env == "production" and self.mail_mode == "file":
-            raise ValueError("File mailbox is for local development only")
-        if self.mail_mode == "smtp" and not self.smtp_host:
-            raise ValueError("SMTP_HOST is required")
+    def validate_runtime_config(self):
+        if "*" in self.cors_origins:
+            raise ValueError("Wildcard CORS origins are not allowed with credentialed requests")
+        if self.mail_mode == "smtp" and not all(
+            (self.smtp_host, self.smtp_user, self.smtp_password)
+        ):
+            raise ValueError("SMTP_HOST, SMTP_USER and SMTP_PASSWORD are required")
+        if self.app_env == "production":
+            if not self.cors_origins:
+                raise ValueError("CORS_ORIGINS must be configured in production")
+            if self.mail_mode != "smtp":
+                raise ValueError("Production requires SMTP for account recovery emails")
+            if "localhost" in self.smtp_from.lower():
+                raise ValueError("SMTP_FROM must use a verified production sender")
         return self
 
     model_config = SettingsConfigDict(
