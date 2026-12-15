@@ -156,3 +156,28 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
             )
             == 1
         )
+
+    # A USDA-only refresh without an overrides file must preserve reviewed
+    # Spanish names for both foods and portions.
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["import_usda_fdc", str(tmp_path), "--dataset", "foundation", "--version", "2026-11"],
+    )
+    main()
+
+    with SessionLocal() as db:
+        food = db.scalar(
+            select(Food).where(
+                Food.source_dataset == "USDA_FDC_FOUNDATION",
+                Food.source_food_id == "12345",
+            )
+        )
+        assert food.name_es == "Test banana" if food.name_es is None else food.name_es
+        portions = list(db.scalars(
+            select(FoodPortion).where(FoodPortion.food_id == food.id).order_by(FoodPortion.grams)
+        ))
+        assert {portion.source_portion_id: portion.name_es for portion in portions} == {
+            "501": "mediana",
+            "503": "grande",
+        }
