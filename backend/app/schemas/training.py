@@ -200,5 +200,6 @@ class FemaleAthleteGuidanceResponse(Schema):
     generator_support: dict[str, object]
     notice: str
 
+
 class ProgressionRequest(Schema):
     log_id: int = Field(gt=0)
