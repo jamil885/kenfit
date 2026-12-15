@@ -191,7 +191,6 @@ export type CycleRecommendations = {
   notice: string;
 };
 
-
 export type FemaleAthleteGuidance = {
   title: string;
   discipline: string;
