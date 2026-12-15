@@ -1,58 +1,89 @@
-"""Wellbeing-led, non-clinical training suggestions for KenFit Cycle."""
+"""Individual, wellbeing-led training flexibility for female athletes.
 
-from collections.abc import Sequence
+Menstrual calendar phase is intentionally not an input to this decision.
+This module is coaching support, not diagnosis or medical clearance.
+"""
 
 
 def recommend_cycle_adaptation(
     *,
     energy_level: int | None,
     pain_level: int | None,
-    symptoms: Sequence[str],
+    symptoms: list[str] | tuple[str, ...],
+    training_readiness: int | None = None,
+    sleep_quality: int | None = None,
+    stress_level: int | None = None,
+    recovery_level: int | None = None,
+    symptom_impact: int | None = None,
 ) -> dict:
-    """Suggest flexibility from self-reported wellbeing, never from phase alone.
+    """Return a review suggestion from recent self-reported wellbeing.
 
-    The result is guidance only. It does not edit a workout, plan, calories,
-    macros, or medical treatment.
+    All scales are user-reported 1–5 except pain/symptom impact (0–5).
+    No automatic change is made to prescribed workouts or nutrition targets.
     """
-    based_on = []
-    if energy_level is not None:
-        based_on.append("energy_level")
-    if pain_level is not None:
-        based_on.append("pain_level")
-    if symptoms:
-        based_on.append("symptoms")
+    inputs = {
+        "energy_level": energy_level,
+        "pain_level": pain_level,
+        "symptoms": bool(symptoms),
+        "training_readiness": training_readiness,
+        "sleep_quality": sleep_quality,
+        "stress_level": stress_level,
+        "recovery_level": recovery_level,
+        "symptom_impact": symptom_impact,
+    }
+    based_on = [key for key, value in inputs.items() if value is not None and value is not False]
 
     if not based_on:
         return {
             "training_adjustment": "flexible",
             "training_message": (
-                "Aún no hay un registro reciente de bienestar. Sigue tu plan "
-                "si te sientes bien o elige una alternativa cómoda."
+                "No hay un registro reciente de bienestar. Mantén tu plan si te "
+                "sientes bien y ajusta el esfuerzo durante la sesión si lo necesitas."
             ),
             "based_on": [],
         }
 
-    if pain_level is not None and pain_level >= 4 or energy_level == 1:
+    low_markers = sum(
+        (
+            energy_level is not None and energy_level <= 2,
+            training_readiness is not None and training_readiness <= 2,
+            sleep_quality is not None and sleep_quality <= 2,
+            recovery_level is not None and recovery_level <= 2,
+            stress_level is not None and stress_level >= 4,
+            pain_level is not None and pain_level >= 3,
+        )
+    )
+    high_impact = (
+        (pain_level is not None and pain_level >= 4)
+        or (symptom_impact is not None and symptom_impact >= 4)
+        or (training_readiness is not None and training_readiness == 1)
+        or (energy_level is not None and energy_level == 1)
+    )
+
+    if high_impact:
         adjustment = "recovery"
         message = (
-            "Considera descanso o movimiento suave si te resulta cómodo. "
-            "No necesitas forzar una sesión."
+            "Prioriza recuperación o descanso; si entrenar se siente cómodo, "
+            "elige movimiento suave. No fuerces una sesión con dolor o síntomas intensos."
         )
-    elif (
-        (pain_level is not None and pain_level >= 3)
-        or (energy_level is not None and energy_level <= 2)
-        or "fatigue" in symptoms
-    ):
+    elif low_markers >= 2 or (symptom_impact is not None and symptom_impact >= 3):
         adjustment = "adjust"
         message = (
-            "Puedes reducir carga, volumen o duración, ampliar descansos "
-            "o elegir una sesión de menor impacto según cómo te sientas."
+            "Considera reducir carga, volumen o duración, ampliar descansos o "
+            "cambiar a una sesión de menor impacto. Reevalúa cómo te sientes."
+        )
+    elif low_markers == 1 or symptoms:
+        adjustment = "flexible"
+        message = (
+            "No hay motivo para cambiar automáticamente el plan. Usa el "
+            "calentamiento y tu esfuerzo percibido para decidir si mantienes "
+            "la sesión o haces un ajuste pequeño."
         )
     else:
         adjustment = "maintain"
         message = (
-            "Puedes mantener tu sesión planificada si te sientes preparada. "
-            "Ajusta el esfuerzo durante el entrenamiento si lo necesitas."
+            "Puedes mantener la sesión planificada si te sientes preparada. "
+            "Ajusta el esfuerzo durante el entrenamiento según tu respuesta."
         )
 
     return {
