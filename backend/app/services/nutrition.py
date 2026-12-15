@@ -59,7 +59,9 @@ def list_foods(
         stmt = stmt.where(Food.data_quality == data_quality)
     if region:
         stmt = stmt.where(Food.region.ilike("%" + region.replace("%", "\\%") + "%", escape="\\"))
-    return list(db.scalars(stmt.order_by(func.lower(Food.name), Food.id).offset(offset).limit(limit)))
+    return list(
+        db.scalars(stmt.order_by(func.lower(Food.name), Food.id).offset(offset).limit(limit))
+    )
 
 
 def create_food(db, data, user_id):
@@ -162,9 +164,7 @@ def create_meal(db, data, user_id):
         grams=grams,
         **{k: round(getattr(food, k) * grams / 100, 3) for k in MACROS},
         **{
-            k: round(getattr(food, k) * grams / 100, 3)
-            if getattr(food, k) is not None
-            else None
+            k: round(getattr(food, k) * grams / 100, 3) if getattr(food, k) is not None else None
             for k in NUTRIENTS
         },
     )

@@ -12,12 +12,18 @@ depends_on = None
 
 def upgrade():
     with op.batch_alter_table("foods") as batch_op:
-        batch_op.alter_column("name", existing_type=sa.String(100), type_=sa.String(250), existing_nullable=False)
+        batch_op.alter_column(
+            "name", existing_type=sa.String(100), type_=sa.String(250), existing_nullable=False
+        )
         batch_op.add_column(sa.Column("category", sa.String(100), nullable=True))
         batch_op.add_column(sa.Column("preparation", sa.String(100), nullable=True))
         batch_op.add_column(sa.Column("region", sa.String(100), nullable=True))
-        batch_op.add_column(sa.Column("data_quality", sa.String(20), nullable=False, server_default="estimated"))
-        batch_op.add_column(sa.Column("nutrient_basis", sa.String(20), nullable=False, server_default="per_100g"))
+        batch_op.add_column(
+            sa.Column("data_quality", sa.String(20), nullable=False, server_default="estimated")
+        )
+        batch_op.add_column(
+            sa.Column("nutrient_basis", sa.String(20), nullable=False, server_default="per_100g")
+        )
         batch_op.add_column(sa.Column("energy_method", sa.String(30), nullable=True))
         batch_op.add_column(sa.Column("source_dataset", sa.String(80), nullable=True))
         batch_op.add_column(sa.Column("source_food_id", sa.String(50), nullable=True))
@@ -48,7 +54,9 @@ def upgrade():
         batch_op.create_index("ix_foods_data_quality", ["data_quality"])
         batch_op.create_index("ix_foods_preparation", ["preparation"])
         batch_op.create_index("ix_foods_region", ["region"])
-        batch_op.create_index("uq_food_source_record", ["source_dataset", "source_food_id"], unique=True)
+        batch_op.create_index(
+            "uq_food_source_record", ["source_dataset", "source_food_id"], unique=True
+        )
 
     op.execute(
         "UPDATE foods SET "
@@ -73,8 +81,14 @@ def upgrade():
 def downgrade():
     with op.batch_alter_table("meal_entries") as batch_op:
         for column in (
-            "iron_mg", "calcium_mg", "potassium_mg", "cholesterol_mg", "sodium_mg",
-            "saturated_fat_g", "sugars_g", "fiber_g",
+            "iron_mg",
+            "calcium_mg",
+            "potassium_mg",
+            "cholesterol_mg",
+            "sodium_mg",
+            "saturated_fat_g",
+            "sugars_g",
+            "fiber_g",
         ):
             batch_op.drop_column(column)
         batch_op.alter_column(
@@ -89,10 +103,28 @@ def downgrade():
         batch_op.drop_constraint("ck_food_optional_nutrients_nonnegative", type_="check")
         batch_op.drop_constraint("ck_food_data_quality", type_="check")
         for column in (
-            "iron_mg", "calcium_mg", "potassium_mg", "cholesterol_mg", "sodium_mg",
-            "saturated_fat_g", "sugars_g", "fiber_g", "aliases", "imported_at",
-            "source_version", "source_url", "source_food_id", "source_dataset",
-            "energy_method", "nutrient_basis", "data_quality", "region", "preparation", "category",
+            "iron_mg",
+            "calcium_mg",
+            "potassium_mg",
+            "cholesterol_mg",
+            "sodium_mg",
+            "saturated_fat_g",
+            "sugars_g",
+            "fiber_g",
+            "aliases",
+            "imported_at",
+            "source_version",
+            "source_url",
+            "source_food_id",
+            "source_dataset",
+            "energy_method",
+            "nutrient_basis",
+            "data_quality",
+            "region",
+            "preparation",
+            "category",
         ):
             batch_op.drop_column(column)
-        batch_op.alter_column("name", existing_type=sa.String(250), type_=sa.String(100), existing_nullable=False)
+        batch_op.alter_column(
+            "name", existing_type=sa.String(250), type_=sa.String(100), existing_nullable=False
+        )

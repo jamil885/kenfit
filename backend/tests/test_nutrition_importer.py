@@ -40,7 +40,14 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         tmp_path,
         "food.csv",
         ["fdc_id", "data_type", "description", "food_category_id"],
-        [{"fdc_id": "12345", "data_type": "foundation_food", "description": "Test banana", "food_category_id": "1"}],
+        [
+            {
+                "fdc_id": "12345",
+                "data_type": "foundation_food",
+                "description": "Test banana",
+                "food_category_id": "1",
+            }
+        ],
     )
     write_csv(
         tmp_path,
@@ -85,9 +92,14 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
         assert food.fiber_g == 2.6
         assert food.serving_grams == 118
         assert food.source_version == "2026-10"
-        assert db.scalar(
-            select(func.count()).select_from(Food).where(
-                Food.source_dataset == "USDA_FDC_FOUNDATION",
-                Food.source_food_id == "12345",
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(Food)
+                .where(
+                    Food.source_dataset == "USDA_FDC_FOUNDATION",
+                    Food.source_food_id == "12345",
+                )
             )
-        ) == 1
+            == 1
+        )

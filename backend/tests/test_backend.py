@@ -350,7 +350,9 @@ def test_food_and_meal_snapshots(client, accounts):
     assert response.json()["sodium_mg"] == 10
     assert (
         client.put(
-            f"/nutrition/foods/{food['id']}", json={**data, "calories": 250, "fiber_g": 3}, headers=h
+            f"/nutrition/foods/{food['id']}",
+            json={**data, "calories": 250, "fiber_g": 3},
+            headers=h,
         ).status_code
         == 200
     )
@@ -520,7 +522,6 @@ def test_failed_update_keeps_old_prescription(client, accounts):
     )
 
 
-
 def test_food_catalog_provenance_nutrients_and_filters(client, accounts):
     h, other = accounts
     payload = {
@@ -546,21 +547,27 @@ def test_food_catalog_provenance_nutrients_and_filters(client, accounts):
     assert food["nutrient_basis"] == "per_100g"
     assert food["fiber_g"] == 2.3
     assert food["calcium_mg"] is None
-    assert client.get(
-        "/nutrition/foods",
-        params={
-            "search": "plantain",
-            "category": "Frutas",
-            "preparation": "crudo",
-            "region": "Panamá",
-            "data_quality": "user_provided",
-        },
-        headers=h,
-    ).json()[0]["id"] == food["id"]
+    assert (
+        client.get(
+            "/nutrition/foods",
+            params={
+                "search": "plantain",
+                "category": "Frutas",
+                "preparation": "crudo",
+                "region": "Panamá",
+                "data_quality": "user_provided",
+            },
+            headers=h,
+        ).json()[0]["id"]
+        == food["id"]
+    )
     assert client.get("/nutrition/foods", params={"search": "Plátano"}, headers=other).json() == []
-    assert client.post(
-        "/nutrition/foods", json={**payload, "data_quality": "analytical"}, headers=h
-    ).status_code == 422
+    assert (
+        client.post(
+            "/nutrition/foods", json={**payload, "data_quality": "analytical"}, headers=h
+        ).status_code
+        == 422
+    )
 
 
 def test_legacy_demo_foods_are_explicitly_estimated(client, accounts):
