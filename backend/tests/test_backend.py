@@ -512,3 +512,15 @@ def test_failed_update_keeps_old_prescription(client, accounts):
         client.get(f"/workouts/{w['id']}", headers=h).json()["exercises"][0]["exercise_id"]
         == e["id"]
     )
+
+
+def test_female_athlete_guidance_is_authenticated_and_transparent(client, accounts):
+    headers = accounts[0]
+    response = client.get("/recommendations/female-athlete", headers=headers)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["title"] == "Entrenamiento femenino basado en evidencia"
+    assert any("fase menstrual" in item for item in data["cycle_and_hormones"])
+    assert "cycling" in data["generator_support"]["catalogued_but_not_auto_generated"]
+    assert response.json()["notice"]
+    assert client.get("/recommendations/female-athlete").status_code == 401
