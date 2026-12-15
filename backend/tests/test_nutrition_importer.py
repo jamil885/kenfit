@@ -125,8 +125,8 @@ def test_usda_import_is_idempotent_and_preserves_provenance(tmp_path, monkeypatc
     write_csv(
         tmp_path,
         "overrides.csv",
-        ["fdc_id", "portions_es"],
-        [{"fdc_id": "12345", "portions_es": "mediana|grande"}],
+        ["fdc_id", "name_es", "category_es", "portions_es"],
+        [{"fdc_id": "12345", "name_es": "Plátano de prueba", "category_es": "Frutas", "portions_es": "mediana|grande"}],
     )
     main()
 
