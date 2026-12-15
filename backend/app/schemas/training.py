@@ -187,5 +187,18 @@ class GenerateRequest(Schema):
     discipline: Literal["strength", "running", "mobility"] | None = None
 
 
+
+class FemaleAthleteGuidanceResponse(Schema):
+    title: str
+    discipline: str
+    discipline_focus: str
+    programming: list[str]
+    cycle_and_hormones: list[str]
+    fueling_and_health: list[str]
+    injury_prevention: list[str]
+    life_stages: list[str]
+    generator_support: dict[str, object]
+    notice: str
+
 class ProgressionRequest(Schema):
     log_id: int = Field(gt=0)
