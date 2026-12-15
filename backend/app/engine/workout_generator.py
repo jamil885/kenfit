@@ -1,8 +1,8 @@
 """Conservative starter templates built from the available exercise catalogue.
 
-These templates are deliberately narrow: they are not a substitute for a
-coach-led sport-specific plan, clinical exercise prescription or a validated
-fitness assessment. Unsupported exercise modalities must not be fabricated.
+Templates use short machine-readable prescription cues because the current
+schema bounds intensity/progression fields. Longer coaching instructions live
+in notes. Unsupported modalities are rejected instead of receiving a fake plan.
 """
 
 from app.schemas.training import (
@@ -24,10 +24,7 @@ DAY_PATTERNS = {
 }
 
 HYPERTROPHY_GOALS = {
-    "muscle_gain",
-    "hypertrophy",
-    "ganancia_muscular",
-    "hipertrofia",
+    "muscle_gain", "hypertrophy", "ganancia_muscular", "hipertrofia",
 }
 ENDURANCE_GOALS = {"muscular_endurance", "resistencia_muscular"}
 STRENGTH_GOALS = {"strength", "fuerza", "general_strength"}
@@ -38,22 +35,21 @@ def _goal_key(goal):
 
 
 def _strength_targets(goal, beginner, session_minutes):
-    """Return a simple resistance prescription, not an estimated %1RM."""
+    """Bodyweight-compatible starting prescription; never invent a %1RM."""
     goal_key = _goal_key(goal)
-    if session_minutes < 20:
-        sets = 1
-    else:
-        sets = 2 if beginner else 3
+    sets = 1 if session_minutes < 20 else (2 if beginner else 3)
 
     if goal_key in HYPERTROPHY_GOALS:
         return {
             "sets": sets,
             "reps": 10,
             "rest_seconds": 120,
-            "intensity": "Controlled repetitions; stop with about 2–3 reps in reserve.",
-            "progression": (
-                "Double progression: first improve clean repetitions; only then "
-                "consider a harder variation or external load."
+            "intensity": "RPE 7–8; 2–3 RIR",
+            "progression": "Double progression; add load after target reps",
+            "notes": (
+                "Use controlled repetitions and stop with approximately 2–3 reps "
+                "in reserve. Increase repetitions within the target range before "
+                "adding external load or selecting a harder variation."
             ),
         }
     if goal_key in ENDURANCE_GOALS:
@@ -61,38 +57,36 @@ def _strength_targets(goal, beginner, session_minutes):
             "sets": sets,
             "reps": 15,
             "rest_seconds": 60,
-            "intensity": "Steady effort; preserve technique and avoid forced failure.",
-            "progression": "Increase clean repetitions before changing exercise difficulty.",
+            "intensity": "Steady; technique first",
+            "progression": "Add clean reps before harder variations",
+            "notes": "Avoid forced failure; preserve repeatable technique throughout each set.",
         }
     if goal_key in STRENGTH_GOALS:
         return {
             "sets": sets,
             "reps": 8,
             "rest_seconds": 150,
-            "intensity": (
-                "Bodyweight base-strength work; choose a variation that leaves "
-                "about 2–3 reps in reserve."
-            ),
-            "progression": (
-                "Progress the exercise variation only after all repetitions are "
-                "controlled and recovery is adequate."
+            "intensity": "RPE 7–8; 2–3 RIR",
+            "progression": "Progress variation after all reps are controlled",
+            "notes": (
+                "Choose a bodyweight variation that leaves approximately 2–3 reps "
+                "in reserve. This starter does not estimate 1RM or prescribe a "
+                "percentage of maximal load."
             ),
         }
     return {
         "sets": sets,
         "reps": 10,
         "rest_seconds": 90,
-        "intensity": "Moderate, controlled effort; leave repetitions in reserve.",
-        "progression": "Improve clean repetitions before increasing difficulty.",
+        "intensity": "Moderate; leave reps in reserve",
+        "progression": "Improve clean reps before adding difficulty",
+        "notes": "Use a repeatable effort and adjust the variation to current ability.",
     }
 
 
 def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness"):
     beginner = (fitness_level or "").strip().lower() in (
-        "beginner",
-        "principiante",
-        "novice",
-        "novato",
+        "beginner", "principiante", "novice", "novato",
     )
     result = []
 
@@ -107,13 +101,12 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
                 duration = min(session_minutes * 60, 900 if beginner else 1800)
                 values.update(
                     duration_seconds=duration,
-                    intensity=(
-                        "Easy conversational pace (talk test; approximately RPE 3–4/10). "
-                        "Walk breaks are acceptable."
-                    ),
-                    progression=(
-                        "Keep the effort conversational. Do not increase duration "
-                        "until the current sessions feel comfortable and recovery is good."
+                    intensity="Talk test; easy RPE 3–4",
+                    progression="Extend duration only after comfortable recovery",
+                    notes=(
+                        "Easy aerobic starter only. Keep a conversational pace; "
+                        "walk breaks are acceptable. This is not an interval, tempo, "
+                        "long-run or race-specific program."
                     ),
                 )
             elif request.discipline == "mobility":
@@ -121,23 +114,23 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
                     sets=2,
                     duration_seconds=30,
                     rest_seconds=30,
-                    intensity="Gentle, controlled range; never force painful end ranges.",
-                    progression="Increase comfortable range gradually; do not force a stretch.",
+                    intensity="Gentle, pain-free range",
+                    progression="Increase comfortable range gradually",
+                    notes="Move slowly and under control; never force painful end ranges.",
                 )
             else:
                 raise ValueError(f"Unsupported starter discipline: {request.discipline}")
 
             prescriptions.append(Prescription(**values))
 
-        description = (
-            "Starter session. Begin with a brief easy warm-up, use controlled technique, "
-            "and stop if you experience pain, dizziness or unusual symptoms."
-        )
         result.append(
             WorkoutCreate(
                 name=f"{request.discipline.title()} – session {day + 1}",
                 discipline=request.discipline,
-                description=description,
+                description=(
+                    "Starter session. Begin with an easy warm-up, use controlled "
+                    "technique, and stop if you experience pain, dizziness or unusual symptoms."
+                ),
                 exercises=prescriptions,
             )
         )
