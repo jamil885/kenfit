@@ -191,6 +191,24 @@ export type CycleRecommendations = {
   notice: string;
 };
 
+
+export type FemaleAthleteGuidance = {
+  title: string;
+  discipline: string;
+  discipline_focus: string;
+  programming: string[];
+  cycle_and_hormones: string[];
+  fueling_and_health: string[];
+  injury_prevention: string[];
+  life_stages: string[];
+  generator_support: {
+    currently_supported: string[];
+    catalogued_but_not_auto_generated: string[];
+    notice: string;
+  };
+  notice: string;
+};
+
 export type RootStackParams = {
   Main: undefined;
   Workout: { workoutId: number };
