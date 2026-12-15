@@ -66,8 +66,16 @@ class CycleDailyLogInput(Schema):
     @classmethod
     def valid_symptoms(cls, values):
         allowed = {
-            "cramps", "headache", "bloating", "fatigue", "breast_tenderness",
-            "back_pain", "mood_changes", "acne", "nausea", "sleep_changes",
+            "cramps",
+            "headache",
+            "bloating",
+            "fatigue",
+            "breast_tenderness",
+            "back_pain",
+            "mood_changes",
+            "acne",
+            "nausea",
+            "sleep_changes",
         }
         if len(set(values)) != len(values) or any(item not in allowed for item in values):
             raise ValueError("Symptoms contain unsupported or duplicate values")
@@ -85,7 +93,6 @@ class CycleOverviewResponse(Schema):
     estimated_phase: str | None = None
     next_period_start: date | None = None
     notice: str
-
 
 
 class CycleRecommendationsResponse(Schema):

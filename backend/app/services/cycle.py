@@ -34,7 +34,13 @@ def list_periods(db: Session, user_id: int):
     )
 
 
-def _validate_period_overlap(db: Session, user_id: int, start_date: date, end_date: date | None, exclude_id: int | None = None):
+def _validate_period_overlap(
+    db: Session,
+    user_id: int,
+    start_date: date,
+    end_date: date | None,
+    exclude_id: int | None = None,
+):
     periods = db.scalars(select(CyclePeriod).where(CyclePeriod.user_id == user_id))
     new_end = end_date or start_date
     for period in periods:
@@ -56,9 +62,7 @@ def create_period(db: Session, user_id: int, data: dict):
 
 def update_period(db: Session, user_id: int, period_id: int, data: dict):
     period = db.scalar(
-        select(CyclePeriod).where(
-            CyclePeriod.id == period_id, CyclePeriod.user_id == user_id
-        )
+        select(CyclePeriod).where(CyclePeriod.id == period_id, CyclePeriod.user_id == user_id)
     )
     if period is None:
         return None
@@ -76,9 +80,7 @@ def update_period(db: Session, user_id: int, period_id: int, data: dict):
 
 def delete_period(db: Session, user_id: int, period_id: int):
     period = db.scalar(
-        select(CyclePeriod).where(
-            CyclePeriod.id == period_id, CyclePeriod.user_id == user_id
-        )
+        select(CyclePeriod).where(CyclePeriod.id == period_id, CyclePeriod.user_id == user_id)
     )
     if period is None:
         return False
@@ -107,9 +109,7 @@ def create_daily_log(db: Session, user_id: int, data: dict):
 
 def update_daily_log(db: Session, user_id: int, log_id: int, data: dict):
     log = db.scalar(
-        select(CycleDailyLog).where(
-            CycleDailyLog.id == log_id, CycleDailyLog.user_id == user_id
-        )
+        select(CycleDailyLog).where(CycleDailyLog.id == log_id, CycleDailyLog.user_id == user_id)
     )
     if log is None:
         return None
@@ -122,9 +122,7 @@ def update_daily_log(db: Session, user_id: int, log_id: int, data: dict):
 
 def delete_daily_log(db: Session, user_id: int, log_id: int):
     log = db.scalar(
-        select(CycleDailyLog).where(
-            CycleDailyLog.id == log_id, CycleDailyLog.user_id == user_id
-        )
+        select(CycleDailyLog).where(CycleDailyLog.id == log_id, CycleDailyLog.user_id == user_id)
     )
     if log is None:
         return False

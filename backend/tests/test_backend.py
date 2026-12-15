@@ -336,6 +336,8 @@ def test_food_and_meal_snapshots(client, accounts):
         "carbs_g": 30,
         "fat_g": 4,
         "serving_grams": 50,
+        "fiber_g": 2,
+        "sodium_mg": 10,
     }
     food = client.post("/nutrition/foods", json=data, headers=h).json()
     assert client.get(f"/nutrition/foods/{food['id']}", headers=other).status_code == 404
@@ -344,9 +346,13 @@ def test_food_and_meal_snapshots(client, accounts):
     assert response.status_code == 201, response.text
     assert response.json()["grams"] == 100
     assert response.json()["calories"] == 200
+    assert response.json()["fiber_g"] == 2
+    assert response.json()["sodium_mg"] == 10
     assert (
         client.put(
-            f"/nutrition/foods/{food['id']}", json={**data, "calories": 250}, headers=h
+            f"/nutrition/foods/{food['id']}",
+            json={**data, "calories": 250, "fiber_g": 3},
+            headers=h,
         ).status_code
         == 200
     )
@@ -354,6 +360,8 @@ def test_food_and_meal_snapshots(client, accounts):
         "/nutrition/summary", params={"recorded_on": str(date.today())}, headers=h
     ).json()
     assert summary["consumed"]["calories"] == 200
+    assert summary["consumed"]["fiber_g"] == 2
+    assert summary["consumed"]["sodium_mg"] == 10
     assert (
         client.delete(f"/nutrition/meals/{response.json()['id']}", headers=other).status_code == 404
     )
@@ -512,3 +520,105 @@ def test_failed_update_keeps_old_prescription(client, accounts):
         client.get(f"/workouts/{w['id']}", headers=h).json()["exercises"][0]["exercise_id"]
         == e["id"]
     )
+
+
+def test_food_catalog_provenance_nutrients_and_filters(client, accounts):
+    h, other = accounts
+    payload = {
+        "name": "Plátano maduro",
+        "calories": 122,
+        "protein_g": 1.3,
+        "carbs_g": 31.9,
+        "fat_g": 0.4,
+        "serving_grams": 120,
+        "category": "Frutas",
+        "preparation": "crudo",
+        "region": "Panamá",
+        "aliases": ["banana", "plantain"],
+        "fiber_g": 2.3,
+        "sugars_g": 15,
+        "sodium_mg": 4,
+    }
+    response = client.post("/nutrition/foods", json=payload, headers=h)
+    assert response.status_code == 201, response.text
+    food = response.json()
+    assert food["data_quality"] == "user_provided"
+    assert food["source_dataset"] == "USER_ENTRY"
+    assert food["nutrient_basis"] == "per_100g"
+    assert food["fiber_g"] == 2.3
+    assert food["calcium_mg"] is None
+    assert (
+        client.get(
+            "/nutrition/foods",
+            params={
+                "search": "plantain",
+                "category": "Frutas",
+                "preparation": "crudo",
+                "region": "Panamá",
+                "data_quality": "user_provided",
+            },
+            headers=h,
+        ).json()[0]["id"]
+        == food["id"]
+    )
+    assert client.get("/nutrition/foods", params={"search": "Plátano"}, headers=other).json() == []
+    assert (
+        client.post(
+            "/nutrition/foods", json={**payload, "data_quality": "analytical"}, headers=h
+        ).status_code
+        == 422
+    )
+
+
+def test_legacy_demo_foods_are_explicitly_estimated(client, accounts):
+    foods = client.get(
+        "/nutrition/foods", params={"data_quality": "estimated"}, headers=accounts[0]
+    ).json()
+    assert foods
+    assert all(food["source_dataset"] == "LEGACY_DEMO" for food in foods)
+    assert all(food["nutrient_basis"] == "per_100g" for food in foods)
+
+
+def test_missing_food_nutrients_are_not_counted_as_zero(client, accounts):
+    h = accounts[0]
+    complete = client.post(
+        "/nutrition/foods",
+        json={
+            "name": "Food with fiber data",
+            "calories": 100,
+            "protein_g": 5,
+            "carbs_g": 10,
+            "fat_g": 2,
+            "fiber_g": 4,
+        },
+        headers=h,
+    ).json()
+    incomplete = client.post(
+        "/nutrition/foods",
+        json={
+            "name": "Food without fiber data",
+            "calories": 100,
+            "protein_g": 5,
+            "carbs_g": 10,
+            "fat_g": 2,
+        },
+        headers=h,
+    ).json()
+    for food in (complete, incomplete):
+        response = client.post(
+            "/nutrition/meals",
+            json={
+                "food_id": food["id"],
+                "recorded_on": str(date.today()),
+                "meal": "lunch",
+                "grams": 100,
+            },
+            headers=h,
+        )
+        assert response.status_code == 201, response.text
+    summary = client.get(
+        "/nutrition/summary",
+        params={"recorded_on": str(date.today())},
+        headers=h,
+    ).json()
+    assert summary["consumed"]["fiber_g"] is None

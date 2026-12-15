@@ -8,6 +8,7 @@ import type {
   Weight,
   WorkoutLog,
   Macros,
+  FoodNutrients,
   LogInput,
   SetInput,
 } from "../types";
@@ -103,43 +104,78 @@ export function resetDemo() {
       ).flat(),
     },
   ];
+  const demoFood = (
+    id: number,
+    name: string,
+    calories: number,
+    protein_g: number,
+    carbs_g: number,
+    fat_g: number,
+    serving_grams: number,
+    category: string,
+    preparation: string,
+    aliases: string[],
+  ): Food => ({
+    id,
+    name,
+    calories,
+    protein_g,
+    carbs_g,
+    fat_g,
+    serving_grams,
+    owner_id: null,
+    source: "SYSTEM",
+    reference: "Dato aproximado de demostración",
+    category,
+    preparation,
+    region: null,
+    data_quality: "estimated",
+    nutrient_basis: "per_100g",
+    energy_method: null,
+    source_dataset: "LEGACY_DEMO",
+    source_food_id: null,
+    source_url: null,
+    source_version: null,
+    imported_at: null,
+    aliases,
+    fiber_g: null,
+    sugars_g: null,
+    saturated_fat_g: null,
+    sodium_mg: null,
+    cholesterol_mg: null,
+    potassium_mg: null,
+    calcium_mg: null,
+    iron_mg: null,
+  });
   foods = [
-    {
-      id: 1,
-      name: "Arroz blanco, cocido",
-      calories: 130,
-      protein_g: 2.7,
-      carbs_g: 28.2,
-      fat_g: 0.3,
-      serving_grams: 150,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
-    {
-      id: 2,
-      name: "Pechuga de pollo, cocida",
-      calories: 165,
-      protein_g: 31,
-      carbs_g: 0,
-      fat_g: 3.6,
-      serving_grams: 100,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
-    {
-      id: 3,
-      name: "Banana",
-      calories: 89,
-      protein_g: 1.1,
-      carbs_g: 22.8,
-      fat_g: 0.3,
-      serving_grams: 100,
-      owner_id: null,
-      source: "SYSTEM",
-      reference: "Dato aproximado de demostración",
-    },
+    demoFood(
+      1,
+      "Arroz blanco, cocido",
+      130,
+      2.7,
+      28.2,
+      0.3,
+      150,
+      "Cereales",
+      "cocido",
+      ["arroz"],
+    ),
+    demoFood(
+      2,
+      "Pechuga de pollo, cocida",
+      165,
+      31,
+      0,
+      3.6,
+      100,
+      "Carnes",
+      "cocido",
+      ["pollo"],
+    ),
+    demoFood(3, "Banana", 89, 1.1, 22.8, 0.3, 100, "Frutas", "crudo", [
+      "guineo",
+      "banano",
+    ]),
   ];
   target = { calories: 2000, protein_g: 125, carbs_g: 225, fat_g: 66.7 };
   meals = [
@@ -369,12 +405,40 @@ export async function demoRequest(
         id: ++counter,
         source: "USER",
         owner_id: 1,
-      } as Food;
+        category: body.category ?? null,
+        preparation: body.preparation ?? null,
+        region: body.region ?? null,
+        data_quality: "user_provided",
+        nutrient_basis: "per_100g",
+        energy_method: null,
+        source_dataset: "USER_ENTRY",
+        source_food_id: null,
+        source_url: null,
+        source_version: null,
+        imported_at: null,
+        aliases: body.aliases ?? null,
+        fiber_g: body.fiber_g ?? null,
+        sugars_g: body.sugars_g ?? null,
+        saturated_fat_g: body.saturated_fat_g ?? null,
+        sodium_mg: body.sodium_mg ?? null,
+        cholesterol_mg: body.cholesterol_mg ?? null,
+        potassium_mg: body.potassium_mg ?? null,
+        calcium_mg: body.calcium_mg ?? null,
+        iron_mg: body.iron_mg ?? null,
+      } as unknown as Food;
       foods.push(food);
       return food;
     }
     const search = url.searchParams.get("search")?.toLowerCase() || "";
-    return page(foods.filter((f) => f.name.toLowerCase().includes(search)));
+    return page(
+      foods.filter(
+        (f) =>
+          f.name.toLowerCase().includes(search) ||
+          (f.aliases || []).some((alias) =>
+            alias.toLowerCase().includes(search),
+          ),
+      ),
+    );
   }
   if (path === "/nutrition/targets") {
     if (method === "PUT") target = body as Macros;
@@ -402,6 +466,23 @@ export async function demoRequest(
       protein_g: (food.protein_g * grams) / 100,
       carbs_g: (food.carbs_g * grams) / 100,
       fat_g: (food.fat_g * grams) / 100,
+      fiber_g: food.fiber_g === null ? null : (food.fiber_g * grams) / 100,
+      sugars_g: food.sugars_g === null ? null : (food.sugars_g * grams) / 100,
+      saturated_fat_g:
+        food.saturated_fat_g === null
+          ? null
+          : (food.saturated_fat_g * grams) / 100,
+      sodium_mg:
+        food.sodium_mg === null ? null : (food.sodium_mg * grams) / 100,
+      cholesterol_mg:
+        food.cholesterol_mg === null
+          ? null
+          : (food.cholesterol_mg * grams) / 100,
+      potassium_mg:
+        food.potassium_mg === null ? null : (food.potassium_mg * grams) / 100,
+      calcium_mg:
+        food.calcium_mg === null ? null : (food.calcium_mg * grams) / 100,
+      iron_mg: food.iron_mg === null ? null : (food.iron_mg * grams) / 100,
     };
     meals.push(meal);
     return meal;
@@ -414,13 +495,47 @@ export async function demoRequest(
   if (path === "/nutrition/summary") {
     const day = url.searchParams.get("recorded_on") || today();
     const entries = meals.filter((x) => x.recorded_on === day);
-    const consumed = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+    const consumed: Macros & FoodNutrients = {
+      calories: 0,
+      protein_g: 0,
+      carbs_g: 0,
+      fat_g: 0,
+      fiber_g: null,
+      sugars_g: null,
+      saturated_fat_g: null,
+      sodium_mg: null,
+      cholesterol_mg: null,
+      potassium_mg: null,
+      calcium_mg: null,
+      iron_mg: null,
+    };
     for (const e of entries)
-      for (const k of Object.keys(consumed) as (keyof Macros)[])
+      for (const k of ["calories", "protein_g", "carbs_g", "fat_g"] as const)
         consumed[k] += e[k];
-    const remaining = { ...consumed };
-    for (const k of Object.keys(remaining) as (keyof Macros)[])
-      remaining[k] = target[k] - consumed[k];
+    for (const k of [
+      "fiber_g",
+      "sugars_g",
+      "saturated_fat_g",
+      "sodium_mg",
+      "cholesterol_mg",
+      "potassium_mg",
+      "calcium_mg",
+      "iron_mg",
+    ] as const) {
+      const values = entries.map((entry) => entry[k]);
+      consumed[k] =
+        values.length === 0
+          ? 0
+          : values.every((value) => value !== null && value !== undefined)
+            ? values.reduce((sum, value) => sum + (value ?? 0), 0)
+            : null;
+    }
+    const remaining: Macros = {
+      calories: target.calories - consumed.calories,
+      protein_g: target.protein_g - consumed.protein_g,
+      carbs_g: target.carbs_g - consumed.carbs_g,
+      fat_g: target.fat_g - consumed.fat_g,
+    };
     return { recorded_on: day, entries, consumed, target, remaining };
   }
   throw new Error(
