@@ -60,11 +60,16 @@ function RatingScale({
   caption: string;
   onChange: (value: string) => void;
 }) {
+  const values = Array.from(
+    { length: max - min + 1 },
+    (_, index) => String(min + index),
+  );
+
   return (
     <View>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.wrap}>
-        {Array.from({ length: max - min + 1 }, (_, index) => String(min + index)).map((item) => (
+        {values.map((item) => (
           <Button
             key={item}
             title={item}
