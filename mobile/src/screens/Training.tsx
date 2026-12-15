@@ -36,7 +36,9 @@ export function TrainingScreen() {
   const femaleGuidance = useQuery({
     queryKey: ["female-athlete-guidance", profile?.preferred_discipline],
     queryFn: ({ signal }) =>
-      request<FemaleAthleteGuidance>("/recommendations/female-athlete", { signal }),
+      request<FemaleAthleteGuidance>("/recommendations/female-athlete", {
+        signal,
+      }),
     enabled: isFemaleProfile,
   });
   const plans = useQuery({
@@ -125,37 +127,25 @@ export function TrainingScreen() {
               </Text>
               <Text style={styles.eyebrow}>PROGRAMACIÓN</Text>
               {femaleGuidance.data.programming.map((item) => (
-                <Text key={item} style={styles.body}>
-                  • {item}
-                </Text>
+                <Text key={item} style={styles.body}>• {item}</Text>
               ))}
               <Text style={styles.eyebrow}>CICLO Y HORMONAS</Text>
               {femaleGuidance.data.cycle_and_hormones.map((item) => (
-                <Text key={item} style={styles.body}>
-                  • {item}
-                </Text>
+                <Text key={item} style={styles.body}>• {item}</Text>
               ))}
               <Text style={styles.eyebrow}>NUTRICIÓN Y SALUD</Text>
               {femaleGuidance.data.fueling_and_health.map((item) => (
-                <Text key={item} style={styles.body}>
-                  • {item}
-                </Text>
+                <Text key={item} style={styles.body}>• {item}</Text>
               ))}
               <Text style={styles.eyebrow}>PREVENCIÓN DE LESIONES</Text>
               {femaleGuidance.data.injury_prevention.map((item) => (
-                <Text key={item} style={styles.body}>
-                  • {item}
-                </Text>
+                <Text key={item} style={styles.body}>• {item}</Text>
               ))}
               <Text style={styles.eyebrow}>ETAPAS DE VIDA</Text>
               {femaleGuidance.data.life_stages.map((item) => (
-                <Text key={item} style={styles.body}>
-                  • {item}
-                </Text>
+                <Text key={item} style={styles.body}>• {item}</Text>
               ))}
-              <Notice>
-                {femaleGuidance.data.generator_support.notice}
-              </Notice>
+              <Notice>{femaleGuidance.data.generator_support.notice}</Notice>
               <Notice>{femaleGuidance.data.notice}</Notice>
             </Card>
           ) : null}
