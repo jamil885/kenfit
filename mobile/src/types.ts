@@ -165,6 +165,11 @@ export type CycleDailyLog = {
   symptoms: string[];
   energy_level: number | null;
   pain_level: number | null;
+  training_readiness: number | null;
+  sleep_quality: number | null;
+  stress_level: number | null;
+  recovery_level: number | null;
+  symptom_impact: number | null;
 };
 export type CycleOverview = {
   enabled: boolean;
@@ -180,6 +185,8 @@ export type CycleRecommendations = {
   training_adjustment: "maintain" | "adjust" | "recovery" | "flexible" | null;
   training_message: string;
   nutrition_guidance: string[];
+  performance_guidance: string[];
+  health_guidance: string[];
   based_on: string[];
   notice: string;
 };
