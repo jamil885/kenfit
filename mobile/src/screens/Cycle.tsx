@@ -60,9 +60,8 @@ function RatingScale({
   caption: string;
   onChange: (value: string) => void;
 }) {
-  const values = Array.from(
-    { length: max - min + 1 },
-    (_, index) => String(min + index),
+  const values = Array.from({ length: max - min + 1 }, (_, index) =>
+    String(min + index),
   );
 
   return (
