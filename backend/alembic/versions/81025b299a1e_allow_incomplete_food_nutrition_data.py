@@ -5,8 +5,8 @@ Revises: e4f1b9c2a7d3
 """
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 
 revision = "81025b299a1e"
 down_revision = "e4f1b9c2a7d3"
@@ -57,9 +57,7 @@ def downgrade() -> None:
     ).scalar_one()
 
     if incomplete_foods:
-        raise RuntimeError(
-            f"Cannot downgrade: {incomplete_foods} foods have incomplete macros."
-        )
+        raise RuntimeError(f"Cannot downgrade: {incomplete_foods} foods have incomplete macros.")
 
     with op.batch_alter_table("foods") as batch_op:
         batch_op.drop_constraint("ck_food_macros", type_="check")
