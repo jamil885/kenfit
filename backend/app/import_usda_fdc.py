@@ -261,7 +261,12 @@ def main():
             else:
                 updated += 1
                 if not args.dry_run:
+                    # An import without reviewed overrides must not erase existing
+                    # Spanish localization. Empty override fields mean "no update".
+                    localized_fields = {"name_es", "category_es"}
                     for key, value in values.items():
+                        if key in localized_fields and value is None:
+                            continue
                         setattr(food, key, value)
 
             if not args.dry_run and food is not None:
@@ -281,7 +286,10 @@ def main():
                     portion.is_default = index == 0
                     translations = record.get("portions_es") or []
                     translated_name = translations[index].strip() if index < len(translations) else ""
-                    portion.name_es = translated_name[:150] or None
+                    # Missing translations are not deletion instructions. Preserve
+                    # an existing reviewed translation across USDA-only refreshes.
+                    if translated_name:
+                        portion.name_es = translated_name[:150]
 
                 # Keep USDA-managed portions synchronized when the source file is present.
                 # User-created portions (source_portion_id=NULL) are never removed.
