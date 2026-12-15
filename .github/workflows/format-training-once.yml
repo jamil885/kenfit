@@ -10,7 +10,7 @@ on:
       - reopened
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   format:
@@ -27,17 +27,9 @@ jobs:
       - name: Install mobile dependencies
         run: npm ci
         working-directory: mobile
-      - name: Apply Prettier
-        run: npx prettier --write src/screens/Cycle.tsx src/screens/Training.tsx
-        working-directory: mobile
-      - name: Commit formatted files
+      - name: Apply Prettier and print formatted files
         run: |
-          if git diff --quiet; then
-            echo "No formatting changes required."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mobile/src/screens/Cycle.tsx mobile/src/screens/Training.tsx
-          git commit -m "Format female athlete training screens"
-          git push origin HEAD:feature/training-engine-evidence-v2
+          npx prettier --write src/screens/Cycle.tsx src/screens/Training.tsx
+          echo "CYCLE_B64=$(base64 -w0 src/screens/Cycle.tsx)"
+          echo "TRAINING_B64=$(base64 -w0 src/screens/Training.tsx)"
+        working-directory: mobile
