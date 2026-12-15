@@ -3,8 +3,6 @@
 This module provides coaching education, not medical screening, diagnosis,
 supplement dosing, pregnancy clearance or an individualized prescription.
 """
-from app.models.fitness_profile import FitnessProfile
-
 
 def build_female_athlete_guidance(discipline: str | None = None) -> dict:
     key = (discipline or "general").strip().lower()
