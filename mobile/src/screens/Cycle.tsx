@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Alert, Text as NativeText, View } from "react-native";
 import type { TextProps } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -136,6 +136,14 @@ export function CycleScreen({
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerStyle: { backgroundColor: cp.bg },
+      headerTintColor: cp.accent,
+      headerTitleStyle: { color: cp.text },
+    });
+  }, [navigation]);
 
   useEffect(() => {
     if (settings.data) {
