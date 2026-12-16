@@ -93,11 +93,17 @@ def periodization_week(week: int, total_weeks: int, discipline: str, goal: str) 
     else:
         phase, factor, target = "build", min(1.0, 0.9 + 0.05 * ((week - 2) % 3)), "RPE 7-8; progress only with recovery"
     if discipline == "power":
-        target = "RPE 5-7; explosive intent; stop if quality falls"
-        factor = min(factor, 0.8)
+        target = (
+            "RPE 5; explosive intent; stop if quality falls"
+            if phase in {"deload", "taper"}
+            else "RPE 6-7; explosive intent; stop if quality falls"
+        )
     if discipline == "weightlifting":
-        target = "RPE 5-7; technical quality, no missed lifts"
-        factor = min(factor, 0.85)
+        target = (
+            "RPE 5; technical quality, no missed lifts"
+            if phase in {"deload", "taper"}
+            else "RPE 6-7; technical quality, no missed lifts"
+        )
     if discipline in {"cycling", "running", "endurance", "hybrid"}:
         target = "Talk test/RPE; use individually tested zones only"
     return {"week": week, "phase": phase, "volume_factor": round(factor, 2), "intensity_target": target}
