@@ -41,7 +41,8 @@ export function ContentManagerScreen() {
   const save = async () => {
     setBusy(true); setError(null);
     try {
-      if (selected && selected.owner_id === null) throw new Error("Este contenido pertenece a KenFit. Duplícalo para crear tu propia versión editable.");\n      if (name.trim().length < 2) throw new Error("El nombre debe tener al menos 2 caracteres.");
+      if (selected && selected.owner_id === null) throw new Error("Este contenido pertenece a KenFit. Duplícalo para crear tu propia versión editable.");
+      if (name.trim().length < 2) throw new Error("El nombre debe tener al menos 2 caracteres.");
       const body = mode === "split"
         ? { name:name.trim(), description:description.trim() || null, cycle_days:Number(cycleDays), days:JSON.parse(daysJson) }
         : { name:name.trim(), description:description.trim() || null, weeks:Number(weeks), goal:goal.trim(), split_id:splitId.trim()?Number(splitId):null, schedule:JSON.parse(scheduleJson) };
