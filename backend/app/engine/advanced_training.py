@@ -212,11 +212,41 @@ def life_stage_guidance(stage: str, postpartum_months: int | None = None) -> dic
 
 def summarize_performance(logs: list[Any]) -> dict[str, Any]:
     """Summarize user-entered session metrics without estimating missing physiology."""
-    completed = [log for log in logs if log.status == "completed"]
+    completed = sorted(
+        (log for log in logs if log.status == "completed"),
+        key=lambda log: log.performed_on,
+    )
+
     def mean(field: str):
         values = [getattr(log, field, None) for log in completed]
         values = [float(value) for value in values if value is not None]
         return round(sum(values) / len(values), 1) if values else None
+
+    weekly_load: dict[str, float] = defaultdict(float)
+    recent = []
+    total_load = 0.0
+    load_sessions = 0
+    for log in completed:
+        load = None
+        if log.session_rpe is not None and log.duration_seconds:
+            load = float(log.session_rpe) * (float(log.duration_seconds) / 60)
+            iso = log.performed_on.isocalendar()
+            weekly_load[f"{iso.year}-W{iso.week:02d}"] += load
+            total_load += load
+            load_sessions += 1
+        recent.append({
+            "performed_on": log.performed_on.isoformat(),
+            "workout_name": log.workout_name,
+            "duration_seconds": log.duration_seconds,
+            "session_rpe": log.session_rpe,
+            "session_load_au": round(load, 1) if load is not None else None,
+            "average_heart_rate_bpm": log.average_heart_rate_bpm,
+            "max_heart_rate_bpm": log.max_heart_rate_bpm,
+            "average_power_w": log.average_power_w,
+            "normalized_power_w": log.normalized_power_w,
+            "cadence_rpm": log.cadence_rpm,
+            "elevation_gain_m": log.elevation_gain_m,
+        })
     return {
         "sessions": len(completed),
         "duration_seconds": sum(log.duration_seconds or 0 for log in completed),
@@ -225,5 +255,16 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
         "mean_power_w": mean("average_power_w"),
         "mean_cadence_rpm": mean("cadence_rpm"),
         "mean_elevation_gain_m": mean("elevation_gain_m"),
-        "notice": "Descriptive summary of self-reported/device-entered values; no FTP, VO2max, calorie or medical estimate is inferred.",
+        "total_srpe_load_au": round(total_load, 1) if load_sessions else None,
+        "weekly_srpe_load": [
+            {"week": week, "load_au": round(load, 1)}
+            for week, load in sorted(weekly_load.items())
+        ],
+        "recent_sessions": recent[-20:],
+        "notice": (
+            "Descriptive summary of self-reported/device-entered values. "
+            "Session load is session RPE multiplied by duration in minutes; "
+            "it is an internal-load estimate, not a medical or performance diagnosis. "
+            "No FTP, VO2max, calorie or medical estimate is inferred."
+        ),
     }
