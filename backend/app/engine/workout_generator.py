@@ -30,7 +30,7 @@ def _scaled_sets(base, factor):
 def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     dose = periodization_week(week, weeks, discipline, goal)
     factor = dose["volume_factor"]
-    name = exercise.name.lower()
+    name = getattr(exercise, "name", "").lower()
     if discipline in {"strength", "hypertrophy"}:
         if _key(goal) in HYPERTROPHY_GOALS:
             sets, reps, rest = 2, 10, 120
