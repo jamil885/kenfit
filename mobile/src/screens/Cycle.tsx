@@ -216,8 +216,8 @@ export function CycleScreen({
     setBusy(true);
     setError(null);
     try {
-      await request("/cycle/periods", {
-        method: "POST",
+      await request(editingPeriodId ? `/cycle/periods/${editingPeriodId}` : "/cycle/periods", {
+        method: editingPeriodId ? "PATCH" : "POST",
         body: {
           start_date: periodStart,
           end_date: periodEnd.trim() ? periodEnd : null,
@@ -225,6 +225,7 @@ export function CycleScreen({
       });
       setPeriodStart("");
       setPeriodEnd("");
+      setEditingPeriodId(null);
       await invalidate();
     } catch (e) {
       setError(message(e));
@@ -237,7 +238,7 @@ export function CycleScreen({
     setError(null);
     try {
       const body = {
-        recorded_on: today(),
+        recorded_on: logDate,
         symptoms,
         energy_level: Number(energy),
         pain_level: Number(pain),
@@ -248,8 +249,8 @@ export function CycleScreen({
         symptom_impact: Number(symptomImpact),
       };
       await request(
-        todayLog ? `/cycle/daily-logs/${todayLog.id}` : "/cycle/daily-logs",
-        { method: todayLog ? "PATCH" : "POST", body },
+        selectedLogId ? `/cycle/daily-logs/${selectedLogId}` : todayLog ? `/cycle/daily-logs/${todayLog.id}` : "/cycle/daily-logs",
+        { method: selectedLogId || todayLog ? "PATCH" : "POST", body },
       );
       await invalidate();
     } catch (e) {
@@ -424,11 +425,12 @@ export function CycleScreen({
             />
             <Button
               tone="cycle"
-              title="Guardar periodo"
+              title={editingPeriodId ? "Actualizar periodo" : "Guardar periodo"}
               loading={busy}
               disabled={!periodStart.trim()}
               onPress={() => void savePeriod()}
             />
+            {editingPeriodId ? <Button tone="cycle" secondary title="Eliminar periodo seleccionado" disabled={busy} onPress={() => Alert.alert("Eliminar periodo","¿Eliminar este periodo del historial?",[{text:"Cancelar",style:"cancel"},{text:"Eliminar",style:"destructive",onPress:()=>{setBusy(true);void request(`/cycle/periods/${editingPeriodId}`,{method:"DELETE"}).then(async()=>{setEditingPeriodId(null);setPeriodStart("");setPeriodEnd("");await invalidate();}).catch(e=>setError(message(e))).finally(()=>setBusy(false));}}])}/> : null}
             {periods.data?.length ? (
               <View>
                 <Text style={styles.label}>Registros anteriores</Text>
