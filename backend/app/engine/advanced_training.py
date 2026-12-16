@@ -229,7 +229,7 @@ def performance_metrics(sessions: Iterable[dict]) -> dict:
         trend = "increasing" if delta > 10 else "decreasing" if delta < -10 else "stable"
     best = {}
     for row in rows:
-        for key in ("distance_meters", "duration_seconds", "average_power_w", "average_pace_seconds_per_km", "weight_kg", "reps"):
+        for key in ("distance_meters", "average_power_w", "average_pace_seconds_per_km", "weight_kg", "reps"):
             value = row.get(key)
             if value is not None:
                 best[key] = max(best.get(key, value), value) if key not in {"duration_seconds", "average_pace_seconds_per_km"} else min(best.get(key, value), value)
@@ -268,7 +268,51 @@ def build_discipline_blueprint(discipline: str, level: str = "beginner", weeks: 
         sessions = [{"discipline": key, "week": hybrid_week(4)}]
     else:
         sessions = []
-    return {"discipline": key, "weeks": [w.__dict__ for w in periodize(weeks)], "sessions": sessions, "catalogue_codes": DISCIPLINE_EXERCISES.get(key, [])}
+    phases = periodize(weeks)
+    weekly_schedule = []
+    for phase in phases:
+        adjusted_sessions = []
+        for session in sessions:
+            adjusted = dict(session)
+            if "exercises" in adjusted:
+                adjusted["exercises"] = [
+                    {
+                        **item,
+                        "sets": max(1, round(item.get("sets", 1) * phase.set_multiplier)),
+                    }
+                    if "sets" in item else dict(item)
+                    for item in adjusted["exercises"]
+                ]
+            if "rounds" in adjusted:
+                adjusted["rounds"] = max(1, round(adjusted["rounds"] * phase.set_multiplier))
+            if "main" in adjusted:
+                adjusted["main"] = [
+                    {
+                        **block,
+                        **({
+                            "repeats": max(1, round(block["repeats"] * phase.set_multiplier))
+                        } if "repeats" in block else {}),
+                        **({
+                            "minutes": max(1, round(block["minutes"] * phase.set_multiplier))
+                        } if "minutes" in block else {}),
+                    }
+                    for block in adjusted["main"]
+                ]
+            adjusted_sessions.append(adjusted)
+        weekly_schedule.append({
+            "week": phase.week,
+            "phase": phase.phase,
+            "effort_rpe": phase.effort_rpe,
+            "progression_note": phase.progression_note,
+            "sessions": adjusted_sessions,
+        })
+    return {
+        "discipline": key,
+        "weeks": [w.__dict__ for w in phases],
+        "weekly_schedule": weekly_schedule,
+        "sessions": sessions,
+        "catalogue_codes": DISCIPLINE_EXERCISES.get(key, []),
+    }
 
 
 
