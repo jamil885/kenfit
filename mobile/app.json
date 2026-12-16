@@ -6,9 +6,24 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "kenfit",
-    "ios": { "supportsTablet": true },
-    "android": { "package": "com.kenfit.app" },
-    "plugins": ["expo-secure-store"],
-    "web": { "name": "KenFit", "bundler": "metro" }
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.kenfit.app"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "web": {
+      "name": "KenFit",
+      "bundler": "metro"
+    },
+    "owner": "abdiel_dixon1",
+    "extra": {
+      "eas": {
+        "projectId": "ffc64938-3cde-40cf-bf68-21f7a154c788"
+      }
+    }
   }
 }
