@@ -355,5 +355,6 @@ def exercise_code_from_name(name: str) -> str | None:
         "burpee": "burpee",
         "rowerinterval": "rower_interval",
         "farmercary": "farmer_carry",
+        "farmerc arry": "farmer_carry",
     }
     return aliases.get(key)
