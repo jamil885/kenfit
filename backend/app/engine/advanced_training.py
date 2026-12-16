@@ -7,7 +7,6 @@ valid individual threshold data. Clinical life-stage guidance is educational onl
 from __future__ import annotations
 
 from collections import defaultdict
-from math import ceil
 from typing import Any
 
 from sqlalchemy import select
@@ -70,6 +69,11 @@ EXERCISE_CATALOG: tuple[dict[str, Any], ...] = (
     {"name":"Hybrid strength circuit row","discipline":"hybrid","equipment":"dumbbell","difficulty":"beginner","modality":"horizontal_pull","exercise_type":"resistance","instructions":"Keep each repetition controlled; do not race the strength movement.","primary":["back"],"secondary":["biceps","core"]},
     {"name":"Hybrid aerobic bike","discipline":"hybrid","equipment":"bike","difficulty":"beginner","modality":"aerobic_base","exercise_type":"endurance","instructions":"Use conversational intensity and track aerobic load separately from strength work.","primary":["quadriceps","glutes"],"secondary":["hamstrings","calves"]},
     {"name":"Hybrid run-walk","discipline":"hybrid","equipment":"none","difficulty":"beginner","modality":"aerobic_base","exercise_type":"endurance","instructions":"Alternate easy running and walking; keep the effort conversational.","primary":["quadriceps","glutes"],"secondary":["hamstrings","calves"]},
+    {"name":"Shuttle run intervals","discipline":"conditioning","equipment":"none","difficulty":"beginner","modality":"shuttle_run","exercise_type":"interval","instructions":"Use short controlled shuttles with full walking recovery; avoid maximal sprinting as a default.","primary":["quadriceps","glutes"],"secondary":["hamstrings","calves","core"]},
+    {"name":"Mountain climber intervals","discipline":"conditioning","equipment":"bodyweight","difficulty":"beginner","modality":"anti_extension","exercise_type":"interval","instructions":"Move at a repeatable pace while keeping the trunk stable; slow down before losing alignment.","primary":["core"],"secondary":["shoulders","quadriceps"]},
+    {"name":"Burpee step-back intervals","discipline":"conditioning","equipment":"bodyweight","difficulty":"beginner","modality":"full_body","exercise_type":"interval","instructions":"Step back rather than jump to scale impact; maintain smooth breathing and controlled transitions.","primary":["quadriceps","chest"],"secondary":["shoulders","triceps","core"]},
+    {"name":"Hybrid bodyweight squat","discipline":"hybrid","equipment":"bodyweight","difficulty":"beginner","modality":"squat","exercise_type":"resistance","instructions":"Perform controlled squats before the easy aerobic block.","primary":["quadriceps","glutes"],"secondary":["core"]},
+    {"name":"Hybrid incline push-up","discipline":"hybrid","equipment":"bodyweight","difficulty":"beginner","modality":"horizontal_push","exercise_type":"resistance","instructions":"Use a stable incline and leave repetitions in reserve.","primary":["chest"],"secondary":["triceps","shoulders","core"]},
 )
 
 
