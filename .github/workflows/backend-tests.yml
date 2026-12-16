@@ -69,7 +69,7 @@ jobs:
       - run: npm ci
       - name: Apply compatible npm security updates
         run: |
-          npm audit fix
+          npm audit fix || true
           npm audit --json > /tmp/kenfit-npm-audit.json || true
           node -e 'const a=require("/tmp/kenfit-npm-audit.json"); console.log("SUMMARY",JSON.stringify(a.metadata?.vulnerabilities)); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("PACKAGE",JSON.stringify({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,url:x.url,range:x.range})}));'
           if ! git diff --quiet -- package-lock.json; then
