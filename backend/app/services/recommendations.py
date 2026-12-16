@@ -10,16 +10,16 @@ from app.repositories.content import list_content
 from app.services.training import create_content, user_record
 
 DISCIPLINE_EXERCISES = {
-    "strength": ["Goblet squat", "Romanian deadlift", "Dumbbell bench press", "One-arm dumbbell row"],
-    "hypertrophy": ["Goblet squat", "Romanian deadlift", "Dumbbell bench press", "One-arm dumbbell row"],
+    "strength": ["Bodyweight squat", "Incline push-up", "Glute bridge", "Bird dog"],
+    "hypertrophy": ["Bodyweight squat", "Incline push-up", "Glute bridge", "Bird dog"],
     "running": ["Easy run"],
     "mobility": ["Hip mobility", "Shoulder mobility"],
     "cycling": ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling tempo interval", "Cycling cool-down"],
-    "calisthenics": ["Push-up", "Assisted pull-up", "Bodyweight squat", "Hollow body hold"],
+    "calisthenics": ["Push-up", "Bodyweight squat", "Hollow body hold", "Bulgarian split squat"],
     "weightlifting": ["Snatch technique from hang", "Clean technique from hang", "Jerk footwork drill", "Front squat"],
-    "power": ["Countermovement jump", "Medicine ball chest pass", "Broad jump"],
-    "conditioning": ["Row ergometer interval", "Air bike interval", "Farmer carry", "Step-up"],
-    "hybrid": ["Hybrid strength circuit squat", "Hybrid strength circuit row", "Hybrid aerobic bike", "Hybrid run-walk"],
+    "power": ["Countermovement jump", "Broad jump"],
+    "conditioning": ["Shuttle run intervals", "Mountain climber intervals", "Burpee step-back intervals"],
+    "hybrid": ["Hybrid bodyweight squat", "Hybrid incline push-up", "Hybrid run-walk"],
 }
 
 EQUIPMENT_ALIASES = {
