@@ -22,7 +22,7 @@ import { WorkoutScreen } from "./src/screens/Workout";
 import { PlanScreen } from "./src/screens/Plan";
 import { AddMealScreen } from "./src/screens/AddMeal";
 import { TargetsScreen } from "./src/screens/Targets";
-import { CreateFoodScreen } from "./src/screens/CreateFood";
+import { CreateFoodScreen } from "./src/screens/CreateFood";\nimport { FoodLibraryScreen } from "./src/screens/FoodLibrary";
 import { LogDetailScreen } from "./src/screens/LogDetail";
 import { CreateWorkoutScreen } from "./src/screens/CreateWorkout";
 import { CreateExerciseScreen } from "./src/screens/CreateExercise";
