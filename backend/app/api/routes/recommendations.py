@@ -7,12 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.session import get_db
-from app.engine.female_athlete import build_female_athlete_guidance
 from app.engine.advanced_training import life_stage_guidance as base_life_stage_guidance
+from app.engine.female_athlete import build_female_athlete_guidance
 from app.engine.multisport_programming import (
-    build_discipline_blueprint,
     DISCIPLINE_EXERCISES,
     EXERCISE_CATALOG,
+    build_discipline_blueprint,
     exercise_code_from_name,
     life_stage_guidance,
     performance_metrics,
@@ -26,11 +26,9 @@ from app.schemas.training import (
     AdvancedBlueprintRequest,
     FemaleAthleteGuidanceResponse,
     LifeStageGuidanceRequest,
-    PerformanceSummaryRequest,
-    WeeklyVolumeRequest,
     GenerateRequest,
-    ProgressionRequest,
     TrainingPlanResponse,
+    WeeklyVolumeRequest,
 )
 from app.services.recommendations import generate, progression
 

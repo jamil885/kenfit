@@ -3,6 +3,7 @@
 All columns are nullable to preserve existing workout history.
 """
 import sqlalchemy as sa
+
 from alembic import op
 
 revision = "e6f8c2a91d40"
