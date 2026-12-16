@@ -75,7 +75,8 @@ function RatingScale({
       <Text style={styles.label}>{label}</Text>
       <View style={styles.wrap}>
         {values.map((item) => (
-          <Button tone="cycle"
+          <Button
+            tone="cycle"
             key={item}
             title={item}
             secondary={value !== item}
@@ -331,7 +332,8 @@ export function CycleScreen({
             : "KenFit Cycle está desactivado. Tu plan habitual no cambia."}
         </Text>
         <View style={styles.wrap}>
-          <Button tone="cycle"
+          <Button
+            tone="cycle"
             title={enabled ? "Desactivar seguimiento" : "Activar KenFit Cycle"}
             secondary={!enabled}
             loading={busy}
@@ -345,13 +347,15 @@ export function CycleScreen({
           onChangeText={setCycleLength}
           keyboardType="number-pad"
         />
-        <Field tone="cycle"
+        <Field
+          tone="cycle"
           label="Duración habitual del periodo (2–10 días)"
           value={periodLength}
           onChangeText={setPeriodLength}
           keyboardType="number-pad"
         />
-        <Button tone="cycle"
+        <Button
+          tone="cycle"
           title="Guardar configuración"
           loading={busy}
           onPress={() => void saveSettings(enabled)}
@@ -368,7 +372,8 @@ export function CycleScreen({
           {overview.isPending ? (
             <Loading tone="cycle" />
           ) : overview.error ? (
-            <ErrorBox tone="cycle"
+            <ErrorBox
+              tone="cycle"
               error={message(overview.error)}
               retry={() => void overview.refetch()}
             />
@@ -398,21 +403,24 @@ export function CycleScreen({
 
           <Section tone="cycle" title="Registrar periodo" />
           <Card tone="cycle">
-            <Field tone="cycle"
+            <Field
+              tone="cycle"
               label="Fecha de inicio (AAAA-MM-DD)"
               value={periodStart}
               onChangeText={setPeriodStart}
               placeholder="2026-12-01"
               maxLength={10}
             />
-            <Field tone="cycle"
+            <Field
+              tone="cycle"
               label="Fecha de finalización (opcional)"
               value={periodEnd}
               onChangeText={setPeriodEnd}
               placeholder="2026-12-05"
               maxLength={10}
             />
-            <Button tone="cycle"
+            <Button
+              tone="cycle"
               title="Guardar periodo"
               loading={busy}
               disabled={!periodStart.trim()}
@@ -491,7 +499,8 @@ export function CycleScreen({
             <Text style={styles.label}>Síntomas (puedes elegir varios)</Text>
             <View style={styles.wrap}>
               {symptomOptions.map(([value, label]) => (
-                <Button tone="cycle"
+                <Button
+                  tone="cycle"
                   key={value}
                   title={(symptoms.includes(value) ? "✓ " : "") + label}
                   secondary={!symptoms.includes(value)}
@@ -505,7 +514,8 @@ export function CycleScreen({
                 />
               ))}
             </View>
-            <Button tone="cycle"
+            <Button
+              tone="cycle"
               title={
                 todayLog
                   ? "Actualizar registro de hoy"
@@ -520,7 +530,8 @@ export function CycleScreen({
           {recommendations.isPending ? (
             <Loading tone="cycle" />
           ) : recommendations.error ? (
-            <ErrorBox tone="cycle"
+            <ErrorBox
+              tone="cycle"
               error={message(recommendations.error)}
               retry={() => void recommendations.refetch()}
             />
@@ -562,13 +573,15 @@ export function CycleScreen({
           )}
         </>
       )}
-      <Button tone="cycle"
+      <Button
+        tone="cycle"
         title="Eliminar todos mis datos de Cycle"
         secondary
         disabled={busy}
         onPress={eraseData}
       />
-      <Button tone="cycle"
+      <Button
+        tone="cycle"
         title="Volver al perfil"
         secondary
         onPress={() => navigation.goBack()}

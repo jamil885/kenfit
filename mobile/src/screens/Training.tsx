@@ -122,16 +122,31 @@ export function TrainingScreen() {
         />
       </Card>
       <Card>
-        <Text style={styles.cardTitle}>Motor de entrenamiento multideportivo</Text>
-        <Text style={styles.body}>Consulta periodización por disciplina, análisis de carga muscular, métricas de rendimiento y sesiones en curso.</Text>
-        <Button title="Abrir entrenamiento avanzado" secondary onPress={() => nav.navigate("AdvancedTraining")} />
+        <Text style={styles.cardTitle}>
+          Motor de entrenamiento multideportivo
+        </Text>
+        <Text style={styles.body}>
+          Consulta periodización por disciplina, análisis de carga muscular,
+          métricas de rendimiento y sesiones en curso.
+        </Text>
+        <Button
+          title="Abrir entrenamiento avanzado"
+          secondary
+          onPress={() => nav.navigate("AdvancedTraining")}
+        />
       </Card>
       {isFemaleProfile && (
         <>
           <Card>
             <Text style={styles.cardTitle}>KenFit Cycle</Text>
-            <Text style={styles.body}>Seguimiento opcional del ciclo, bienestar diario y recomendaciones ajustadas a tus registros.</Text>
-            <Button title="Entrar a KenFit Cycle" onPress={() => nav.navigate("Cycle")} />
+            <Text style={styles.body}>
+              Seguimiento opcional del ciclo, bienestar diario y recomendaciones
+              ajustadas a tus registros.
+            </Text>
+            <Button
+              title="Entrar a KenFit Cycle"
+              onPress={() => nav.navigate("Cycle")}
+            />
           </Card>
           <Section title="Entrenamiento femenino basado en evidencia" />
           {femaleGuidance.isPending ? (
