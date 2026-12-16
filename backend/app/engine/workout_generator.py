@@ -58,7 +58,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
         return {
             "sets": _scaled_sets(4, factor), "reps": 2 if "snatch" in name or "clean" in name else 3,
             "rest_seconds": 180, "intensity": dose["intensity_target"],
-            "progression": "Increase load only after repeated technically sound sessions; no automatic 1RM or missed-lift targets.",
+            "progression": "Add load only after repeated technically sound sessions; no automatic 1RM.",
             "notes": "Technical practice first. Stop the set when bar path, receiving position or balance degrades.",
         }
     if discipline == "power":
@@ -91,7 +91,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "sets": 3 if "tempo" in name or "high-intensity" in name else None,
             "duration_seconds": seconds, "rest_seconds": 180 if "interval" in name or "tempo" in name else 0,
             "intensity": effort,
-            "progression": "Extend total time gradually; add intensity only after stable recovery and consistent easy-volume tolerance.",
+            "progression": "Extend time gradually; add intensity only after stable recovery.",
             "notes": f"Week {week}: {dose['phase']}. Personal power/HR zones require individual testing; KenFit does not invent FTP or threshold zones.",
         }
     if discipline == "running":
