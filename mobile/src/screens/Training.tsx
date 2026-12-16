@@ -33,6 +33,7 @@ export function TrainingScreen() {
   const isFemaleProfile = ["female", "femenino", "mujer", "woman"].includes(
     profile?.gender?.trim().toLowerCase() || "",
   );
+  const [lifeStage, setLifeStage] = useState<LifeStage | null>(null);
   const femaleGuidance = useQuery({
     queryKey: ["female-athlete-guidance", profile?.preferred_discipline],
     queryFn: ({ signal }) =>
@@ -40,6 +41,15 @@ export function TrainingScreen() {
         signal,
       }),
     enabled: isFemaleProfile,
+  });
+  const lifeStageGuidance = useQuery({
+    queryKey: ["life-stage-guidance", lifeStage],
+    queryFn: ({ signal }) =>
+      request<LifeStageGuidance>(
+        `/recommendations/life-stage?stage=${lifeStage}`,
+        { signal },
+      ),
+    enabled: isFemaleProfile && lifeStage !== null,
   });
   const plans = useQuery({
     queryKey: ["plans"],
@@ -160,6 +170,44 @@ export function TrainingScreen() {
             </Card>
           ) : null}
         </>
+      )}
+      {isFemaleProfile && (
+        <Card>
+          <Text style={styles.cardTitle}>Programación por etapa de vida</Text>
+          <Text style={styles.body}>
+            Selecciona una etapa para consultar recomendaciones educativas.
+            KenFit no da autorización médica ni genera automáticamente un plan clínico.
+          </Text>
+          {([
+            ["pregnancy", "Embarazo"],
+            ["postpartum", "Posparto"],
+            ["perimenopause", "Perimenopausia"],
+            ["menopause", "Menopausia"],
+          ] as [LifeStage, string][]).map(([stage, label]) => (
+            <Row
+              key={stage}
+              title={label}
+              subtitle={lifeStage === stage ? "Etapa seleccionada" : "Ver recomendaciones"}
+              onPress={() => setLifeStage(stage)}
+            />
+          ))}
+          {lifeStageGuidance.isPending && lifeStage !== null ? (
+            <Loading />
+          ) : lifeStageGuidance.error ? (
+            <ErrorBox
+              error={message(lifeStageGuidance.error)}
+              retry={() => void lifeStageGuidance.refetch()}
+            />
+          ) : lifeStageGuidance.data ? (
+            <>
+              <Text style={styles.eyebrow}>{lifeStageGuidance.data.title}</Text>
+              {lifeStageGuidance.data.principles.map((item) => (
+                <Text key={item} style={styles.body}>• {item}</Text>
+              ))}
+              <Notice>{lifeStageGuidance.data.safety_boundary}</Notice>
+            </>
+          ) : null}
+        </Card>
       )}
       <Section title="Planes de entrenamiento" />
       {plans.isPending ? (
