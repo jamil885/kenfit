@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Alert, Text as NativeText, View } from "react-native";
+import type { TextProps } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
@@ -16,6 +17,11 @@ import {
 } from "../components/ui";
 import { request } from "../lib/api";
 import { today, displayDate, message } from "../lib/utils";
+import { cyclePalette as cp } from "../theme";
+
+function Text(props: TextProps) {
+  return <NativeText {...props} style={[props.style, { color: cp.text }]} />;
+}
 import type {
   RootStackParams,
   CycleSettings,
@@ -70,6 +76,7 @@ function RatingScale({
       <View style={styles.wrap}>
         {values.map((item) => (
           <Button
+            tone="cycle"
             key={item}
             title={item}
             secondary={value !== item}
@@ -130,6 +137,14 @@ export function CycleScreen({
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerStyle: { backgroundColor: cp.bg },
+      headerTintColor: cp.accent,
+      headerTitleStyle: { color: cp.text },
+    });
+  }, [navigation]);
 
   useEffect(() => {
     if (settings.data) {
@@ -280,33 +295,36 @@ export function CycleScreen({
 
   if (settings.isPending)
     return (
-      <Screen>
-        <Loading />
+      <Screen tone="cycle">
+        <Loading tone="cycle" />
       </Screen>
     );
 
   return (
     <Screen
+      tone="cycle"
       onRefresh={() => void refresh()}
       refreshing={
         settings.isRefetching || logs.isRefetching || periods.isRefetching
       }
     >
       <Heading
+        tone="cycle"
         eyebrow="BIENESTAR Y ENTRENAMIENTO"
         title="KenFit Cycle"
         subtitle="Una herramienta opcional para registrar tu ciclo y adaptar las recomendaciones a cómo te sientes."
       />
-      <Notice>
+      <Notice tone="cycle">
         Tu ciclo es información privada. KenFit Cycle está desactivado hasta que
         decidas activarlo. Las estimaciones no son diagnósticos ni confirman la
         ovulación. Si tus ciclos son irregulares o usas anticonceptivos
         hormonales, la estimación puede no representar tu situación.
       </Notice>
       <ErrorBox
+        tone="cycle"
         error={error || (settings.error ? message(settings.error) : null)}
       />
-      <Card>
+      <Card tone="cycle">
         <Text style={styles.cardTitle}>Seguimiento opcional</Text>
         <Text style={styles.body}>
           {enabled
@@ -315,6 +333,7 @@ export function CycleScreen({
         </Text>
         <View style={styles.wrap}>
           <Button
+            tone="cycle"
             title={enabled ? "Desactivar seguimiento" : "Activar KenFit Cycle"}
             secondary={!enabled}
             loading={busy}
@@ -322,18 +341,21 @@ export function CycleScreen({
           />
         </View>
         <Field
+          tone="cycle"
           label="Duración habitual del ciclo (21–45 días)"
           value={cycleLength}
           onChangeText={setCycleLength}
           keyboardType="number-pad"
         />
         <Field
+          tone="cycle"
           label="Duración habitual del periodo (2–10 días)"
           value={periodLength}
           onChangeText={setPeriodLength}
           keyboardType="number-pad"
         />
         <Button
+          tone="cycle"
           title="Guardar configuración"
           loading={busy}
           onPress={() => void saveSettings(enabled)}
@@ -346,16 +368,17 @@ export function CycleScreen({
 
       {enabled && (
         <>
-          <Section title="Tu ciclo" />
+          <Section tone="cycle" title="Tu ciclo" />
           {overview.isPending ? (
-            <Loading />
+            <Loading tone="cycle" />
           ) : overview.error ? (
             <ErrorBox
+              tone="cycle"
               error={message(overview.error)}
               retry={() => void overview.refetch()}
             />
           ) : (
-            <Card>
+            <Card tone="cycle">
               <Text style={styles.eyebrow}>FASE ESTIMADA</Text>
               <Text style={styles.cardTitle}>
                 {overview.data.estimated_phase
@@ -374,13 +397,14 @@ export function CycleScreen({
                   {displayDate(overview.data.next_period_start)}
                 </Text>
               )}
-              <Notice>{overview.data.notice}</Notice>
+              <Notice tone="cycle">{overview.data.notice}</Notice>
             </Card>
           )}
 
-          <Section title="Registrar periodo" />
-          <Card>
+          <Section tone="cycle" title="Registrar periodo" />
+          <Card tone="cycle">
             <Field
+              tone="cycle"
               label="Fecha de inicio (AAAA-MM-DD)"
               value={periodStart}
               onChangeText={setPeriodStart}
@@ -388,6 +412,7 @@ export function CycleScreen({
               maxLength={10}
             />
             <Field
+              tone="cycle"
               label="Fecha de finalización (opcional)"
               value={periodEnd}
               onChangeText={setPeriodEnd}
@@ -395,6 +420,7 @@ export function CycleScreen({
               maxLength={10}
             />
             <Button
+              tone="cycle"
               title="Guardar periodo"
               loading={busy}
               disabled={!periodStart.trim()}
@@ -419,8 +445,8 @@ export function CycleScreen({
             )}
           </Card>
 
-          <Section title="¿Cómo te sientes hoy?" />
-          <Card>
+          <Section tone="cycle" title="¿Cómo te sientes hoy?" />
+          <Card tone="cycle">
             <Text style={styles.body}>
               Registra energía, recuperación y cómo te afecta cualquier síntoma.
               Las recomendaciones se basan en tu respuesta individual, no en una
@@ -474,6 +500,7 @@ export function CycleScreen({
             <View style={styles.wrap}>
               {symptomOptions.map(([value, label]) => (
                 <Button
+                  tone="cycle"
                   key={value}
                   title={(symptoms.includes(value) ? "✓ " : "") + label}
                   secondary={!symptoms.includes(value)}
@@ -488,6 +515,7 @@ export function CycleScreen({
               ))}
             </View>
             <Button
+              tone="cycle"
               title={
                 todayLog
                   ? "Actualizar registro de hoy"
@@ -498,16 +526,17 @@ export function CycleScreen({
             />
           </Card>
 
-          <Section title="Recomendaciones" />
+          <Section tone="cycle" title="Recomendaciones" />
           {recommendations.isPending ? (
-            <Loading />
+            <Loading tone="cycle" />
           ) : recommendations.error ? (
             <ErrorBox
+              tone="cycle"
               error={message(recommendations.error)}
               retry={() => void recommendations.refetch()}
             />
           ) : (
-            <Card>
+            <Card tone="cycle">
               <Text style={styles.eyebrow}>ENTRENAMIENTO</Text>
               <Text style={styles.cardTitle}>
                 {recommendations.data.training_adjustment === "recovery"
@@ -539,18 +568,20 @@ export function CycleScreen({
                   • {item}
                 </Text>
               ))}
-              <Notice>{recommendations.data.notice}</Notice>
+              <Notice tone="cycle">{recommendations.data.notice}</Notice>
             </Card>
           )}
         </>
       )}
       <Button
+        tone="cycle"
         title="Eliminar todos mis datos de Cycle"
         secondary
         disabled={busy}
         onPress={eraseData}
       />
       <Button
+        tone="cycle"
         title="Volver al perfil"
         secondary
         onPress={() => navigation.goBack()}

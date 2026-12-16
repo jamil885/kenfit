@@ -14,21 +14,23 @@ import {
 import type { TextInputProps, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { colors as c } from "../theme";
+import { colors as c, cyclePalette as cp } from "../theme";
 import { useSession } from "../state/Session";
 export function Screen({
   children,
   refreshing = false,
   onRefresh,
+  tone,
 }: {
   children: React.ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
+  tone?: "cycle";
 }) {
   const { demo } = useSession();
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: tone === "cycle" ? cp.bg : c.bg }}
       edges={["left", "right"]}
     >
       <KeyboardAvoidingView
@@ -43,7 +45,7 @@ export function Screen({
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                tintColor={c.accent}
+                tintColor={tone === "cycle" ? cp.accent : c.accent}
               />
             ) : undefined
           }
@@ -66,27 +68,56 @@ export function Heading({
   eyebrow,
   title,
   subtitle,
+  tone,
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  tone?: "cycle";
 }) {
   return (
     <View style={{ gap: 8, marginBottom: 24 }}>
-      {eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
-      <Text style={styles.title}>{title}</Text>
-      {subtitle && <Text style={styles.body}>{subtitle}</Text>}
+      {eyebrow && (
+        <Text
+          style={[styles.eyebrow, tone === "cycle" && { color: cp.accent }]}
+        >
+          {eyebrow}
+        </Text>
+      )}
+      <Text style={[styles.title, tone === "cycle" && { color: cp.text }]}>
+        {title}
+      </Text>
+      {subtitle && (
+        <Text style={[styles.body, tone === "cycle" && { color: cp.muted }]}>
+          {subtitle}
+        </Text>
+      )}
     </View>
   );
 }
 export function Card({
   children,
   style,
+  tone,
 }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  tone?: "cycle";
 }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <View
+      style={[
+        styles.card,
+        tone === "cycle" && {
+          backgroundColor: cp.surface,
+          borderColor: cp.border,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 export function Button({
   title,
@@ -95,6 +126,7 @@ export function Button({
   disabled = false,
   secondary = false,
   icon,
+  tone,
 }: {
   title: string;
   onPress: () => void;
@@ -102,6 +134,7 @@ export function Button({
   disabled?: boolean;
   secondary?: boolean;
   icon?: React.ComponentProps<typeof Ionicons>["name"];
+  tone?: "cycle";
 }) {
   return (
     <Pressable
@@ -111,23 +144,53 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        tone === "cycle" && {
+          backgroundColor: secondary ? cp.raised : cp.accent,
+          borderColor: cp.border,
+        },
         secondary && styles.secondary,
         (loading || disabled) && { opacity: 0.45 },
         pressed && { opacity: 0.75 },
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={secondary ? c.accent : c.accentDark} />
+        <ActivityIndicator
+          color={
+            tone === "cycle"
+              ? secondary
+                ? cp.accent
+                : cp.accentDark
+              : secondary
+                ? c.accent
+                : c.accentDark
+          }
+        />
       ) : (
         <>
           {icon && (
             <Ionicons
               name={icon}
               size={18}
-              color={secondary ? c.text : c.accentDark}
+              color={
+                tone === "cycle"
+                  ? secondary
+                    ? cp.text
+                    : cp.accentDark
+                  : secondary
+                    ? c.text
+                    : c.accentDark
+              }
             />
           )}
-          <Text style={[styles.buttonText, secondary && { color: c.text }]}>
+          <Text
+            style={[
+              styles.buttonText,
+              tone === "cycle" && {
+                color: secondary ? cp.text : cp.accentDark,
+              },
+              secondary && tone !== "cycle" && { color: c.text },
+            ]}
+          >
             {title}
           </Text>
         </>
@@ -135,17 +198,28 @@ export function Button({
     </Pressable>
   );
 }
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  tone,
+  ...props
+}: TextInputProps & { label: string; tone?: "cycle" }) {
   return (
     <View style={{ gap: 8, marginBottom: 16 }}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, tone === "cycle" && { color: cp.text }]}>
+        {label}
+      </Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={c.muted}
-        selectionColor={c.accent}
+        placeholderTextColor={tone === "cycle" ? cp.muted : c.muted}
+        selectionColor={tone === "cycle" ? cp.accent : c.accent}
         {...props}
         style={[
           styles.input,
+          tone === "cycle" && {
+            backgroundColor: cp.surface,
+            borderColor: cp.border,
+            color: cp.text,
+          },
           props.multiline && { minHeight: 90, textAlignVertical: "top" },
           props.style,
         ]}
@@ -193,17 +267,28 @@ export function Chips<T extends string>({
 export function ErrorBox({
   error,
   retry,
+  tone,
 }: {
   error: string | null | undefined;
   retry?: () => void;
+  tone?: "cycle";
 }) {
   if (!error) return null;
   return (
-    <View accessibilityRole="alert" style={styles.error}>
+    <View
+      accessibilityRole="alert"
+      style={[styles.error, tone === "cycle" && { backgroundColor: "#482638" }]}
+    >
       <Text style={{ color: c.danger, lineHeight: 21 }}>{error}</Text>
       {retry && (
         <Pressable accessibilityRole="button" onPress={retry}>
-          <Text style={{ color: c.accent, fontWeight: "700", marginTop: 12 }}>
+          <Text
+            style={{
+              color: tone === "cycle" ? cp.accent : c.accent,
+              fontWeight: "700",
+              marginTop: 12,
+            }}
+          >
             Reintentar
           </Text>
         </Pressable>
@@ -211,18 +296,46 @@ export function ErrorBox({
     </View>
   );
 }
-export function Notice({ children }: { children: React.ReactNode }) {
+export function Notice({
+  children,
+  tone,
+}: {
+  children: React.ReactNode;
+  tone?: "cycle";
+}) {
   return (
-    <View style={styles.notice}>
-      <Text style={[styles.body, { fontSize: 13 }]}>{children}</Text>
+    <View
+      style={[
+        styles.notice,
+        tone === "cycle" && {
+          borderColor: cp.border,
+          backgroundColor: "#241824",
+        },
+      ]}
+    >
+      <Text
+        style={[
+          styles.body,
+          { fontSize: 13 },
+          tone === "cycle" && { color: cp.muted },
+        ]}
+      >
+        {children}
+      </Text>
     </View>
   );
 }
-export function Loading() {
+export function Loading({ tone }: { tone?: "cycle" }) {
   return (
     <View style={{ padding: 40 }}>
-      <ActivityIndicator color={c.accent} />
-      <Text style={[styles.body, { textAlign: "center", marginTop: 10 }]}>
+      <ActivityIndicator color={tone === "cycle" ? cp.accent : c.accent} />
+      <Text
+        style={[
+          styles.body,
+          { textAlign: "center", marginTop: 10 },
+          tone === "cycle" && { color: cp.muted },
+        ]}
+      >
         Cargando tus datos…
       </Text>
     </View>
@@ -250,17 +363,30 @@ export function Section({
   title,
   action,
   onAction,
+  tone,
 }: {
   title: string;
   action?: string;
   onAction?: () => void;
+  tone?: "cycle";
 }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text
+        style={[styles.sectionTitle, tone === "cycle" && { color: cp.text }]}
+      >
+        {title}
+      </Text>
       {action && (
         <Pressable accessibilityRole="button" onPress={onAction}>
-          <Text style={{ color: c.accent, fontWeight: "600" }}>{action}</Text>
+          <Text
+            style={{
+              color: tone === "cycle" ? cp.accent : c.accent,
+              fontWeight: "600",
+            }}
+          >
+            {action}
+          </Text>
         </Pressable>
       )}
     </View>

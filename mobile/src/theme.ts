@@ -12,3 +12,15 @@ export const colors = {
   danger: "#FFA5A5",
 };
 export const space = { xs: 6, sm: 12, md: 18, lg: 24, xl: 32 };
+
+export const cyclePalette = {
+  bg: "#1A1119",
+  surface: "#291B29",
+  raised: "#382438",
+  border: "#5A3B55",
+  text: "#FFF2FA",
+  muted: "#D7B8CE",
+  accent: "#F2A7CF",
+  accentDark: "#32172A",
+  danger: "#FF9B9B",
+};
