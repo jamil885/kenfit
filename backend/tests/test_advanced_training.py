@@ -1,3 +1,4 @@
+from datetime import date
 from types import SimpleNamespace
 
 from app.engine.advanced_training import (
@@ -44,12 +45,12 @@ def test_life_stage_modules_are_separate_and_do_not_clear_training():
 def test_performance_summary_uses_only_reported_metrics():
     logs = [
         SimpleNamespace(
-            status="completed", duration_seconds=1800, session_rpe=7,
+            status="completed", performed_on=date(2026, 12, 1), workout_name="Cycling", duration_seconds=1800, session_rpe=7,
             average_heart_rate_bpm=145, average_power_w=180,
             cadence_rpm=88, elevation_gain_m=250,
         ),
         SimpleNamespace(
-            status="partial", duration_seconds=900, session_rpe=8,
+            status="partial", performed_on=date(2026, 12, 2), workout_name="Cycling", duration_seconds=900, session_rpe=8,
             average_heart_rate_bpm=160, average_power_w=200,
             cadence_rpm=90, elevation_gain_m=100,
         ),
@@ -59,4 +60,7 @@ def test_performance_summary_uses_only_reported_metrics():
     assert result["duration_seconds"] == 1800
     assert result["mean_session_rpe"] == 7
     assert result["mean_power_w"] == 180
+    assert result["total_srpe_load_au"] == 210
+    assert result["weekly_srpe_load"][0]["load_au"] == 210
+    assert len(result["recent_sessions"]) == 1
     assert result["mean_heart_rate_bpm"] == 145
