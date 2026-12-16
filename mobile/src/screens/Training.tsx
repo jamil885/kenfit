@@ -245,7 +245,17 @@ export function TrainingScreen() {
           ) : null}
         </Card>
       )}
-      <Card>\n        <Text style={styles.cardTitle}>Tu biblioteca de entrenamiento</Text>\n        <Text style={styles.body}>Administra tus splits y planes: crea, edita, duplica o archiva tus estructuras.</Text>\n        <Button title="Gestionar splits y planes" secondary onPress={() => nav.navigate("ContentManager")} />\n      </Card>\n      <Card>\n        <Text style={styles.cardTitle}>Catálogo de ejercicios</Text>\n        <Text style={styles.body}>Administra tus ejercicios propios y duplica movimientos del catálogo a tu biblioteca.</Text>\n        <Button title="Abrir biblioteca de ejercicios" secondary onPress={() => nav.navigate("ExerciseLibrary")} />\n      </Card>\n      <Section title="Planes de entrenamiento" />
+      <Card>
+        <Text style={styles.cardTitle}>Tu biblioteca de entrenamiento</Text>
+        <Text style={styles.body}>Administra tus splits y planes: crea, edita, duplica o archiva tus estructuras.</Text>
+        <Button title="Gestionar splits y planes" secondary onPress={() => nav.navigate("ContentManager")} />
+      </Card>
+      <Card>
+        <Text style={styles.cardTitle}>Catálogo de ejercicios</Text>
+        <Text style={styles.body}>Administra tus ejercicios propios y duplica movimientos del catálogo a tu biblioteca.</Text>
+        <Button title="Abrir biblioteca de ejercicios" secondary onPress={() => nav.navigate("ExerciseLibrary")} />
+      </Card>
+      <Section title="Planes de entrenamiento" />
       {plans.isPending ? (
         <Loading />
       ) : plans.error ? (
