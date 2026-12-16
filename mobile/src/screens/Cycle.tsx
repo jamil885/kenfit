@@ -126,7 +126,7 @@ export function CycleScreen({
   const [cycleLength, setCycleLength] = useState("28");
   const [periodLength, setPeriodLength] = useState("5");
   const [periodStart, setPeriodStart] = useState("");
-  const [periodEnd, setPeriodEnd] = useState("");
+  const [periodEnd, setPeriodEnd] = useState("");\n  const [editingPeriodId, setEditingPeriodId] = useState<number | null>(null);\n  const [selectedLogId, setSelectedLogId] = useState<number | null>(null);\n  const [logDate, setLogDate] = useState(today());
   const [energy, setEnergy] = useState("3");
   const [pain, setPain] = useState("0");
   const [readiness, setReadiness] = useState("3");
@@ -429,13 +429,10 @@ export function CycleScreen({
             {periods.data?.length ? (
               <View>
                 <Text style={styles.label}>Registros anteriores</Text>
-                {periods.data.slice(0, 6).map((period) => (
-                  <Text key={period.id} style={styles.body}>
-                    {displayDate(period.start_date)}
-                    {period.end_date
-                      ? ` – ${displayDate(period.end_date)}`
-                      : " – finalización no registrada"}
-                  </Text>
+                {periods.data.map((period) => (
+                  <View key={period.id} style={{ gap: 6, marginTop: 8 }}>
+                    <Button tone="cycle" secondary title={`${displayDate(period.start_date)}${period.end_date ? ` – ${displayDate(period.end_date)}` : " – sin fecha final"}`} onPress={() => { setEditingPeriodId(period.id); setPeriodStart(period.start_date); setPeriodEnd(period.end_date || ""); }} />
+                  </View>
                 ))}
               </View>
             ) : (
@@ -526,6 +523,19 @@ export function CycleScreen({
             />
           </Card>
 
+          <Section tone="cycle" title="Historial de bienestar" />
+          <Card tone="cycle">
+            {logs.data?.length ? logs.data.map(log => (
+              <View key={log.id} style={{gap:6,marginBottom:10}}>
+                <Text style={styles.body}>{displayDate(log.recorded_on)} · Energía {log.energy_level ?? "—"} · Dolor {log.pain_level ?? "—"}</Text>
+                <View style={styles.wrap}>
+                  <Button tone="cycle" secondary title="Editar" onPress={()=>{setSelectedLogId(log.id);setLogDate(log.recorded_on);setEnergy(String(log.energy_level??3));setPain(String(log.pain_level??0));setReadiness(String(log.training_readiness??3));setSleep(String(log.sleep_quality??3));setStress(String(log.stress_level??3));setRecovery(String(log.recovery_level??3));setSymptomImpact(String(log.symptom_impact??0));setSymptoms(log.symptoms);}}/>
+                  <Button tone="cycle" secondary title="Eliminar" onPress={()=>Alert.alert("Eliminar registro","¿Eliminar este registro de bienestar?",[{text:"Cancelar",style:"cancel"},{text:"Eliminar",style:"destructive",onPress:()=>{setBusy(true);void request(`/cycle/daily-logs/${log.id}`,{method:"DELETE"}).then(invalidate).catch(e=>setError(message(e))).finally(()=>setBusy(false));}}])}/>
+                </View>
+              </View>
+            )) : <Text style={styles.caption}>Aún no hay registros diarios.</Text>}
+            {selectedLogId ? <Button tone="cycle" secondary title="Dejar de editar historial" onPress={()=>{setSelectedLogId(null);setLogDate(today());}}/> : null}
+          </Card>
           <Section tone="cycle" title="Recomendaciones" />
           {recommendations.isPending ? (
             <Loading tone="cycle" />
