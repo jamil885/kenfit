@@ -20,7 +20,7 @@ import {
 import { request, allPages } from "../lib/api";
 import { today, format, displayDate, numeric, message } from "../lib/utils";
 import { colors as c } from "../theme";
-import type { RootStackParams, Progress, Weight, WorkoutLog } from "../types";
+import type {\n  RootStackParams, Progress, Weight, WorkoutLog, PerformanceSummary,\n} from "../types";
 export function ProgressScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
     cache = useQueryClient();
@@ -76,7 +76,7 @@ export function ProgressScreen() {
         void logs.refetch();
       }}
       refreshing={
-        summary.isRefetching || weights.isRefetching || logs.isRefetching
+        summary.isRefetching || weights.isRefetching || logs.isRefetching || performance.isRefetching
       }
     >
       <Heading
