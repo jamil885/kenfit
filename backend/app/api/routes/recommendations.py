@@ -25,12 +25,13 @@ from app.models.user import User
 from app.schemas.training import (
     AdvancedBlueprintRequest,
     FemaleAthleteGuidanceResponse,
-    LifeStageGuidanceRequest,
     GenerateRequest,
+    LifeStageGuidanceRequest,
+    PerformanceSummaryRequest,
+    ProgressionRequest,
     TrainingPlanResponse,
     WeeklyVolumeRequest,
-)
-from app.services.recommendations import generate, progression
+)from app.services.recommendations import generate, progression
 
 router = APIRouter(prefix="/recommendations", tags=["Rule based recommendations"])
 
