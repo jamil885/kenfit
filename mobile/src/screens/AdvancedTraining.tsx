@@ -135,7 +135,7 @@ export function AdvancedTrainingScreen() {
       <Section title="Sesiones en curso e historial" />
       <Card>
         {sessions.isPending ? <Loading /> : sessions.error ? <ErrorBox error={message(sessions.error)} retry={() => void sessions.refetch()} /> : <>
-          {sessions.data.filter(s => s.status === "active" || s.status === "in_progress").map(s => <View key={s.id} style={{gap:8,paddingVertical:12}}>
+          {sessions.data.filter(s => s.status === "IN_PROGRESS").map(s => <View key={s.id} style={{gap:8,paddingVertical:12}}>
             <Text style={styles.cardTitle}>Sesión #{s.id}</Text>
             <Text style={styles.caption}>Iniciada: {new Date(s.started_at).toLocaleString()}</Text>
             <View style={styles.wrap}>
