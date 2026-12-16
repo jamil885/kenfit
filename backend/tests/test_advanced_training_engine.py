@@ -2,6 +2,7 @@ from app.engine.advanced_training import (
     build_discipline_blueprint,
     calisthenics_session,
     cycling_session,
+    exercise_code_from_name,
     hybrid_week,
     life_stage_guidance,
     performance_metrics,
@@ -96,3 +97,12 @@ def test_blueprint_exposes_weekly_periodization_for_each_supported_new_disciplin
         result = build_discipline_blueprint(discipline, weeks=4)
         assert result["discipline"] == discipline
         assert len(result["weeks"]) == 4
+        assert len(result["weekly_schedule"]) == 4
+        assert result["weekly_schedule"][3]["phase"] == "deload"
+
+
+
+def test_seeded_exercise_names_map_to_taxonomy():
+    assert exercise_code_from_name("Incline push-up") == "incline_push_up"
+    assert exercise_code_from_name("Bodyweight squat") == "bodyweight_squat"
+    assert exercise_code_from_name("Uncatalogued custom movement") is None
