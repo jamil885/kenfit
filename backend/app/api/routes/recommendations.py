@@ -1,7 +1,8 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from typing import Literal
 
 from app.core.security import get_current_user
 from app.db.session import get_db
