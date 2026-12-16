@@ -88,7 +88,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             seconds = min(300, max(180, minutes * 60 // 10))
             effort = "RPE 1-2; cool-down"
         return {
-            "sets": 3 if "tempo" in name or "high-intensity" in name else None,
+            "sets": _scaled_sets(3, factor) if "tempo" in name or "high-intensity" in name else None,
             "duration_seconds": seconds, "rest_seconds": 180 if "interval" in name or "tempo" in name else 0,
             "intensity": effort,
             "progression": "Extend time gradually; add intensity only after stable recovery.",
@@ -139,10 +139,27 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     result = []
     for day in range(request.days_per_week):
         # Rotate the catalogue so each day is not an identical copy.
-        rotated = selected[day % len(selected):] + selected[:day % len(selected)]
-        count = min(len(rotated), 5 if request.discipline in {"strength", "hypertrophy"} else 4)
+        if request.discipline == "cycling":
+            names = (
+                ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling cool-down"]
+                if day % 3 == 0
+                else (
+                    ["Cycling aerobic warm-up", "Cycling tempo interval", "Cycling recovery spin", "Cycling cool-down"]
+                    if day % 3 == 1
+                    else (
+                        ["Cycling aerobic warm-up", "Cycling high-intensity interval", "Cycling recovery spin", "Cycling cool-down"]
+                        if not beginner
+                        else ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling recovery spin", "Cycling cool-down"]
+                    )
+                )
+            )
+            day_exercises = [exercise for name in names for exercise in selected if exercise.name == name]
+        else:
+            rotated = selected[day % len(selected):] + selected[:day % len(selected)]
+            count = min(len(rotated), 5 if request.discipline in {"strength", "hypertrophy"} else 4)
+            day_exercises = rotated[:count]
         prescriptions = []
-        for index, exercise in enumerate(rotated[:count]):
+        for index, exercise in enumerate(day_exercises):
             values = {"exercise_id": exercise.id, "position": index + 1}
             values.update(_prescribe(
                 exercise, request.discipline, goal, beginner, session_minutes, week, request.weeks
