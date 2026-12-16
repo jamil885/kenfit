@@ -38,6 +38,11 @@ export function ProgressScreen() {
     queryKey: ["logs"],
     queryFn: ({ signal }) => allPages<WorkoutLog>("/workout-logs", signal),
   });
+  const performance = useQuery({
+    queryKey: ["performance", 90],
+    queryFn: ({ signal }) =>
+      request<PerformanceSummary>("/progress/performance?days=90", { signal }),
+  });
   const [weight, setWeight] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
@@ -76,6 +81,7 @@ export function ProgressScreen() {
         void summary.refetch();
         void weights.refetch();
         void logs.refetch();
+        void performance.refetch();
       }}
       refreshing={
         summary.isRefetching || weights.isRefetching || logs.isRefetching || performance.isRefetching
@@ -109,6 +115,42 @@ export function ProgressScreen() {
           </Card>
         </View>
       )}
+      <Section title="Rendimiento · últimos 90 días" />
+      <Card>
+        {performance.isPending ? (
+          <Loading />
+        ) : performance.error ? (
+          <ErrorBox error={message(performance.error)} retry={() => void performance.refetch()} />
+        ) : (
+          <>
+            <View style={styles.grid}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stat}>{format(performance.data.sessions)}</Text>
+                <Text style={styles.caption}>Sesiones completadas</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stat}>{format(performance.data.mean_session_rpe, 1)}</Text>
+                <Text style={styles.caption}>RPE medio</Text>
+              </View>
+            </View>
+            <View style={styles.grid}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>{performance.data.mean_power_w == null ? "—" : `${format(performance.data.mean_power_w)} W`}</Text>
+                <Text style={styles.caption}>Potencia media</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>{performance.data.mean_heart_rate_bpm == null ? "—" : `${format(performance.data.mean_heart_rate_bpm)} bpm`}</Text>
+                <Text style={styles.caption}>FC media</Text>
+              </View>
+            </View>
+            <Text style={styles.body}>
+              Cadencia: {performance.data.mean_cadence_rpm == null ? "—" : `${format(performance.data.mean_cadence_rpm)} rpm`}
+              {" · "}Desnivel: {performance.data.mean_elevation_gain_m == null ? "—" : `${format(performance.data.mean_elevation_gain_m)} m`}
+            </Text>
+            <Notice>{performance.data.notice}</Notice>
+          </>
+        )}
+      </Card>
       <Card>
         <Text style={styles.cardTitle}>Tu peso, con perspectiva</Text>
         {weights.error ? (
