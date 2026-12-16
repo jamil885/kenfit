@@ -46,7 +46,7 @@ def test_performance_summary_uses_only_reported_metrics():
     logs = [
         SimpleNamespace(
             status="completed", performed_on=date(2026, 12, 1), workout_name="Cycling", duration_seconds=1800, session_rpe=7,
-            average_heart_rate_bpm=145, average_power_w=180,
+            average_heart_rate_bpm=145, max_heart_rate_bpm=175, average_power_w=180, normalized_power_w=190,
             cadence_rpm=88, elevation_gain_m=250,
         ),
         SimpleNamespace(
