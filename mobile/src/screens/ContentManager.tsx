@@ -33,9 +33,7 @@ export function ContentManagerScreen() {
   const [daysJson, setDaysJson] = useState(
     '[{"day":1,"workout_id":null,"label":"Entrenamiento A"},{"day":2,"workout_id":null,"label":"Descanso"}]',
   );
-  const [scheduleJson, setScheduleJson] = useState(
-    '[]',
-  );
+  const [scheduleJson, setScheduleJson] = useState("[]");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const splits = useQuery({
