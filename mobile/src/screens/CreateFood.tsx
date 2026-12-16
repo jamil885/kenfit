@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -11,12 +12,20 @@ import {
 } from "../components/ui";
 import { request } from "../lib/api";
 import { numeric, optionalNumber, message } from "../lib/utils";
-import type { RootStackParams } from "../types";
+import type { RootStackParams, Food } from "../types";
 
 export function CreateFoodScreen({
   navigation,
+  route,
 }: NativeStackScreenProps<RootStackParams, "CreateFood">) {
   const cache = useQueryClient();
+  const foodId = route.params?.foodId;
+  const existing = useQuery({
+    queryKey: ["food", foodId],
+    queryFn: ({ signal }) =>
+      request<Food>(`/nutrition/foods/${foodId}`, { signal }),
+    enabled: !!foodId,
+  });
   const [name, setName] = useState(""),
     [calories, setCalories] = useState(""),
     [protein, setProtein] = useState(""),
@@ -38,6 +47,30 @@ export function CreateFoodScreen({
     [iron, setIron] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const food = existing.data;
+    if (!food) return;
+    setName(food.name);
+    setCalories(String(food.calories ?? ""));
+    setProtein(String(food.protein_g ?? ""));
+    setCarbs(String(food.carbs_g ?? ""));
+    setFat(String(food.fat_g ?? ""));
+    setServing(String(food.serving_grams ?? ""));
+    setReference(food.reference ?? "");
+    setCategory(food.category ?? "");
+    setPreparation(food.preparation ?? "");
+    setRegion(food.region ?? "");
+    setAliases((food.aliases ?? []).join(", "));
+    setFiber(String(food.fiber_g ?? ""));
+    setSugars(String(food.sugars_g ?? ""));
+    setSaturatedFat(String(food.saturated_fat_g ?? ""));
+    setSodium(String(food.sodium_mg ?? ""));
+    setCholesterol(String(food.cholesterol_mg ?? ""));
+    setPotassium(String(food.potassium_mg ?? ""));
+    setCalcium(String(food.calcium_mg ?? ""));
+    setIron(String(food.iron_mg ?? ""));
+  }, [existing.data]);
 
   const save = async () => {
     setBusy(true);
@@ -90,8 +123,12 @@ export function CreateFoodScreen({
     <Screen>
       <Heading
         eyebrow="TU CATÁLOGO"
-        title="Un alimento propio"
-        subtitle="Usa los valores de su etiqueta o una fuente verificada."
+        title={foodId ? "Editar alimento" : "Un alimento propio"}
+        subtitle={
+          foodId
+            ? "Actualiza los datos de tu alimento."
+            : "Usa los valores de su etiqueta o una fuente verificada."
+        }
       />
       <Notice>
         Todos los valores nutricionales deben corresponder a 100 gramos de
@@ -214,7 +251,7 @@ export function CreateFoodScreen({
         maxLength={255}
       />
       <Button
-        title="Guardar alimento"
+        title={foodId ? "Guardar cambios" : "Guardar alimento"}
         loading={busy}
         onPress={() => void save()}
       />

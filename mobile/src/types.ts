@@ -268,12 +268,15 @@ export type RootStackParams = {
   Plan: { planId: number };
   AddMeal: { date: string };
   Targets: undefined;
-  CreateFood: undefined;
+  CreateFood: { foodId?: number } | undefined;
+  FoodLibrary: undefined;
   LogDetail: { logId: number };
   CreateWorkout: { workoutId?: number } | undefined;
   CreateExercise: undefined;
   Cycle: undefined;
   AdvancedTraining: undefined;
+  ContentManager: undefined;
+  ExerciseLibrary: undefined;
 };
 export type TabParams = {
   Home: undefined;

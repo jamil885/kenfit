@@ -188,6 +188,11 @@ export function NutritionScreen() {
               secondary
               onPress={() => nav.navigate("Targets")}
             />
+            <Button
+              title="Administrar mis alimentos"
+              secondary
+              onPress={() => nav.navigate("FoodLibrary")}
+            />
             <Section title="Tus comidas" />
             {sum.entries.length ? (
               Object.entries(mealLabels).map(([key, label]) => {

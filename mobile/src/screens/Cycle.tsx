@@ -127,6 +127,9 @@ export function CycleScreen({
   const [periodLength, setPeriodLength] = useState("5");
   const [periodStart, setPeriodStart] = useState("");
   const [periodEnd, setPeriodEnd] = useState("");
+  const [editingPeriodId, setEditingPeriodId] = useState<number | null>(null);
+  const [selectedLogId, setSelectedLogId] = useState<number | null>(null);
+  const [logDate, setLogDate] = useState(today());
   const [energy, setEnergy] = useState("3");
   const [pain, setPain] = useState("0");
   const [readiness, setReadiness] = useState("3");
@@ -213,15 +216,21 @@ export function CycleScreen({
     setBusy(true);
     setError(null);
     try {
-      await request("/cycle/periods", {
-        method: "POST",
-        body: {
-          start_date: periodStart,
-          end_date: periodEnd.trim() ? periodEnd : null,
+      await request(
+        editingPeriodId
+          ? `/cycle/periods/${editingPeriodId}`
+          : "/cycle/periods",
+        {
+          method: editingPeriodId ? "PATCH" : "POST",
+          body: {
+            start_date: periodStart,
+            end_date: periodEnd.trim() ? periodEnd : null,
+          },
         },
-      });
+      );
       setPeriodStart("");
       setPeriodEnd("");
+      setEditingPeriodId(null);
       await invalidate();
     } catch (e) {
       setError(message(e));
@@ -234,7 +243,7 @@ export function CycleScreen({
     setError(null);
     try {
       const body = {
-        recorded_on: today(),
+        recorded_on: logDate,
         symptoms,
         energy_level: Number(energy),
         pain_level: Number(pain),
@@ -245,9 +254,15 @@ export function CycleScreen({
         symptom_impact: Number(symptomImpact),
       };
       await request(
-        todayLog ? `/cycle/daily-logs/${todayLog.id}` : "/cycle/daily-logs",
-        { method: todayLog ? "PATCH" : "POST", body },
+        selectedLogId
+          ? `/cycle/daily-logs/${selectedLogId}`
+          : todayLog
+            ? `/cycle/daily-logs/${todayLog.id}`
+            : "/cycle/daily-logs",
+        { method: selectedLogId || todayLog ? "PATCH" : "POST", body },
       );
+      setSelectedLogId(null);
+      setLogDate(today());
       await invalidate();
     } catch (e) {
       setError(message(e));
@@ -421,21 +436,62 @@ export function CycleScreen({
             />
             <Button
               tone="cycle"
-              title="Guardar periodo"
+              title={editingPeriodId ? "Actualizar periodo" : "Guardar periodo"}
               loading={busy}
               disabled={!periodStart.trim()}
               onPress={() => void savePeriod()}
             />
+            {editingPeriodId ? (
+              <Button
+                tone="cycle"
+                secondary
+                title="Eliminar periodo seleccionado"
+                disabled={busy}
+                onPress={() =>
+                  Alert.alert(
+                    "Eliminar periodo",
+                    "¿Eliminar este periodo del historial?",
+                    [
+                      { text: "Cancelar", style: "cancel" },
+                      {
+                        text: "Eliminar",
+                        style: "destructive",
+                        onPress: () => {
+                          setBusy(true);
+                          void request(`/cycle/periods/${editingPeriodId}`, {
+                            method: "DELETE",
+                          })
+                            .then(async () => {
+                              setEditingPeriodId(null);
+                              setPeriodStart("");
+                              setPeriodEnd("");
+                              await invalidate();
+                            })
+                            .catch((e) => setError(message(e)))
+                            .finally(() => setBusy(false));
+                        },
+                      },
+                    ],
+                  )
+                }
+              />
+            ) : null}
             {periods.data?.length ? (
               <View>
                 <Text style={styles.label}>Registros anteriores</Text>
-                {periods.data.slice(0, 6).map((period) => (
-                  <Text key={period.id} style={styles.body}>
-                    {displayDate(period.start_date)}
-                    {period.end_date
-                      ? ` – ${displayDate(period.end_date)}`
-                      : " – finalización no registrada"}
-                  </Text>
+                {periods.data.map((period) => (
+                  <View key={period.id} style={{ gap: 6, marginTop: 8 }}>
+                    <Button
+                      tone="cycle"
+                      secondary
+                      title={`${displayDate(period.start_date)}${period.end_date ? ` – ${displayDate(period.end_date)}` : " – sin fecha final"}`}
+                      onPress={() => {
+                        setEditingPeriodId(period.id);
+                        setPeriodStart(period.start_date);
+                        setPeriodEnd(period.end_date || "");
+                      }}
+                    />
+                  </View>
                 ))}
               </View>
             ) : (
@@ -452,6 +508,16 @@ export function CycleScreen({
               Las recomendaciones se basan en tu respuesta individual, no en una
               regla fija por fase menstrual.
             </Text>
+            {selectedLogId ? (
+              <Field
+                tone="cycle"
+                label="Fecha del registro (AAAA-MM-DD)"
+                value={logDate}
+                onChangeText={setLogDate}
+                placeholder="2026-12-16"
+                maxLength={10}
+              />
+            ) : null}
             <RatingScale
               label="Energía"
               value={energy}
@@ -517,15 +583,95 @@ export function CycleScreen({
             <Button
               tone="cycle"
               title={
-                todayLog
-                  ? "Actualizar registro de hoy"
-                  : "Guardar bienestar de hoy"
+                selectedLogId
+                  ? "Actualizar registro seleccionado"
+                  : todayLog
+                    ? "Actualizar registro de hoy"
+                    : "Guardar bienestar de hoy"
               }
               loading={busy}
               onPress={() => void saveDailyLog()}
             />
           </Card>
 
+          <Section tone="cycle" title="Historial de bienestar" />
+          <Card tone="cycle">
+            {logs.data?.length ? (
+              logs.data.map((log) => (
+                <View key={log.id} style={{ gap: 6, marginBottom: 10 }}>
+                  <Text style={styles.body}>
+                    {displayDate(log.recorded_on)} · Energía{" "}
+                    {log.energy_level ?? "—"} · Dolor {log.pain_level ?? "—"}
+                  </Text>
+                  <View style={styles.wrap}>
+                    <Button
+                      tone="cycle"
+                      secondary
+                      title="Editar"
+                      onPress={() => {
+                        setSelectedLogId(log.id);
+                        setLogDate(log.recorded_on);
+                        setEnergy(String(log.energy_level ?? 3));
+                        setPain(String(log.pain_level ?? 0));
+                        setReadiness(String(log.training_readiness ?? 3));
+                        setSleep(String(log.sleep_quality ?? 3));
+                        setStress(String(log.stress_level ?? 3));
+                        setRecovery(String(log.recovery_level ?? 3));
+                        setSymptomImpact(String(log.symptom_impact ?? 0));
+                        setSymptoms(log.symptoms);
+                      }}
+                    />
+                    <Button
+                      tone="cycle"
+                      secondary
+                      title="Eliminar"
+                      onPress={() =>
+                        Alert.alert(
+                          "Eliminar registro",
+                          "¿Eliminar este registro de bienestar?",
+                          [
+                            { text: "Cancelar", style: "cancel" },
+                            {
+                              text: "Eliminar",
+                              style: "destructive",
+                              onPress: () => {
+                                setBusy(true);
+                                void request(`/cycle/daily-logs/${log.id}`, {
+                                  method: "DELETE",
+                                })
+                                  .then(async () => {
+                                    if (selectedLogId === log.id) {
+                                      setSelectedLogId(null);
+                                      setLogDate(today());
+                                    }
+                                    await invalidate();
+                                  })
+                                  .catch((e) => setError(message(e)))
+                                  .finally(() => setBusy(false));
+                              },
+                            },
+                          ],
+                        )
+                      }
+                    />
+                  </View>
+                </View>
+              ))
+            ) : (
+              <Text style={styles.caption}>Aún no hay registros diarios.</Text>
+            )}
+            {selectedLogId ? (
+              <Button
+                tone="cycle"
+                secondary
+                title="Dejar de editar historial"
+                onPress={() => {
+                  setSelectedLogId(null);
+                  setLogDate(today());
+                }}
+              />
+            ) : null}
+          </Card>
           <Section tone="cycle" title="Recomendaciones" />
           {recommendations.isPending ? (
             <Loading tone="cycle" />
