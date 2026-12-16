@@ -201,7 +201,10 @@ class GenerateRequest(Schema):
     days_per_week: int | None = Field(default=None, ge=1, le=6)
     weeks: int = Field(default=4, ge=1, le=12)
     equipment: list[str] | None = Field(default=None, max_length=20)
-    discipline: Literal[\n        "strength", "hypertrophy", "power", "endurance", "running", "cycling",\n        "calisthenics", "weightlifting", "conditioning", "mobility", "hybrid"\n    ] | None = None
+    discipline: Literal[
+        "strength", "hypertrophy", "power", "endurance", "running", "cycling",
+        "calisthenics", "weightlifting", "conditioning", "mobility", "hybrid"
+    ] | None = None
 
 
 
