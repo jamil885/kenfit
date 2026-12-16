@@ -96,12 +96,12 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "progression": "Extend time gradually; add intensity only after stable recovery.",
             "notes": f"Week {week}: {dose['phase']}. Personal power/HR zones require individual testing; KenFit does not invent FTP or threshold zones.",
         }
-    if discipline == "running":
+    if discipline in {"running", "endurance"}:
         seconds = min(minutes * 60, 900 if beginner else 1800)
         return {
             "duration_seconds": int(seconds * factor), "intensity": "Talk test; easy RPE 3-4",
             "progression": "Extend easy duration gradually; keep walk breaks when needed.",
-            "notes": f"Week {week}: {dose['phase']}. Easy aerobic running only; not a race-specific plan.",
+            "notes": f"Week {week}: {dose['phase']}. Easy aerobic work only; not a race-specific plan.",
         }
     if discipline == "conditioning":
         return {
