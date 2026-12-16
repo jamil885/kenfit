@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -72,7 +72,7 @@ jobs:
       - run: npm ci
       - name: Apply Prettier and commit formatting
         env:
-          GH_HEAD_REF: ${{ github.head_ref }}
+          GH_HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           npm run format
           if ! git diff --quiet -- App.tsx index.ts src tests scripts; then
