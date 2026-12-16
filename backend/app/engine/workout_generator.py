@@ -135,6 +135,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
 
 def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
+    total_weeks = getattr(request, "weeks", 4)
     selected = list(exercises)
     if not selected:
         raise ValueError("No suitable exercises are available for this discipline and equipment.")
@@ -164,7 +165,7 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
         for index, exercise in enumerate(day_exercises):
             values = {"exercise_id": exercise.id, "position": index + 1}
             values.update(_prescribe(
-                exercise, request.discipline, goal, beginner, session_minutes, week, request.weeks
+                exercise, request.discipline, goal, beginner, session_minutes, week, total_weeks
             ))
             prescriptions.append(Prescription(**values))
         result.append(WorkoutCreate(
