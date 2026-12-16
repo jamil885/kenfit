@@ -156,7 +156,7 @@ workflows.
 ## 4. Expanded multi-discipline implementation (December 2026)
 
 ### 1. Exercise catalogue and classification
-- engine/advanced_training.py contains a curated seed catalogue covering resistance strength, cycling, calisthenics, Olympic weightlifting, power, conditioning, hybrid and general endurance. Existing running and mobility entries remain available.
+- engine/advanced_training.py contains 49 curated seed entries covering resistance strength, cycling, calisthenics, Olympic weightlifting, power, conditioning, hybrid and general endurance. Existing running and mobility entries remain available.
 - Exercises are classified with discipline, equipment, difficulty, exercise type and modality/movement-pattern labels. Muscle attribution uses the normalized ExerciseMuscle relation with primary and secondary roles.
 - app/seed.py creates missing platform exercises, updates the classification of matching platform exercises, and idempotently attaches muscle-group roles.
 - This is a starter catalogue, not a substitute for expert review of every exercise, coaching video, contraindication or equipment variation. User-created exercises remain user-owned and are not silently overwritten.
@@ -178,7 +178,7 @@ workflows.
 - FTP- or HR-zone prescriptions require individual testing and are not fabricated. The cycling systematic review found several periodization/intensity-distribution approaches in trained cyclists and no evidence favoring one universal model.
 
 ### 5. Calisthenics and weightlifting
-- Calisthenics templates track leverage, assistance, range, repetitions and hold duration rather than treating external load as mandatory.
+- Calisthenics templates provide explicit progression cues for leverage, assistance, range, repetitions and hold duration rather than treating external load as mandatory. Athlete-specific progression state is not yet persisted.
 - Weightlifting templates separate snatch, clean, jerk-footwork and pull/squat support work. They prioritize technical quality, submaximal RPE and stopping when bar path, receiving position or balance degrades. There is no automatic max testing or percentage-of-1RM estimate.
 
 ### 6. Power and conditioning
@@ -188,7 +188,7 @@ workflows.
 
 ### 7. Hybrid training
 - Hybrid plans combine resistance and aerobic elements but preserve their separate prescriptions and logs.
-- Strength and aerobic volume progress independently; the engine warns against automatically increasing both in the same week.
+- Strength and aerobic prescriptions remain separate, with a coaching cue not to increase both in the same week. Automatic interference management is not yet implemented.
 - This is a general starter, not an event-specific HYROX, triathlon or tactical-athlete program. Concurrent-training evidence is heterogeneous; session order and interference should not be reduced to one universal rule.
 
 ### 8. Advanced performance tracking
@@ -219,7 +219,7 @@ workflows.
 
 ## 6. Remaining limitations and release conditions
 
-1. The catalogue is substantially broader, but it is still a starter set. It does not yet include a comprehensive video library, validated equipment substitutions, exercise contraindication tags, sport-specific competition calendars or coach-reviewed progressions for every athlete level.
+1. The 49-entry catalogue is substantially broader, but it is still a starter set. It does not yet include a comprehensive video library, validated equipment substitutions, exercise contraindication tags, sport-specific competition calendars or coach-reviewed progressions for every athlete level.
 2. The weighted muscle-volume estimate is a transparent heuristic. It must be validated against coaching review before being used for automated hypertrophy optimization.
 3. The current periodization is a rule-based starter wave, not a tested individualized mesocycle. It does not use velocity-based training, athlete-specific thresholds, HRV or longitudinal fatigue models.
 4. Cycling requires real device integration and athlete-specific FTP/threshold testing for precise zones. Power values manually entered by users are not validated.
