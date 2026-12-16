@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.models import (
     Exercise,
+    ExerciseMuscle,
     Food,
     MuscleGroup,
     PlanDay,
