@@ -34,7 +34,7 @@ export function ContentManagerScreen() {
     '[{"day":1,"workout_id":null,"label":"Entrenamiento A"},{"day":2,"workout_id":null,"label":"Descanso"}]',
   );
   const [scheduleJson, setScheduleJson] = useState(
-    '[{"week":1,"day":1,"workout_id":1,"phase":"base"}]',
+    '[]',
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
