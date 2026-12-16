@@ -33,18 +33,28 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     name = exercise.name.lower()
     if discipline in {"strength", "hypertrophy"}:
         if _key(goal) in HYPERTROPHY_GOALS:
-            sets, reps, rest = 3, 8 if beginner else 10, 90
+            sets, reps, rest = 2, 10, 120
+            intensity = "RPE 7-8; 2-3 RIR"
+            coaching = "Aim to finish each working set with 2–3 reps in reserve."
         elif _key(goal) in STRENGTH_GOALS:
             sets, reps, rest = 3, 5 if not beginner else 8, 150
+            intensity = dose["intensity_target"]
+            coaching = "Keep repetitions crisp; leave margin before technical failure."
         elif _key(goal) in ENDURANCE_GOALS:
             sets, reps, rest = 2, 15, 60
+            intensity = "RPE 6-7; controlled repetitions"
+            coaching = "Use a smooth tempo and stop before technique degrades."
         else:
             sets, reps, rest = 2, 10, 90
+            intensity = dose["intensity_target"]
+            coaching = "Use full comfortable range and controlled repetitions."
+        if minutes <= 20:
+            sets = 1
         return {
             "sets": _scaled_sets(sets, factor), "reps": reps, "rest_seconds": rest,
-            "intensity": dose["intensity_target"],
+            "intensity": intensity,
             "progression": "Add clean reps first; increase load only after all sets are completed with target effort.",
-            "notes": f"Week {week}: {dose['phase']}. Use full comfortable range; stop with sound technique and recovery in mind.",
+            "notes": f"Week {week}: {dose['phase']}. {coaching}",
         }
     if discipline == "calisthenics":
         base = 3 if not beginner else 2
@@ -99,7 +109,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     if discipline in {"running", "endurance"}:
         seconds = min(minutes * 60, 900 if beginner else 1800)
         return {
-            "duration_seconds": int(seconds * factor), "intensity": "Talk test; easy RPE 3-4",
+            "duration_seconds": int(seconds), "intensity": "Talk test; easy RPE 3-4",
             "progression": "Extend easy duration gradually; keep walk breaks when needed.",
             "notes": f"Week {week}: {dose['phase']}. Easy aerobic work only; not a race-specific plan.",
         }
@@ -128,7 +138,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "sets": 2, "duration_seconds": 30, "rest_seconds": 30,
             "intensity": "Gentle, pain-free range",
             "progression": "Increase comfortable range gradually without forcing end range.",
-            "notes": "Slow, controlled movement; this is not injury rehabilitation.",
+            "notes": "Slow, controlled movement. Never force painful range; this is not injury rehabilitation.",
         }
     raise ValueError(f"Unsupported discipline: {discipline}")
 
