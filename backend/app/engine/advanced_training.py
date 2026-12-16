@@ -74,6 +74,7 @@ EXERCISE_CATALOG: tuple[dict[str, Any], ...] = (
     {"name":"Burpee step-back intervals","discipline":"conditioning","equipment":"bodyweight","difficulty":"beginner","modality":"full_body","exercise_type":"interval","instructions":"Step back rather than jump to scale impact; maintain smooth breathing and controlled transitions.","primary":["quadriceps","chest"],"secondary":["shoulders","triceps","core"]},
     {"name":"Hybrid bodyweight squat","discipline":"hybrid","equipment":"bodyweight","difficulty":"beginner","modality":"squat","exercise_type":"resistance","instructions":"Perform controlled squats before the easy aerobic block.","primary":["quadriceps","glutes"],"secondary":["core"]},
     {"name":"Hybrid incline push-up","discipline":"hybrid","equipment":"bodyweight","difficulty":"beginner","modality":"horizontal_push","exercise_type":"resistance","instructions":"Use a stable incline and leave repetitions in reserve.","primary":["chest"],"secondary":["triceps","shoulders","core"]},
+    {"name":"Endurance aerobic interval","discipline":"endurance","equipment":"none","difficulty":"beginner","modality":"aerobic_base","exercise_type":"endurance","instructions":"Use brisk walking or easy run-walk at a conversational pace; progress duration gradually.","primary":["quadriceps","glutes"],"secondary":["hamstrings","calves"]},
 )
 
 
