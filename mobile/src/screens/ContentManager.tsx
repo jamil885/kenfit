@@ -41,7 +41,7 @@ export function ContentManagerScreen() {
   const save = async () => {
     setBusy(true); setError(null);
     try {
-      if (name.trim().length < 2) throw new Error("El nombre debe tener al menos 2 caracteres.");
+      if (selected && selected.owner_id === null) throw new Error("Este contenido pertenece a KenFit. Duplícalo para crear tu propia versión editable.");\n      if (name.trim().length < 2) throw new Error("El nombre debe tener al menos 2 caracteres.");
       const body = mode === "split"
         ? { name:name.trim(), description:description.trim() || null, cycle_days:Number(cycleDays), days:JSON.parse(daysJson) }
         : { name:name.trim(), description:description.trim() || null, weeks:Number(weeks), goal:goal.trim(), split_id:splitId.trim()?Number(splitId):null, schedule:JSON.parse(scheduleJson) };
@@ -87,8 +87,8 @@ export function ContentManagerScreen() {
         {workouts.data?.length ? <Text style={styles.caption}>Sesiones disponibles: {workouts.data.map(w=>`${w.id}: ${w.name}`).join(" · ")}</Text> : null}
       </>}
       <ErrorBox error={error}/>
-      <Button title={busy?"Guardando…":selected?"Guardar cambios":"Crear"} loading={busy} onPress={()=>void save()}/>
-      {selected ? <><Button title="Duplicar" secondary disabled={busy} onPress={()=>void duplicate()}/><Button title="Archivar" secondary disabled={busy} onPress={archive}/><Button title="Dejar de editar" secondary disabled={busy} onPress={clear}/></> : null}
+      <Button title={busy?"Guardando…":selected?"Guardar cambios":"Crear"} loading={busy} disabled={!!selected && selected.owner_id === null} onPress={()=>void save()}/>
+      {selected ? <><Button title="Duplicar" secondary disabled={busy} onPress={()=>void duplicate()}/><Button title="Archivar" secondary disabled={busy || selected.owner_id === null} onPress={archive}/><Button title="Dejar de editar" secondary disabled={busy} onPress={clear}/></> : null}
     </Card>
   </Screen>;
 }
