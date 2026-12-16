@@ -575,7 +575,8 @@ def test_discipline_specific_generators(client, accounts, discipline, equipment)
     )
     assert response.status_code == 201, response.text
     assert len(response.json()["schedule"]) == 8
-    assert {x["phase"] for x in response.json()["schedule"] if x["week"] == 4} == {"deload"}
+    expected_final_phase = "taper" if discipline == "cycling" else "deload"
+    assert {x["phase"] for x in response.json()["schedule"] if x["week"] == 4} == {expected_final_phase}
 
 
 @pytest.mark.parametrize("stage", ["pregnancy", "postpartum", "perimenopause", "menopause"])
