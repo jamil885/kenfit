@@ -7,6 +7,8 @@ from app.db.session import get_db
 from app.engine.female_athlete import build_female_athlete_guidance
 from app.engine.advanced_training import (
     build_discipline_blueprint,
+    DISCIPLINE_EXERCISES,
+    EXERCISE_CATALOG,
     life_stage_guidance,
     performance_metrics,
     volume_status,
@@ -103,3 +105,27 @@ def athlete_life_stage_guidance(
 ):
     """Safety-first guidance; does not clear or prescribe clinical return to sport."""
     return life_stage_guidance(data.stage, data.discipline)
+
+
+
+@router.get("/exercise-taxonomy")
+def exercise_taxonomy(user: User = Depends(get_current_user)):
+    """Return the versioned movement/muscle taxonomy used by volume analytics."""
+    return {
+        "exercises": [
+            {
+                "code": code,
+                "discipline": values[0],
+                "movement_pattern": values[1],
+                "primary_muscles": list(values[2]),
+                "secondary_muscles": list(values[3]),
+            }
+            for code, values in sorted(EXERCISE_CATALOG.items())
+        ],
+        "discipline_catalogue": DISCIPLINE_EXERCISES,
+        "volume_method": {
+            "primary_set_credit": 1.0,
+            "secondary_set_credit": 0.5,
+            "minimum_rpe_included": 6,
+        },
+    }
