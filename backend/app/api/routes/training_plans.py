@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.training import TrainingPlan
 from app.engine.advanced_training import calculate_weekly_volume
+from app.models.training import TrainingPlan
 from app.models.user import User
 from app.repositories.content import list_content
 from app.schemas.training import TrainingPlanCreate, TrainingPlanResponse
