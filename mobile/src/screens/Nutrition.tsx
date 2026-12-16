@@ -188,7 +188,7 @@ export function NutritionScreen() {
               secondary
               onPress={() => nav.navigate("Targets")}
             />
-            <Section title="Tus comidas" />
+            <Button title="Administrar mis alimentos" secondary onPress={() => nav.navigate("FoodLibrary")} />\n      <Section title="Tus comidas" />
             {sum.entries.length ? (
               Object.entries(mealLabels).map(([key, label]) => {
                 const entries = sum.entries.filter((x) => x.meal === key);
