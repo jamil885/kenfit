@@ -25,6 +25,8 @@ import type {
   Workout,
   Split,
   FemaleAthleteGuidance,
+  LifeStage,
+  LifeStageGuidance,
 } from "../types";
 export function TrainingScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
