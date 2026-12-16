@@ -258,6 +258,21 @@ export type PerformanceSummary = {
   mean_power_w: number | null;
   mean_cadence_rpm: number | null;
   mean_elevation_gain_m: number | null;
+  total_srpe_load_au: number | null;
+  weekly_srpe_load: { week: string; load_au: number }[];
+  recent_sessions: {
+    performed_on: string;
+    workout_name: string;
+    duration_seconds: number | null;
+    session_rpe: number | null;
+    session_load_au: number | null;
+    average_heart_rate_bpm: number | null;
+    max_heart_rate_bpm: number | null;
+    average_power_w: number | null;
+    normalized_power_w: number | null;
+    cadence_rpm: number | null;
+    elevation_gain_m: number | null;
+  }[];
   notice: string;
 };
 
