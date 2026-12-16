@@ -196,9 +196,21 @@ function Navigation() {
           component={CreateFoodScreen}
           options={{ title: "Alimento propio" }}
         />
-        <Stack.Screen name="FoodLibrary" component={FoodLibraryScreen} options={{ title: "Mis alimentos" }} />
-        <Stack.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} options={{ title: "Mis ejercicios" }} />
-        <Stack.Screen name="ContentManager" component={ContentManagerScreen} options={{ title: "Gestionar estructura" }} />
+        <Stack.Screen
+          name="FoodLibrary"
+          component={FoodLibraryScreen}
+          options={{ title: "Mis alimentos" }}
+        />
+        <Stack.Screen
+          name="ExerciseLibrary"
+          component={ExerciseLibraryScreen}
+          options={{ title: "Mis ejercicios" }}
+        />
+        <Stack.Screen
+          name="ContentManager"
+          component={ContentManagerScreen}
+          options={{ title: "Gestionar estructura" }}
+        />
         <Stack.Screen
           name="LogDetail"
           component={LogDetailScreen}
