@@ -36,9 +36,12 @@ life_stage_guidance añade guías independientes para embarazo, posparto y menop
 - POST /recommendations/training-blueprint: blueprint por disciplina y semanas.
 - POST /recommendations/weekly-volume: cálculo de volumen a partir de sesiones aportadas.
 - POST /recommendations/performance-summary: resumen de métricas aportadas.
+- GET /recommendations/weekly-volume/history: volumen de las series registradas en los últimos 7 días (solo cuenta ejercicios reconocidos y series con RPE >= 6).
+- GET /recommendations/performance-summary/history: tendencias calculadas desde el historial persistido del usuario.
+- GET /recommendations/exercise-taxonomy: catálogo de códigos, patrones y músculos usados por el motor.
 - POST /recommendations/life-stage-guidance: orientación por etapa de vida.
 
-Todos requieren autenticación. Los endpoints de blueprint, volumen y métricas devuelven resultados calculados; todavía no convierten automáticamente todos los blueprints en entidades persistidas de TrainingPlan/Workout ni sincronizan métricas con Apple Health, Garmin o dispositivos de ciclismo. Esa integración exige completar el flujo móvil y la persistencia de telemetría.
+Todos requieren autenticación. Los endpoints de blueprint devuelven estructuras calculadas y todavía no convierten automáticamente todos los blueprints en entidades persistidas de TrainingPlan/Workout. El historial de sesión sí amplía su persistencia con RPE de sesión, distancia, frecuencia cardiaca, potencia, cadencia y desnivel mediante una migración Alembic. La sincronización con Apple Health, Garmin o ciclocomputadores requiere completar integraciones externas y el flujo móvil.
 
 ## Evidencia y jerarquía de fuentes
 
