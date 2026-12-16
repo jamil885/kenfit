@@ -81,6 +81,7 @@ def seed(db):
     for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core", "calves", "biceps", "triceps", "forearms"):
         if db.scalar(select(MuscleGroup).where(MuscleGroup.name == name)) is None:
             db.add(MuscleGroup(name=name))
+    db.flush()
     for name, discipline, equipment, instructions in EXERCISES:
         if (
             db.scalar(select(Exercise).where(Exercise.name == name, Exercise.source == "SYSTEM"))
