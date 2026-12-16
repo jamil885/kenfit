@@ -197,10 +197,7 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
         result.append(WorkoutCreate(
             name=f"{request.discipline.title()} · week {week} · session {day + 1}",
             discipline=request.discipline,
-            description=(
-                f"Week {week} periodized session. Review the prescription, warm up, "
-                "and adjust to current ability. Stop for pain, dizziness or unusual symptoms."
-            ),
+            description=f"Week {week} {periodization_week(week, total_weeks, request.discipline, goal)['phase']} session. Review and adjust to current ability.",
             exercises=prescriptions,
         ))
     return result
