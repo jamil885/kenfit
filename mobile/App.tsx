@@ -27,6 +27,7 @@ import { LogDetailScreen } from "./src/screens/LogDetail";
 import { CreateWorkoutScreen } from "./src/screens/CreateWorkout";
 import { CreateExerciseScreen } from "./src/screens/CreateExercise";
 import { CycleScreen } from "./src/screens/Cycle";
+import { AdvancedTrainingScreen } from "./src/screens/AdvancedTraining";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -201,6 +202,11 @@ function Navigation() {
           name="CreateWorkout"
           component={CreateWorkoutScreen}
           options={{ title: "Crear sesión" }}
+        />
+        <Stack.Screen
+          name="AdvancedTraining"
+          component={AdvancedTrainingScreen}
+          options={{ title: "Entrenamiento avanzado" }}
         />
         <Stack.Screen
           name="Cycle"
