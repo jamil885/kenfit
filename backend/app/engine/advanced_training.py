@@ -57,6 +57,12 @@ EXERCISE_CATALOG = {
     "farmer_carry": ("conditioning", "carry", ("traps", "core"), ("forearms",)),
 }
 
+MUSCLE_GROUPS = tuple(sorted({
+    muscle
+    for values in EXERCISE_CATALOG.values()
+    for muscle in (*values[2], *values[3])
+}))
+
 DISCIPLINE_EXERCISES = {
     "cycling": ["easy_ride", "tempo_ride", "threshold_intervals", "vo2_intervals", "bike_sprint"],
     "calisthenics": ["bodyweight_squat", "split_squat", "push_up", "inverted_row", "pull_up", "plank", "dead_bug"],
@@ -103,7 +109,7 @@ def weekly_muscle_volume(sessions: Iterable[dict]) -> dict[str, float]:
     Session shape: {exercises:[{exercise_code, sets, effort_rpe?}]}.
     Only sets at RPE >= 6 count; primary=1.0 and secondary=0.5.
     """
-    totals: dict[str, float] = defaultdict(float)
+    totals: dict[str, float] = defaultdict(float, {muscle: 0.0 for muscle in MUSCLE_GROUPS})
     for session in sessions:
         for item in session.get("exercises", []):
             code = item.get("exercise_code")
