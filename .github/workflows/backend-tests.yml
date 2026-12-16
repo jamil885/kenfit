@@ -2,6 +2,8 @@ name: Backend tests
 on:
   push:
   pull_request:
+permissions:
+  contents: write
 jobs:
   sqlite:
     runs-on: ubuntu-latest
