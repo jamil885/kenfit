@@ -16,7 +16,7 @@ DISCIPLINE_EXERCISES = {
     "endurance": ["Endurance aerobic interval"],
     "mobility": ["Hip mobility", "Shoulder mobility"],
     "cycling": ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling tempo interval", "Cycling high-intensity interval", "Cycling recovery spin", "Cycling cool-down"],
-    "calisthenics": ["Push-up", "Bodyweight squat", "Hollow body hold", "Bulgarian split squat"],
+    "calisthenics": ["Push-up", "Calisthenics bodyweight squat", "Hollow body hold", "Bulgarian split squat"],
     "weightlifting": ["Snatch technique from hang", "Clean technique from hang", "Jerk footwork drill", "Front squat"],
     "power": ["Countermovement jump", "Broad jump"],
     "conditioning": ["Shuttle run intervals", "Mountain climber intervals", "Burpee step-back intervals"],
