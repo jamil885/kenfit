@@ -111,7 +111,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
         return {
             "duration_seconds": int(seconds), "intensity": "Talk test; easy RPE 3-4",
             "progression": "Extend easy duration gradually; keep walk breaks when needed.",
-            "notes": f"Week {week}: {dose['phase']}. Easy aerobic work only; not a race-specific plan.",
+            "notes": f"Week {week}: {dose['phase']}. Easy aerobic work only; keep walk breaks when needed. Not a race-specific plan.",
         }
     if discipline == "conditioning":
         return {
@@ -138,7 +138,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "sets": 2, "duration_seconds": 30, "rest_seconds": 30,
             "intensity": "Gentle, pain-free range",
             "progression": "Increase comfortable range gradually without forcing end range.",
-            "notes": "Slow, controlled movement. Never force painful range; this is not injury rehabilitation.",
+            "notes": "Slow, controlled movement. never force painful range; this is not injury rehabilitation.",
         }
     raise ValueError(f"Unsupported discipline: {discipline}")
 
