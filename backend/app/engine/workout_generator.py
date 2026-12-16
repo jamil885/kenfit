@@ -51,7 +51,10 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
         if minutes <= 20:
             sets = 1
         return {
-            "sets": _scaled_sets(sets, factor), "reps": reps, "rest_seconds": rest,
+            "sets": (2 if week == 1 or dose["phase"] == "deload" else 3)
+            if _key(goal) in HYPERTROPHY_GOALS and minutes > 20
+            else _scaled_sets(sets, factor),
+            "reps": reps, "rest_seconds": rest,
             "intensity": intensity,
             "progression": "Add clean reps first; increase load only after all sets are completed with target effort.",
             "notes": f"Week {week}: {dose['phase']}. {coaching}",
