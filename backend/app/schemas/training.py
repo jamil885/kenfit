@@ -156,9 +156,6 @@ class WorkoutLogCreate(Schema):
         if (self.average_heart_rate_bpm is not None and self.max_heart_rate_bpm is not None
                 and self.average_heart_rate_bpm > self.max_heart_rate_bpm):
             raise ValueError("Average heart rate cannot exceed maximum heart rate")
-        if (self.normalized_power_w is not None and self.average_power_w is not None
-                and self.normalized_power_w < self.average_power_w):
-            raise ValueError("Normalized power should not be below average power")
         return self
 
 
