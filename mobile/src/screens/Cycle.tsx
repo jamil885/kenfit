@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, Text as NativeText, View } from "react-native";
+import type { TextProps } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
@@ -16,6 +17,11 @@ import {
 } from "../components/ui";
 import { request } from "../lib/api";
 import { today, displayDate, message } from "../lib/utils";
+import { cyclePalette as cp } from "../theme";
+
+function Text(props: TextProps) {
+  return <NativeText {...props} style={[props.style, { color: cp.text }]} />;
+}
 import type {
   RootStackParams,
   CycleSettings,
@@ -69,7 +75,7 @@ function RatingScale({
       <Text style={styles.label}>{label}</Text>
       <View style={styles.wrap}>
         {values.map((item) => (
-          <Button
+          <Button tone="cycle"
             key={item}
             title={item}
             secondary={value !== item}
@@ -280,33 +286,36 @@ export function CycleScreen({
 
   if (settings.isPending)
     return (
-      <Screen>
-        <Loading />
+      <Screen tone="cycle">
+        <Loading tone="cycle" />
       </Screen>
     );
 
   return (
     <Screen
+      tone="cycle"
       onRefresh={() => void refresh()}
       refreshing={
         settings.isRefetching || logs.isRefetching || periods.isRefetching
       }
     >
       <Heading
+        tone="cycle"
         eyebrow="BIENESTAR Y ENTRENAMIENTO"
         title="KenFit Cycle"
         subtitle="Una herramienta opcional para registrar tu ciclo y adaptar las recomendaciones a cómo te sientes."
       />
-      <Notice>
+      <Notice tone="cycle">
         Tu ciclo es información privada. KenFit Cycle está desactivado hasta que
         decidas activarlo. Las estimaciones no son diagnósticos ni confirman la
         ovulación. Si tus ciclos son irregulares o usas anticonceptivos
         hormonales, la estimación puede no representar tu situación.
       </Notice>
       <ErrorBox
+        tone="cycle"
         error={error || (settings.error ? message(settings.error) : null)}
       />
-      <Card>
+      <Card tone="cycle">
         <Text style={styles.cardTitle}>Seguimiento opcional</Text>
         <Text style={styles.body}>
           {enabled
@@ -322,6 +331,7 @@ export function CycleScreen({
           />
         </View>
         <Field
+          tone="cycle"
           label="Duración habitual del ciclo (21–45 días)"
           value={cycleLength}
           onChangeText={setCycleLength}
@@ -346,7 +356,7 @@ export function CycleScreen({
 
       {enabled && (
         <>
-          <Section title="Tu ciclo" />
+          <Section tone="cycle" title="Tu ciclo" />
           {overview.isPending ? (
             <Loading />
           ) : overview.error ? (
