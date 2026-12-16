@@ -49,14 +49,16 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     if discipline == "calisthenics":
         base = 3 if not beginner else 2
         return {
-            "sets": _scaled_sets(base, factor),\n            "reps": (5 if "pull-up" in name else 8) + (0 if dose["phase"] == "deload" else min(2, max(0, week - 1)),
+            "sets": _scaled_sets(base, factor),
+            "reps": (5 if "pull-up" in name else 8) + (0 if dose["phase"] == "deload" else min(2, max(0, week - 1))),
             "rest_seconds": 120, "intensity": "RPE 6-8; 1-3 reps in reserve",
             "progression": "Change one lever at a time: assistance, leverage, range, reps or hold duration.",
             "notes": "Scale the movement to a technically clean variation. No forced reps or kipping unless the skill is specifically trained.",
         }
     if discipline == "weightlifting":
         return {
-            "sets": _scaled_sets(4, factor),\n            "reps": 2 if dose["phase"] in {"base", "deload", "taper"} else 3,
+            "sets": _scaled_sets(4, factor),
+            "reps": 2 if dose["phase"] in {"base", "deload", "taper"} else 3,
             "rest_seconds": 180, "intensity": dose["intensity_target"],
             "progression": "Add load only after repeated technically sound sessions; no automatic 1RM.",
             "notes": "Technical practice first. Stop the set when bar path, receiving position or balance degrades.",
