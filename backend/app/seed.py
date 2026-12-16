@@ -160,7 +160,10 @@ def seed(db):
                     serving_grams=serving,
                     owner_id=None,
                     source="SYSTEM",
-                    reference="Demo approximate values; verify against food label or USDA before production",
+                    reference="Temporary demo value; replace with a traceable food composition record",
+                    data_quality="estimated",
+                    nutrient_basis="per_100g",
+                    source_dataset="LEGACY_DEMO",
                 )
             )
     db.flush()

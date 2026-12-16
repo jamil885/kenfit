@@ -50,8 +50,14 @@ def register(
 )
 def login(
     user: UserLogin,
+    request: Request,
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    if not account.rate_limit(db, "login-ip", client_ip, 20):
+        raise HTTPException(429, "Too many attempts. Try again later.")
+    if not account.rate_limit(db, "login-email", str(user.email).lower(), 10):
+        raise HTTPException(429, "Too many attempts. Try again later.")
     authenticated_user = authenticate_user(
         db=db,
         email=user.email,
@@ -80,6 +86,16 @@ def get_me(
     current_user: User = Depends(get_current_user),
 ):
     return current_user
+
+@router.post("/logout", status_code=204)
+def logout(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    current_user.token_version += 1
+    db.commit()
+    return Response(status_code=204)
+
 
 
 @router.post("/forgot-password")

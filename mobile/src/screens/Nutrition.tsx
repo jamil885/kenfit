@@ -158,6 +158,31 @@ export function NutritionScreen() {
                 </Card>
               ))}
             </View>
+            <Section title="Otros nutrientes" />
+            <Card>
+              {(
+                [
+                  ["Fibra", sum.consumed.fiber_g, "g"],
+                  ["Azúcares", sum.consumed.sugars_g, "g"],
+                  ["Grasa saturada", sum.consumed.saturated_fat_g, "g"],
+                  ["Sodio", sum.consumed.sodium_mg, "mg"],
+                  ["Colesterol", sum.consumed.cholesterol_mg, "mg"],
+                  ["Potasio", sum.consumed.potassium_mg, "mg"],
+                  ["Calcio", sum.consumed.calcium_mg, "mg"],
+                  ["Hierro", sum.consumed.iron_mg, "mg"],
+                ] as const
+              ).map(([label, value, unit]) => (
+                <Row
+                  key={label}
+                  title={label}
+                  subtitle={
+                    value === null
+                      ? "Datos incompletos en los alimentos registrados"
+                      : `${format(value, 1)} ${unit}`
+                  }
+                />
+              ))}
+            </Card>
             <Button
               title="Configurar calorías y macros"
               secondary
