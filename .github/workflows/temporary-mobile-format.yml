@@ -1,0 +1,33 @@
+name: Temporary mobile formatter
+on:
+  push:
+    branches:
+      - feature/frontend-backend-parity
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run format
+      - name: Commit formatter output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile
+          if ! git diff --cached --quiet; then
+            git commit -m "Format mobile frontend implementation"
+            git push origin HEAD:feature/frontend-backend-parity
+          fi
