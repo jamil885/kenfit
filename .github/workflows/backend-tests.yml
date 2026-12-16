@@ -2,8 +2,6 @@ name: Backend tests
 on:
   push:
   pull_request:
-permissions:
-  contents: write
 jobs:
   sqlite:
     runs-on: ubuntu-latest
@@ -73,30 +71,3 @@ jobs:
       - run: npm test
       - run: npm run format:check
       - run: npm run export:web
-
-  format-mobile:
-    if: github.ref == 'refs/heads/feature/frontend-backend-parity'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mobile
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
-      - run: npm ci
-      - run: npm run format
-      - name: Commit formatting changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Format mobile frontend implementation"
-            git push origin HEAD:feature/frontend-backend-parity
-          fi
