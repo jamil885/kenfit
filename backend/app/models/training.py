@@ -120,6 +120,13 @@ class WorkoutLog(Base):
     status: Mapped[str] = mapped_column(String(20))
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
+    session_rpe: Mapped[float | None] = mapped_column(Float)
+    average_heart_rate_bpm: Mapped[int | None] = mapped_column(Integer)
+    max_heart_rate_bpm: Mapped[int | None] = mapped_column(Integer)
+    average_power_w: Mapped[float | None] = mapped_column(Float)
+    normalized_power_w: Mapped[float | None] = mapped_column(Float)
+    cadence_rpm: Mapped[int | None] = mapped_column(Integer)
+    elevation_gain_m: Mapped[float | None] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     results: Mapped[list["SetResult"]] = relationship(
         cascade="all, delete-orphan", order_by="SetResult.id"
