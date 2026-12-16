@@ -5,10 +5,21 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.engine.female_athlete import build_female_athlete_guidance
+from app.engine.advanced_training import (
+    build_discipline_blueprint,
+    life_stage_guidance,
+    performance_metrics,
+    volume_status,
+    weekly_muscle_volume,
+)
 from app.models.fitness_profile import FitnessProfile
 from app.models.user import User
 from app.schemas.training import (
+    AdvancedBlueprintRequest,
     FemaleAthleteGuidanceResponse,
+    LifeStageGuidanceRequest,
+    PerformanceSummaryRequest,
+    WeeklyVolumeRequest,
     GenerateRequest,
     ProgressionRequest,
     TrainingPlanResponse,
@@ -40,3 +51,55 @@ def progress(
     data: ProgressionRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ):
     return progression(db, data.log_id, user.id)
+
+
+
+@router.post("/training-blueprint")
+def advanced_training_blueprint(
+    data: AdvancedBlueprintRequest,
+    user: User = Depends(get_current_user),
+):
+    """Return a structured discipline-specific blueprint, not a persisted plan."""
+    blueprint = build_discipline_blueprint(
+        data.discipline, data.fitness_level, data.weeks
+    )
+    return blueprint
+
+
+@router.post("/weekly-volume")
+def weekly_volume(
+    data: WeeklyVolumeRequest,
+    user: User = Depends(get_current_user),
+):
+    """Calculate effective weekly muscle sets from supplied session data."""
+    volume = weekly_muscle_volume(
+        [session.model_dump() for session in data.sessions]
+    )
+    return {
+        "volume": volume,
+        "interpretation": volume_status(volume, data.goal),
+        "notice": (
+            "Primary muscles count as 1 set and secondary muscles as 0.5. "
+            "This is a planning estimate, not a validated physiological measurement."
+        ),
+    }
+
+
+@router.post("/performance-summary")
+def performance_summary(
+    data: PerformanceSummaryRequest,
+    user: User = Depends(get_current_user),
+):
+    """Summarize user-supplied training metrics without inferring injury risk."""
+    return performance_metrics(
+        [session.model_dump(exclude_none=True) for session in data.sessions]
+    )
+
+
+@router.post("/life-stage-guidance")
+def athlete_life_stage_guidance(
+    data: LifeStageGuidanceRequest,
+    user: User = Depends(get_current_user),
+):
+    """Safety-first guidance; does not clear or prescribe clinical return to sport."""
+    return life_stage_guidance(data.stage, data.discipline)
