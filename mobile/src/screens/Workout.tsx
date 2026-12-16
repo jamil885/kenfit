@@ -54,7 +54,13 @@ export function WorkoutScreen({
     queryKey: ["exercises"],
     queryFn: ({ signal }) => allPages<Exercise>("/exercises", signal),
   });
-  const [metrics, setMetrics] = useState({\n    sessionRpe: "", averageHeartRate: "", maxHeartRate: "",\n    averagePower: "", normalizedPower: "", cadence: "", elevation: "",\n  });\n  const updateMetric = (field: keyof typeof metrics, value: string) =>\n    setMetrics((current) => ({ ...current, [field]: value }));\n  const [rows, setRows] = useState<Draft[]>([]),
+  const [metrics, setMetrics] = useState({
+    sessionRpe: "", averageHeartRate: "", maxHeartRate: "",
+    averagePower: "", normalizedPower: "", cadence: "", elevation: "",
+  });
+  const updateMetric = (field: keyof typeof metrics, value: string) =>
+    setMetrics((current) => ({ ...current, [field]: value }));
+  const [rows, setRows] = useState<Draft[]>([]),
     [start, setStart] = useState<number | null>(null),
     [clock, setClock] = useState(Date.now()),
     [restUntil, setRestUntil] = useState<number | null>(null);
