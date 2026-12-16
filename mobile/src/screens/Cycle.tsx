@@ -583,9 +583,11 @@ export function CycleScreen({
             <Button
               tone="cycle"
               title={
-                todayLog
-                  ? "Actualizar registro de hoy"
-                  : "Guardar bienestar de hoy"
+                selectedLogId
+                  ? "Actualizar registro seleccionado"
+                  : todayLog
+                    ? "Actualizar registro de hoy"
+                    : "Guardar bienestar de hoy"
               }
               loading={busy}
               onPress={() => void saveDailyLog()}
