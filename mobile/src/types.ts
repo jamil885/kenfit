@@ -273,7 +273,7 @@ export type RootStackParams = {
   CreateWorkout: { workoutId?: number } | undefined;
   CreateExercise: undefined;
   Cycle: undefined;
-  AdvancedTraining: undefined;\n  ContentManager: undefined;
+  AdvancedTraining: undefined;\n  ContentManager: undefined;\n  ExerciseLibrary: undefined;
 };
 export type TabParams = {
   Home: undefined;
