@@ -508,7 +508,18 @@ export function CycleScreen({
               Las recomendaciones se basan en tu respuesta individual, no en una
               regla fija por fase menstrual.
             </Text>
-            {selectedLogId ? (\n              <Field\n                tone="cycle"\n                label="Fecha del registro (AAAA-MM-DD)"\n                value={logDate}\n                onChangeText={setLogDate}\n                placeholder="2026-12-16"\n                maxLength={10}\n              />\n            ) : null}\n            <RatingScale\n              label="Energía"
+            {selectedLogId ? (
+              <Field
+                tone="cycle"
+                label="Fecha del registro (AAAA-MM-DD)"
+                value={logDate}
+                onChangeText={setLogDate}
+                placeholder="2026-12-16"
+                maxLength={10}
+              />
+            ) : null}
+            <RatingScale
+              label="Energía"
               value={energy}
               caption="1 = muy baja · 5 = muy alta"
               onChange={setEnergy}
@@ -626,7 +637,13 @@ export function CycleScreen({
                                 void request(`/cycle/daily-logs/${log.id}`, {
                                   method: "DELETE",
                                 })
-                                  .then(async () => {\n                                    if (selectedLogId === log.id) {\n                                      setSelectedLogId(null);\n                                      setLogDate(today());\n                                    }\n                                    await invalidate();\n                                  })
+                                  .then(async () => {
+                                    if (selectedLogId === log.id) {
+                                      setSelectedLogId(null);
+                                      setLogDate(today());
+                                    }
+                                    await invalidate();
+                                  })
                                   .catch((e) => setError(message(e)))
                                   .finally(() => setBusy(false));
                               },
