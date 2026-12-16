@@ -85,6 +85,13 @@ export type LogInput = {
   status: "completed" | "partial" | "skipped";
   duration_seconds?: number;
   notes?: string;
+  session_rpe?: number;
+  average_heart_rate_bpm?: number;
+  max_heart_rate_bpm?: number;
+  average_power_w?: number;
+  normalized_power_w?: number;
+  cadence_rpm?: number;
+  elevation_gain_m?: number;
   results: SetInput[];
 };
 export type WorkoutLog = Omit<LogInput, "results"> & {
