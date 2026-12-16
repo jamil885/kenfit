@@ -16,7 +16,6 @@ from app.models.exercise_muscle import ExerciseMuscle
 from app.models.muscle_group import MuscleGroup
 from app.models.training import PlanDay, Workout
 
-
 # name, discipline, equipment, difficulty, movement pattern/modality, exercise type,
 # instructions, primary muscles, secondary muscles
 EXERCISE_CATALOG: tuple[dict[str, Any], ...] = (
