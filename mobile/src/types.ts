@@ -235,7 +235,6 @@ export type TabParams = {
   Profile: undefined;
 };
 
-
 export type WeeklyVolume = {
   plan_id: number;
   weeks_included: number[];
@@ -263,10 +262,7 @@ export type PerformanceSummary = {
 };
 
 export type LifeStage =
-  | "pregnancy"
-  | "postpartum"
-  | "perimenopause"
-  | "menopause";
+  "pregnancy" | "postpartum" | "perimenopause" | "menopause";
 
 export type LifeStageGuidance = {
   stage: LifeStage;

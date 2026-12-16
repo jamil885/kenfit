@@ -178,18 +178,25 @@ export function TrainingScreen() {
           <Text style={styles.cardTitle}>Programación por etapa de vida</Text>
           <Text style={styles.body}>
             Selecciona una etapa para consultar recomendaciones educativas.
-            KenFit no da autorización médica ni genera automáticamente un plan clínico.
+            KenFit no da autorización médica ni genera automáticamente un plan
+            clínico.
           </Text>
-          {([
-            ["pregnancy", "Embarazo"],
-            ["postpartum", "Posparto"],
-            ["perimenopause", "Perimenopausia"],
-            ["menopause", "Menopausia"],
-          ] as [LifeStage, string][]).map(([stage, label]) => (
+          {(
+            [
+              ["pregnancy", "Embarazo"],
+              ["postpartum", "Posparto"],
+              ["perimenopause", "Perimenopausia"],
+              ["menopause", "Menopausia"],
+            ] as [LifeStage, string][]
+          ).map(([stage, label]) => (
             <Row
               key={stage}
               title={label}
-              subtitle={lifeStage === stage ? "Etapa seleccionada" : "Ver recomendaciones"}
+              subtitle={
+                lifeStage === stage
+                  ? "Etapa seleccionada"
+                  : "Ver recomendaciones"
+              }
               onPress={() => setLifeStage(stage)}
             />
           ))}
@@ -204,7 +211,9 @@ export function TrainingScreen() {
             <>
               <Text style={styles.eyebrow}>{lifeStageGuidance.data.title}</Text>
               {lifeStageGuidance.data.principles.map((item) => (
-                <Text key={item} style={styles.body}>• {item}</Text>
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
               ))}
               <Notice>{lifeStageGuidance.data.safety_boundary}</Notice>
             </>

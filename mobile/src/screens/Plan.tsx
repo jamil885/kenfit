@@ -73,7 +73,9 @@ export function PlanScreen({
             una fecha de inicio.
           </Notice>
           <Card>
-            <Text style={styles.cardTitle}>Volumen semanal por grupo muscular</Text>
+            <Text style={styles.cardTitle}>
+              Volumen semanal por grupo muscular
+            </Text>
             {volume.isPending ? (
               <Loading />
             ) : volume.error ? (
@@ -95,7 +97,8 @@ export function PlanScreen({
               </>
             ) : (
               <Text style={styles.body}>
-                Esta semana no contiene series de resistencia clasificadas por músculo.
+                Esta semana no contiene series de resistencia clasificadas por
+                músculo.
               </Text>
             )}
           </Card>

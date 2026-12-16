@@ -55,8 +55,13 @@ export function WorkoutScreen({
     queryFn: ({ signal }) => allPages<Exercise>("/exercises", signal),
   });
   const [metrics, setMetrics] = useState({
-    sessionRpe: "", averageHeartRate: "", maxHeartRate: "",
-    averagePower: "", normalizedPower: "", cadence: "", elevation: "",
+    sessionRpe: "",
+    averageHeartRate: "",
+    maxHeartRate: "",
+    averagePower: "",
+    normalizedPower: "",
+    cadence: "",
+    elevation: "",
   });
   const updateMetric = (field: keyof typeof metrics, value: string) =>
     setMetrics((current) => ({ ...current, [field]: value }));
@@ -156,13 +161,51 @@ export function WorkoutScreen({
                 ),
               }
             : {}),
-          session_rpe: optionalNumber(metrics.sessionRpe, "RPE de sesión", 1, 10),
-          average_heart_rate_bpm: optionalNumber(metrics.averageHeartRate, "FC media", 30, 240, true),
-          max_heart_rate_bpm: optionalNumber(metrics.maxHeartRate, "FC máxima", 30, 250, true),
-          average_power_w: optionalNumber(metrics.averagePower, "Potencia media", 0, 3000),
-          normalized_power_w: optionalNumber(metrics.normalizedPower, "Potencia normalizada", 0, 3000),
-          cadence_rpm: optionalNumber(metrics.cadence, "Cadencia", 0, 250, true),
-          elevation_gain_m: optionalNumber(metrics.elevation, "Desnivel", 0, 100000),
+          session_rpe: optionalNumber(
+            metrics.sessionRpe,
+            "RPE de sesión",
+            1,
+            10,
+          ),
+          average_heart_rate_bpm: optionalNumber(
+            metrics.averageHeartRate,
+            "FC media",
+            30,
+            240,
+            true,
+          ),
+          max_heart_rate_bpm: optionalNumber(
+            metrics.maxHeartRate,
+            "FC máxima",
+            30,
+            250,
+            true,
+          ),
+          average_power_w: optionalNumber(
+            metrics.averagePower,
+            "Potencia media",
+            0,
+            3000,
+          ),
+          normalized_power_w: optionalNumber(
+            metrics.normalizedPower,
+            "Potencia normalizada",
+            0,
+            3000,
+          ),
+          cadence_rpm: optionalNumber(
+            metrics.cadence,
+            "Cadencia",
+            0,
+            250,
+            true,
+          ),
+          elevation_gain_m: optionalNumber(
+            metrics.elevation,
+            "Desnivel",
+            0,
+            100000,
+          ),
         },
       });
       setSaved(log);
@@ -420,39 +463,74 @@ export function WorkoutScreen({
           <Card>
             <Text style={styles.cardTitle}>Métricas avanzadas (opcional)</Text>
             <Text style={styles.caption}>
-              Introduce datos de tu reloj o ciclocomputador. KenFit no inventa FTP,
-              VO₂ máx. ni zonas fisiológicas.
+              Introduce datos de tu reloj o ciclocomputador. KenFit no inventa
+              FTP, VO₂ máx. ni zonas fisiológicas.
             </Text>
-            <Field label="RPE global de la sesión · 1–10" value={metrics.sessionRpe}
-              onChangeText={(v) => updateMetric("sessionRpe", v)} keyboardType="decimal-pad" placeholder="Opcional" />
+            <Field
+              label="RPE global de la sesión · 1–10"
+              value={metrics.sessionRpe}
+              onChangeText={(v) => updateMetric("sessionRpe", v)}
+              keyboardType="decimal-pad"
+              placeholder="Opcional"
+            />
             <View style={styles.grid}>
               <View style={{ flex: 1 }}>
-                <Field label="FC media · bpm" value={metrics.averageHeartRate}
-                  onChangeText={(v) => updateMetric("averageHeartRate", v)} keyboardType="number-pad" placeholder="Opcional" />
+                <Field
+                  label="FC media · bpm"
+                  value={metrics.averageHeartRate}
+                  onChangeText={(v) => updateMetric("averageHeartRate", v)}
+                  keyboardType="number-pad"
+                  placeholder="Opcional"
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Field label="FC máxima · bpm" value={metrics.maxHeartRate}
-                  onChangeText={(v) => updateMetric("maxHeartRate", v)} keyboardType="number-pad" placeholder="Opcional" />
+                <Field
+                  label="FC máxima · bpm"
+                  value={metrics.maxHeartRate}
+                  onChangeText={(v) => updateMetric("maxHeartRate", v)}
+                  keyboardType="number-pad"
+                  placeholder="Opcional"
+                />
               </View>
             </View>
             <View style={styles.grid}>
               <View style={{ flex: 1 }}>
-                <Field label="Potencia media · W" value={metrics.averagePower}
-                  onChangeText={(v) => updateMetric("averagePower", v)} keyboardType="decimal-pad" placeholder="Opcional" />
+                <Field
+                  label="Potencia media · W"
+                  value={metrics.averagePower}
+                  onChangeText={(v) => updateMetric("averagePower", v)}
+                  keyboardType="decimal-pad"
+                  placeholder="Opcional"
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Field label="Potencia normalizada · W" value={metrics.normalizedPower}
-                  onChangeText={(v) => updateMetric("normalizedPower", v)} keyboardType="decimal-pad" placeholder="Opcional" />
+                <Field
+                  label="Potencia normalizada · W"
+                  value={metrics.normalizedPower}
+                  onChangeText={(v) => updateMetric("normalizedPower", v)}
+                  keyboardType="decimal-pad"
+                  placeholder="Opcional"
+                />
               </View>
             </View>
             <View style={styles.grid}>
               <View style={{ flex: 1 }}>
-                <Field label="Cadencia · rpm" value={metrics.cadence}
-                  onChangeText={(v) => updateMetric("cadence", v)} keyboardType="number-pad" placeholder="Opcional" />
+                <Field
+                  label="Cadencia · rpm"
+                  value={metrics.cadence}
+                  onChangeText={(v) => updateMetric("cadence", v)}
+                  keyboardType="number-pad"
+                  placeholder="Opcional"
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Field label="Desnivel positivo · m" value={metrics.elevation}
-                  onChangeText={(v) => updateMetric("elevation", v)} keyboardType="decimal-pad" placeholder="Opcional" />
+                <Field
+                  label="Desnivel positivo · m"
+                  value={metrics.elevation}
+                  onChangeText={(v) => updateMetric("elevation", v)}
+                  keyboardType="decimal-pad"
+                  placeholder="Opcional"
+                />
               </View>
             </View>
           </Card>
