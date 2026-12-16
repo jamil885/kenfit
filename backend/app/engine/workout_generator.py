@@ -106,12 +106,25 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "progression": "Extend time gradually; add intensity only after stable recovery.",
             "notes": f"Week {week}: {dose['phase']}. Personal power/HR zones require individual testing; KenFit does not invent FTP or threshold zones.",
         }
-    if discipline in {"running", "endurance"}:
+    if discipline == "running":
         seconds = min(minutes * 60, 900 if beginner else 1800)
+        if dose["phase"] == "build":
+            cue = "If symptom-free, progress toward 3 min easy running / 1 min walking."
+        elif dose["phase"] in {"deload", "taper"}:
+            cue = "Keep this week easy; add walk breaks and reduce impact if recovery is poor."
+        else:
+            cue = "Use easy run-walk intervals; walk breaks are always acceptable."
         return {
             "duration_seconds": int(seconds), "intensity": "Talk test; easy RPE 3-4",
+            "progression": "Progress run intervals only when recovery and symptoms remain stable.",
+            "notes": f"Week {week}: {dose['phase']}. {cue} Not a race-specific plan.",
+        }
+    if discipline == "endurance":
+        seconds = min(minutes * 60, 1800)
+        return {
+            "duration_seconds": int(seconds * factor), "intensity": "Talk test; easy RPE 3-4",
             "progression": "Extend easy duration gradually; keep walk breaks when needed.",
-            "notes": f"Week {week}: {dose['phase']}. Easy aerobic work only; keep walk breaks when needed. Not a race-specific plan.",
+            "notes": f"Week {week}: {dose['phase']}. Conversational aerobic work, not a race-specific plan.",
         }
     if discipline == "conditioning":
         return {
