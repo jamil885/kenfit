@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { Alert, Text } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Screen, Heading, Card, Button, Field, ErrorBox, Loading, Section, Row, Chips, Notice, styles } from "../components/ui";
 import { request, allPages } from "../lib/api";
 import { message } from "../lib/utils";
-import type { RootStackParams, Plan, Split, Workout } from "../types";
+import type { Plan, Split, Workout } from "../types";
 
 type Mode = "split" | "plan";
-export function ContentManagerScreen({ navigation }: NativeStackScreenProps<RootStackParams, "ContentManager">) {
+export function ContentManagerScreen() {
   const cache = useQueryClient();
   const [mode, setMode] = useState<Mode>("split");
   const [selected, setSelected] = useState<Split | Plan | null>(null);
