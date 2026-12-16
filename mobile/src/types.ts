@@ -227,3 +227,45 @@ export type TabParams = {
   Progress: undefined;
   Profile: undefined;
 };
+
+
+export type WeeklyVolume = {
+  plan_id: number;
+  weeks_included: number[];
+  week_filter: number | null;
+  muscle_groups: {
+    muscle_group: string;
+    effective_set_estimate: number;
+    direct_sets: number;
+    weekly_frequency: number;
+  }[];
+  method: string;
+  limitation: string;
+};
+
+export type PerformanceSummary = {
+  days: number;
+  sessions: number;
+  duration_seconds: number;
+  mean_session_rpe: number | null;
+  mean_heart_rate_bpm: number | null;
+  mean_power_w: number | null;
+  mean_cadence_rpm: number | null;
+  mean_elevation_gain_m: number | null;
+  notice: string;
+};
+
+export type LifeStage =
+  | "pregnancy"
+  | "postpartum"
+  | "perimenopause"
+  | "menopause";
+
+export type LifeStageGuidance = {
+  stage: LifeStage;
+  title: string;
+  principles: string[];
+  safety_boundary: string;
+  programming_status: string;
+  professional_review_required_for: string[];
+};
