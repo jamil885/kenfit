@@ -217,8 +217,11 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
         key=lambda log: log.performed_on,
     )
 
-    def mean(field: str):
-        values = [getattr(log, field, None) for log in completed]
+    def mean(field: str, legacy_field: str | None = None):
+        values = [
+            getattr(log, field, getattr(log, legacy_field, None) if legacy_field else None)
+            for log in completed
+        ]
         values = [float(value) for value in values if value is not None]
         return round(sum(values) / len(values), 1) if values else None
 
@@ -244,7 +247,7 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
             "max_heart_rate_bpm": log.max_heart_rate_bpm,
             "average_power_w": log.average_power_w,
             "normalized_power_w": log.normalized_power_w,
-            "cadence_rpm": log.average_cadence_rpm,
+            "cadence_rpm": getattr(log, "average_cadence_rpm", getattr(log, "cadence_rpm", None)),
             "elevation_gain_m": log.elevation_gain_m,
         })
     return {
@@ -253,7 +256,7 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
         "mean_session_rpe": mean("session_rpe"),
         "mean_heart_rate_bpm": mean("average_heart_rate_bpm"),
         "mean_power_w": mean("average_power_w"),
-        "mean_cadence_rpm": mean("average_cadence_rpm"),
+        "mean_cadence_rpm": mean("average_cadence_rpm", "cadence_rpm"),
         "mean_elevation_gain_m": mean("elevation_gain_m"),
         "total_srpe_load_au": round(total_load, 1) if load_sessions else None,
         "weekly_srpe_load": [
