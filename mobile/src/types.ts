@@ -85,6 +85,13 @@ export type LogInput = {
   status: "completed" | "partial" | "skipped";
   duration_seconds?: number;
   notes?: string;
+  session_rpe?: number;
+  average_heart_rate_bpm?: number;
+  max_heart_rate_bpm?: number;
+  average_power_w?: number;
+  normalized_power_w?: number;
+  cadence_rpm?: number;
+  elevation_gain_m?: number;
   results: SetInput[];
 };
 export type WorkoutLog = Omit<LogInput, "results"> & {
@@ -165,6 +172,11 @@ export type CycleDailyLog = {
   symptoms: string[];
   energy_level: number | null;
   pain_level: number | null;
+  training_readiness: number | null;
+  sleep_quality: number | null;
+  stress_level: number | null;
+  recovery_level: number | null;
+  symptom_impact: number | null;
 };
 export type CycleOverview = {
   enabled: boolean;
@@ -180,7 +192,26 @@ export type CycleRecommendations = {
   training_adjustment: "maintain" | "adjust" | "recovery" | "flexible" | null;
   training_message: string;
   nutrition_guidance: string[];
+  performance_guidance: string[];
+  health_guidance: string[];
   based_on: string[];
+  notice: string;
+};
+
+export type FemaleAthleteGuidance = {
+  title: string;
+  discipline: string;
+  discipline_focus: string;
+  programming: string[];
+  cycle_and_hormones: string[];
+  fueling_and_health: string[];
+  injury_prevention: string[];
+  life_stages: string[];
+  generator_support: {
+    currently_supported: string[];
+    catalogued_but_not_auto_generated: string[];
+    notice: string;
+  };
   notice: string;
 };
 
@@ -202,4 +233,57 @@ export type TabParams = {
   Nutrition: undefined;
   Progress: undefined;
   Profile: undefined;
+};
+
+export type WeeklyVolume = {
+  plan_id: number;
+  weeks_included: number[];
+  week_filter: number | null;
+  muscle_groups: {
+    muscle_group: string;
+    effective_set_estimate: number;
+    direct_sets: number;
+    weekly_frequency: number;
+  }[];
+  method: string;
+  limitation: string;
+};
+
+export type PerformanceSummary = {
+  days: number;
+  sessions: number;
+  duration_seconds: number;
+  mean_session_rpe: number | null;
+  mean_heart_rate_bpm: number | null;
+  mean_power_w: number | null;
+  mean_cadence_rpm: number | null;
+  mean_elevation_gain_m: number | null;
+  total_srpe_load_au: number | null;
+  weekly_srpe_load: { week: string; load_au: number }[];
+  recent_sessions: {
+    performed_on: string;
+    workout_name: string;
+    duration_seconds: number | null;
+    session_rpe: number | null;
+    session_load_au: number | null;
+    average_heart_rate_bpm: number | null;
+    max_heart_rate_bpm: number | null;
+    average_power_w: number | null;
+    normalized_power_w: number | null;
+    cadence_rpm: number | null;
+    elevation_gain_m: number | null;
+  }[];
+  notice: string;
+};
+
+export type LifeStage =
+  "pregnancy" | "postpartum" | "perimenopause" | "menopause";
+
+export type LifeStageGuidance = {
+  stage: LifeStage;
+  title: string;
+  principles: string[];
+  safety_boundary: string;
+  programming_status: string;
+  professional_review_required_for: string[];
 };

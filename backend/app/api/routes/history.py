@@ -1,8 +1,12 @@
+from datetime import date, timedelta
+
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.session import get_db
+from app.engine.advanced_training import summarize_performance
 from app.models.training import WeightEntry, WorkoutLog
 from app.models.user import User
 from app.schemas.training import WeightCreate, WeightResponse, WorkoutLogCreate, WorkoutLogResponse
@@ -75,3 +79,21 @@ def delete_weight(
 @router.get("/progress/summary")
 def summary(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return progress_summary(db, user.id)
+
+
+
+@router.get("/progress/performance")
+def performance(
+    days: int = Query(90, ge=7, le=365),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    cutoff = date.today() - timedelta(days=days)
+    logs = list(
+        db.scalars(
+            select(WorkoutLog)
+            .where(WorkoutLog.user_id == user.id, WorkoutLog.performed_on >= cutoff)
+            .order_by(WorkoutLog.performed_on)
+        )
+    )
+    return {"days": days, **summarize_performance(logs)}

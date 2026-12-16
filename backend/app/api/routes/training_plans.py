@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.db.session import get_db
+from app.engine.advanced_training import calculate_weekly_volume
 from app.models.training import TrainingPlan
 from app.models.user import User
 from app.repositories.content import list_content
@@ -56,3 +57,15 @@ def duplicate(
     content_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ):
     return duplicate_content(db, TrainingPlan, content_id, user.id)
+
+
+
+@router.get("/{content_id}/weekly-volume")
+def weekly_volume(
+    content_id: int,
+    week: int | None = Query(None, ge=1, le=52),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    plan = readable(db, TrainingPlan, content_id, user.id)
+    return calculate_weekly_volume(db, plan.id, week)

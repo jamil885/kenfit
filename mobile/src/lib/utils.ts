@@ -15,6 +15,13 @@ export const disciplineLabels: Record<string, string> = {
   running: "Running",
   mobility: "Movilidad",
   hybrid: "Híbrido",
+  hypertrophy: "Hipertrofia",
+  cycling: "Ciclismo",
+  calisthenics: "Calistenia",
+  weightlifting: "Halterofilia",
+  power: "Potencia",
+  conditioning: "Acondicionamiento",
+  endurance: "Resistencia",
 };
 export const mealLabels: Record<string, string> = {
   breakfast: "Desayuno",

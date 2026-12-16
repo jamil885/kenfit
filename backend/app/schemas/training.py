@@ -136,6 +136,13 @@ class WorkoutLogCreate(Schema):
     duration_seconds: int | None = Field(default=None, gt=0, le=86400)
     notes: str | None = Field(default=None, max_length=2000)
     results: list[ResultCreate] = Field(default_factory=list, max_length=1000)
+    session_rpe: float | None = Field(default=None, ge=1, le=10)
+    average_heart_rate_bpm: int | None = Field(default=None, ge=30, le=240)
+    max_heart_rate_bpm: int | None = Field(default=None, ge=30, le=250)
+    average_power_w: float | None = Field(default=None, ge=0, le=3000)
+    normalized_power_w: float | None = Field(default=None, ge=0, le=3000)
+    cadence_rpm: int | None = Field(default=None, ge=0, le=250)
+    elevation_gain_m: float | None = Field(default=None, ge=0, le=100000)
     _date = field_validator("performed_on")(not_future)
 
     @model_validator(mode="after")
@@ -146,6 +153,9 @@ class WorkoutLogCreate(Schema):
             raise ValueError("Skipped workouts cannot have results")
         if self.status != "skipped" and not self.results:
             raise ValueError("Completed or partial workouts require results")
+        if (self.average_heart_rate_bpm is not None and self.max_heart_rate_bpm is not None
+                and self.average_heart_rate_bpm > self.max_heart_rate_bpm):
+            raise ValueError("Average heart rate cannot exceed maximum heart rate")
         return self
 
 
@@ -168,6 +178,13 @@ class WorkoutLogResponse(Schema):
     duration_seconds: int | None
     notes: str | None
     results: list[ResultResponse]
+    session_rpe: float | None = None
+    average_heart_rate_bpm: int | None = None
+    max_heart_rate_bpm: int | None = None
+    average_power_w: float | None = None
+    normalized_power_w: float | None = None
+    cadence_rpm: int | None = None
+    elevation_gain_m: float | None = None
 
 
 class WeightCreate(Schema):
@@ -184,7 +201,24 @@ class GenerateRequest(Schema):
     days_per_week: int | None = Field(default=None, ge=1, le=6)
     weeks: int = Field(default=4, ge=1, le=12)
     equipment: list[str] | None = Field(default=None, max_length=20)
-    discipline: Literal["strength", "running", "mobility"] | None = None
+    discipline: Literal[
+        "strength", "hypertrophy", "power", "endurance", "running", "cycling",
+        "calisthenics", "weightlifting", "conditioning", "mobility", "hybrid"
+    ] | None = None
+
+
+
+class FemaleAthleteGuidanceResponse(Schema):
+    title: str
+    discipline: str
+    discipline_focus: str
+    programming: list[str]
+    cycle_and_hormones: list[str]
+    fueling_and_health: list[str]
+    injury_prevention: list[str]
+    life_stages: list[str]
+    generator_support: dict[str, object]
+    notice: str
 
 
 class ProgressionRequest(Schema):

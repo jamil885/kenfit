@@ -20,7 +20,13 @@ import {
 import { request, allPages } from "../lib/api";
 import { today, format, displayDate, numeric, message } from "../lib/utils";
 import { colors as c } from "../theme";
-import type { RootStackParams, Progress, Weight, WorkoutLog } from "../types";
+import type {
+  RootStackParams,
+  Progress,
+  Weight,
+  WorkoutLog,
+  PerformanceSummary,
+} from "../types";
 export function ProgressScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
     cache = useQueryClient();
@@ -35,6 +41,11 @@ export function ProgressScreen() {
   const logs = useQuery({
     queryKey: ["logs"],
     queryFn: ({ signal }) => allPages<WorkoutLog>("/workout-logs", signal),
+  });
+  const performance = useQuery({
+    queryKey: ["performance", 90],
+    queryFn: ({ signal }) =>
+      request<PerformanceSummary>("/progress/performance?days=90", { signal }),
   });
   const [weight, setWeight] = useState(""),
     [busy, setBusy] = useState(false),
@@ -74,9 +85,13 @@ export function ProgressScreen() {
         void summary.refetch();
         void weights.refetch();
         void logs.refetch();
+        void performance.refetch();
       }}
       refreshing={
-        summary.isRefetching || weights.isRefetching || logs.isRefetching
+        summary.isRefetching ||
+        weights.isRefetching ||
+        logs.isRefetching ||
+        performance.isRefetching
       }
     >
       <Heading
@@ -107,6 +122,76 @@ export function ProgressScreen() {
           </Card>
         </View>
       )}
+      <Section title="Rendimiento · últimos 90 días" />
+      <Card>
+        {performance.isPending ? (
+          <Loading />
+        ) : performance.error ? (
+          <ErrorBox
+            error={message(performance.error)}
+            retry={() => void performance.refetch()}
+          />
+        ) : (
+          <>
+            <View style={styles.grid}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stat}>
+                  {format(performance.data.sessions)}
+                </Text>
+                <Text style={styles.caption}>Sesiones completadas</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stat}>
+                  {format(performance.data.mean_session_rpe, 1)}
+                </Text>
+                <Text style={styles.caption}>RPE medio</Text>
+              </View>
+            </View>
+            <View style={styles.grid}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>
+                  {performance.data.mean_power_w == null
+                    ? "—"
+                    : `${format(performance.data.mean_power_w)} W`}
+                </Text>
+                <Text style={styles.caption}>Potencia media</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>
+                  {performance.data.mean_heart_rate_bpm == null
+                    ? "—"
+                    : `${format(performance.data.mean_heart_rate_bpm)} bpm`}
+                </Text>
+                <Text style={styles.caption}>FC media</Text>
+              </View>
+            </View>
+            <Text style={styles.body}>
+              Cadencia:{" "}
+              {performance.data.mean_cadence_rpm == null
+                ? "—"
+                : `${format(performance.data.mean_cadence_rpm)} rpm`}
+              {" · "}Desnivel:{" "}
+              {performance.data.mean_elevation_gain_m == null
+                ? "—"
+                : `${format(performance.data.mean_elevation_gain_m)} m`}
+            </Text>
+            <Text style={styles.body}>
+              Carga interna acumulada (RPE × minutos):{" "}
+              {performance.data.total_srpe_load_au == null
+                ? "—"
+                : `${format(performance.data.total_srpe_load_au, 1)} UA`}
+            </Text>
+            {performance.data.weekly_srpe_load.slice(-4).map((item) => (
+              <Row
+                key={item.week}
+                title={item.week}
+                subtitle={`${format(item.load_au, 1)} unidades de carga`}
+              />
+            ))}
+            <Notice>{performance.data.notice}</Notice>
+          </>
+        )}
+      </Card>
       <Card>
         <Text style={styles.cardTitle}>Tu peso, con perspectiva</Text>
         {weights.error ? (

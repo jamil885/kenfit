@@ -86,10 +86,16 @@ def test_daily_logs_are_validated_private_and_editable(client, accounts):
             "symptoms": ["cramps", "fatigue"],
             "energy_level": 2,
             "pain_level": 3,
+            "training_readiness": 2,
+            "sleep_quality": 2,
+            "stress_level": 4,
+            "recovery_level": 2,
+            "symptom_impact": 3,
         },
     )
     assert created.status_code == 201, created.text
     log_id = created.json()["id"]
+    assert created.json()["training_readiness"] == 2
     assert client.get("/cycle/daily-logs", headers=second).json() == []
     assert client.patch(
         f"/cycle/daily-logs/{log_id}",
@@ -116,15 +122,11 @@ def test_daily_logs_are_validated_private_and_editable(client, accounts):
     assert updated.json()["energy_level"] == 4
 
 
-def test_cycle_recommendations_follow_reported_wellbeing_not_phase(client, cycle_user):
+def test_cycle_recommendations_use_recent_wellbeing_not_estimated_phase(client, cycle_user):
     client.put(
         "/cycle/settings",
         headers=cycle_user,
-        json={
-            "enabled": True,
-            "average_cycle_length": 28,
-            "average_period_length": 5,
-        },
+        json={"enabled": True, "average_cycle_length": 28, "average_period_length": 5},
     )
     client.post(
         "/cycle/periods",
@@ -137,25 +139,51 @@ def test_cycle_recommendations_follow_reported_wellbeing_not_phase(client, cycle
         json={
             "recorded_on": date.today().isoformat(),
             "symptoms": ["cramps"],
-            "energy_level": 2,
-            "pain_level": 4,
+            "energy_level": 4,
+            "pain_level": 1,
+            "training_readiness": 2,
+            "sleep_quality": 2,
+            "stress_level": 4,
+            "recovery_level": 2,
+            "symptom_impact": 1,
         },
     )
     result = client.get("/cycle/recommendations", headers=cycle_user)
     assert result.status_code == 200
-    assert result.json()["training_adjustment"] == "recovery"
+    assert result.json()["training_adjustment"] == "adjust"
     assert result.json()["estimated_phase"] is not None
+    assert "health_guidance" in result.json()
+    assert "performance_guidance" in result.json()
+
+
+def test_stale_wellbeing_log_is_not_used_for_today_recommendation(client, cycle_user):
+    client.put(
+        "/cycle/settings",
+        headers=cycle_user,
+        json={"enabled": True, "average_cycle_length": 28, "average_period_length": 5},
+    )
+    client.post(
+        "/cycle/daily-logs",
+        headers=cycle_user,
+        json={
+            "recorded_on": (date.today() - timedelta(days=4)).isoformat(),
+            "energy_level": 1,
+            "pain_level": 5,
+            "training_readiness": 1,
+        },
+    )
+    result = client.get("/cycle/recommendations", headers=cycle_user)
+    assert result.status_code == 200
+    assert result.json()["training_adjustment"] == "flexible"
+    assert result.json()["based_on"] == []
+    assert result.json()["last_reported_on"] == (date.today() - timedelta(days=4)).isoformat()
 
 
 def test_disabling_cycle_stops_recommendations_and_data_can_be_erased(client, cycle_user):
     client.put(
         "/cycle/settings",
         headers=cycle_user,
-        json={
-            "enabled": True,
-            "average_cycle_length": 28,
-            "average_period_length": 5,
-        },
+        json={"enabled": True, "average_cycle_length": 28, "average_period_length": 5},
     )
     client.post(
         "/cycle/periods",
@@ -165,11 +193,7 @@ def test_disabling_cycle_stops_recommendations_and_data_can_be_erased(client, cy
     client.put(
         "/cycle/settings",
         headers=cycle_user,
-        json={
-            "enabled": False,
-            "average_cycle_length": 28,
-            "average_period_length": 5,
-        },
+        json={"enabled": False, "average_cycle_length": 28, "average_period_length": 5},
     )
     result = client.get("/cycle/recommendations", headers=cycle_user)
     assert result.status_code == 200
@@ -182,17 +206,11 @@ def test_disabling_cycle_stops_recommendations_and_data_can_be_erased(client, cy
     assert client.get("/cycle/periods", headers=cycle_user).json() == []
 
 
-def test_estimated_phase_alone_never_changes_training_recommendation(
-    client, cycle_user
-):
+def test_estimated_phase_alone_never_changes_training_recommendation(client, cycle_user):
     client.put(
         "/cycle/settings",
         headers=cycle_user,
-        json={
-            "enabled": True,
-            "average_cycle_length": 28,
-            "average_period_length": 5,
-        },
+        json={"enabled": True, "average_cycle_length": 28, "average_period_length": 5},
     )
     client.post(
         "/cycle/periods",

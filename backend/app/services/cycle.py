@@ -34,7 +34,10 @@ def list_periods(db: Session, user_id: int):
     )
 
 
-def _validate_period_overlap(db: Session, user_id: int, start_date: date, end_date: date | None, exclude_id: int | None = None):
+def _validate_period_overlap(
+    db: Session, user_id: int, start_date: date, end_date: date | None,
+    exclude_id: int | None = None,
+):
     periods = db.scalars(select(CyclePeriod).where(CyclePeriod.user_id == user_id))
     new_end = end_date or start_date
     for period in periods:
@@ -141,12 +144,13 @@ def delete_cycle_data(db: Session, user_id: int):
 
 
 def get_overview(db: Session, user_id: int, as_of: date | None = None):
+    today = as_of or date.today()
     settings = get_settings(db, user_id)
     if settings is None or not settings.enabled:
         return {"enabled": False, "notice": "KenFit Cycle está desactivado."}
     latest_period = db.scalar(
         select(CyclePeriod)
-        .where(CyclePeriod.user_id == user_id)
+        .where(CyclePeriod.user_id == user_id, CyclePeriod.start_date <= today)
         .order_by(CyclePeriod.start_date.desc())
         .limit(1)
     )
@@ -159,7 +163,7 @@ def get_overview(db: Session, user_id: int, as_of: date | None = None):
         last_period_start=latest_period.start_date,
         cycle_length_days=settings.average_cycle_length,
         period_length_days=settings.average_period_length,
-        as_of=as_of,
+        as_of=today,
     )
     return {
         "enabled": True,
@@ -170,33 +174,47 @@ def get_overview(db: Session, user_id: int, as_of: date | None = None):
     }
 
 
-def get_recommendations(db: Session, user_id: int):
+def get_recommendations(db: Session, user_id: int, as_of: date | None = None):
     from app.engine.cycle_adaptation import recommend_cycle_adaptation
 
+    today = as_of or date.today()
     settings = get_settings(db, user_id)
     if settings is None or not settings.enabled:
         return {
             "enabled": False,
             "training_adjustment": None,
-            "training_message": "Activa KenFit Cycle si deseas recibir recomendaciones.",
+            "training_message": "Activa KenFit Cycle si deseas registrar síntomas y bienestar.",
             "nutrition_guidance": [],
+            "performance_guidance": [],
+            "health_guidance": [],
             "based_on": [],
             "notice": "KenFit Cycle está desactivado. No se modifica tu plan.",
         }
 
-    overview = get_overview(db, user_id)
+    overview = get_overview(db, user_id, as_of=today)
     latest_log = db.scalar(
         select(CycleDailyLog)
         .where(
             CycleDailyLog.user_id == user_id,
-            CycleDailyLog.recorded_on == date.today(),
+            CycleDailyLog.recorded_on <= today,
         )
+        .order_by(CycleDailyLog.recorded_on.desc())
         .limit(1)
     )
+    fresh_log = (
+        latest_log
+        if latest_log is not None and (today - latest_log.recorded_on).days <= 2
+        else None
+    )
     suggestion = recommend_cycle_adaptation(
-        energy_level=latest_log.energy_level if latest_log else None,
-        pain_level=latest_log.pain_level if latest_log else None,
-        symptoms=latest_log.symptoms if latest_log else [],
+        energy_level=fresh_log.energy_level if fresh_log else None,
+        pain_level=fresh_log.pain_level if fresh_log else None,
+        symptoms=fresh_log.symptoms if fresh_log else [],
+        training_readiness=fresh_log.training_readiness if fresh_log else None,
+        sleep_quality=fresh_log.sleep_quality if fresh_log else None,
+        stress_level=fresh_log.stress_level if fresh_log else None,
+        recovery_level=fresh_log.recovery_level if fresh_log else None,
+        symptom_impact=fresh_log.symptom_impact if fresh_log else None,
     )
     return {
         "enabled": True,
@@ -204,12 +222,23 @@ def get_recommendations(db: Session, user_id: int):
         "last_reported_on": latest_log.recorded_on if latest_log else None,
         **suggestion,
         "nutrition_guidance": [
-            "Mantén una alimentación suficiente y regular acorde con tu objetivo.",
-            "Hidrátate y elige alimentos que toleres bien; no se cambian calorías ni macros por una fase estimada.",
+            "Prioriza una ingesta suficiente y regular que sostenga tu carga de entrenamiento y objetivo.",
+            "No se cambian calorías ni macros por una fase menstrual estimada.",
+            "Evita usar el ejercicio para compensar comidas o justificar déficits energéticos agresivos.",
+        ],
+        "performance_guidance": [
+            "La fase estimada no reduce ni aumenta automáticamente la carga: decide según tu respuesta individual.",
+            "Registra energía, sueño, recuperación, disposición para entrenar y efecto de los síntomas para reconocer patrones propios.",
+            "Los principios de fuerza, hipertrofia y resistencia se programan según el objetivo, experiencia y respuesta, no con reglas distintas por sexo.",
+        ],
+        "health_guidance": [
+            "Fatiga persistente, deterioro del rendimiento, menstruaciones ausentes o irregulares y lesiones óseas por estrés merecen valoración por medicina deportiva y nutrición deportiva; esta app no diagnostica REDs ni la tríada de la atleta.",
+            "Sangrado menstrual abundante, dietas restrictivas o veganas y cargas elevadas pueden aumentar el riesgo de déficit de hierro; consulta con un profesional si corresponde valorar hemograma, ferritina y saturación de transferrina.",
+            "La salud ósea requiere energía suficiente y atención a calcio y vitamina D; no uses suplementos ni dosis terapéuticas sin orientación profesional.",
         ],
         "notice": (
-            "La fase es una estimación de calendario, no una medición hormonal. "
-            "Estas sugerencias se basan en tu bienestar reportado y no modifican "
-            "automáticamente tu plan ni sustituyen orientación profesional."
+            "La fase es una estimación de calendario, no una medición hormonal ni una predicción fiable de rendimiento. "
+            "Las sugerencias se basan en bienestar reciente autorreportado; son orientativas, no modifican automáticamente "
+            "tu plan y no sustituyen evaluación médica."
         ),
     }

@@ -45,6 +45,43 @@ const symptomOptions = [
   ["sleep_changes", "Cambios de sueño"],
 ] as const;
 
+function RatingScale({
+  label,
+  value,
+  min = 1,
+  max = 5,
+  caption,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  min?: number;
+  max?: number;
+  caption: string;
+  onChange: (value: string) => void;
+}) {
+  const values = Array.from({ length: max - min + 1 }, (_, index) =>
+    String(min + index),
+  );
+
+  return (
+    <View>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.wrap}>
+        {values.map((item) => (
+          <Button
+            key={item}
+            title={item}
+            secondary={value !== item}
+            onPress={() => onChange(item)}
+          />
+        ))}
+      </View>
+      <Text style={styles.caption}>{caption}</Text>
+    </View>
+  );
+}
+
 export function CycleScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Cycle">) {
@@ -85,6 +122,11 @@ export function CycleScreen({
   const [periodEnd, setPeriodEnd] = useState("");
   const [energy, setEnergy] = useState("3");
   const [pain, setPain] = useState("0");
+  const [readiness, setReadiness] = useState("3");
+  const [sleep, setSleep] = useState("3");
+  const [stress, setStress] = useState("3");
+  const [recovery, setRecovery] = useState("3");
+  const [symptomImpact, setSymptomImpact] = useState("0");
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,6 +153,11 @@ export function CycleScreen({
     if (todayLog) {
       setEnergy(String(todayLog.energy_level ?? 3));
       setPain(String(todayLog.pain_level ?? 0));
+      setReadiness(String(todayLog.training_readiness ?? 3));
+      setSleep(String(todayLog.sleep_quality ?? 3));
+      setStress(String(todayLog.stress_level ?? 3));
+      setRecovery(String(todayLog.recovery_level ?? 3));
+      setSymptomImpact(String(todayLog.symptom_impact ?? 0));
       setSymptoms(todayLog.symptoms);
     }
   }, [todayLog]);
@@ -176,6 +223,11 @@ export function CycleScreen({
         symptoms,
         energy_level: Number(energy),
         pain_level: Number(pain),
+        training_readiness: Number(readiness),
+        sleep_quality: Number(sleep),
+        stress_level: Number(stress),
+        recovery_level: Number(recovery),
+        symptom_impact: Number(symptomImpact),
       };
       await request(
         todayLog ? `/cycle/daily-logs/${todayLog.id}` : "/cycle/daily-logs",
@@ -205,6 +257,11 @@ export function CycleScreen({
                 setSymptoms([]);
                 setEnergy("3");
                 setPain("0");
+                setReadiness("3");
+                setSleep("3");
+                setStress("3");
+                setRecovery("3");
+                setSymptomImpact("0");
                 setPeriodStart("");
                 setPeriodEnd("");
                 cache.removeQueries({ queryKey: ["cycle", "overview"] });
@@ -365,33 +422,54 @@ export function CycleScreen({
           <Section title="¿Cómo te sientes hoy?" />
           <Card>
             <Text style={styles.body}>
-              Registra tu bienestar para recibir una recomendación más útil.
-              Puedes cambiarla durante el día.
+              Registra energía, recuperación y cómo te afecta cualquier síntoma.
+              Las recomendaciones se basan en tu respuesta individual, no en una
+              regla fija por fase menstrual.
             </Text>
-            <Text style={styles.label}>Energía</Text>
-            <View style={styles.wrap}>
-              {["1", "2", "3", "4", "5"].map((value) => (
-                <Button
-                  key={value}
-                  title={value}
-                  secondary={energy !== value}
-                  onPress={() => setEnergy(value)}
-                />
-              ))}
-            </View>
-            <Text style={styles.caption}>1 = muy baja · 5 = muy alta</Text>
-            <Text style={styles.label}>Dolor o molestias</Text>
-            <View style={styles.wrap}>
-              {["0", "1", "2", "3", "4", "5"].map((value) => (
-                <Button
-                  key={value}
-                  title={value}
-                  secondary={pain !== value}
-                  onPress={() => setPain(value)}
-                />
-              ))}
-            </View>
-            <Text style={styles.caption}>0 = ninguno · 5 = muy intenso</Text>
+            <RatingScale
+              label="Energía"
+              value={energy}
+              caption="1 = muy baja · 5 = muy alta"
+              onChange={setEnergy}
+            />
+            <RatingScale
+              label="Preparación para entrenar"
+              value={readiness}
+              caption="1 = nada preparada · 5 = totalmente preparada"
+              onChange={setReadiness}
+            />
+            <RatingScale
+              label="Calidad del sueño"
+              value={sleep}
+              caption="1 = muy mala · 5 = excelente"
+              onChange={setSleep}
+            />
+            <RatingScale
+              label="Estrés percibido"
+              value={stress}
+              caption="1 = muy bajo · 5 = muy alto"
+              onChange={setStress}
+            />
+            <RatingScale
+              label="Recuperación muscular y general"
+              value={recovery}
+              caption="1 = muy mala · 5 = excelente"
+              onChange={setRecovery}
+            />
+            <RatingScale
+              label="Dolor o molestias"
+              value={pain}
+              min={0}
+              caption="0 = ninguno · 5 = muy intenso"
+              onChange={setPain}
+            />
+            <RatingScale
+              label="¿Cuánto afectan los síntomas a tu entrenamiento?"
+              value={symptomImpact}
+              min={0}
+              caption="0 = nada · 5 = afectan muchísimo"
+              onChange={setSymptomImpact}
+            />
             <Text style={styles.label}>Síntomas (puedes elegir varios)</Text>
             <View style={styles.wrap}>
               {symptomOptions.map(([value, label]) => (
@@ -443,8 +521,20 @@ export function CycleScreen({
               <Text style={styles.body}>
                 {recommendations.data.training_message}
               </Text>
+              <Text style={styles.eyebrow}>RENDIMIENTO</Text>
+              {recommendations.data.performance_guidance.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
               <Text style={styles.eyebrow}>NUTRICIÓN</Text>
               {recommendations.data.nutrition_guidance.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Text style={styles.eyebrow}>SALUD DE LA ATLETA</Text>
+              {recommendations.data.health_guidance.map((item) => (
                 <Text key={item} style={styles.body}>
                   • {item}
                 </Text>
