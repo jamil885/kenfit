@@ -12,7 +12,7 @@ from app.services.training import create_content, user_record
 DISCIPLINE_EXERCISES = {
     "strength": ["Bodyweight squat", "Incline push-up", "Glute bridge", "Bird dog"],
     "hypertrophy": ["Bodyweight squat", "Incline push-up", "Glute bridge", "Bird dog"],
-    "running": ["Easy run"],
+    "running": ["Easy run"],\n    "endurance": ["Endurance aerobic interval"],
     "mobility": ["Hip mobility", "Shoulder mobility"],
     "cycling": ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling tempo interval", "Cycling cool-down"],
     "calisthenics": ["Push-up", "Bodyweight squat", "Hollow body hold", "Bulgarian split squat"],
