@@ -27,7 +27,7 @@ import { LogDetailScreen } from "./src/screens/LogDetail";
 import { CreateWorkoutScreen } from "./src/screens/CreateWorkout";
 import { CreateExerciseScreen } from "./src/screens/CreateExercise";
 import { CycleScreen } from "./src/screens/Cycle";
-import { AdvancedTrainingScreen } from "./src/screens/AdvancedTraining";
+import { AdvancedTrainingScreen } from "./src/screens/AdvancedTraining";\nimport { ContentManagerScreen } from "./src/screens/ContentManager";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
