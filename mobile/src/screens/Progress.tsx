@@ -175,6 +175,19 @@ export function ProgressScreen() {
                 ? "—"
                 : `${format(performance.data.mean_elevation_gain_m)} m`}
             </Text>
+            <Text style={styles.body}>
+              Carga interna acumulada (RPE × minutos):{" "}
+              {performance.data.total_srpe_load_au == null
+                ? "—"
+                : `${format(performance.data.total_srpe_load_au, 1)} UA`}
+            </Text>
+            {performance.data.weekly_srpe_load.slice(-4).map((item) => (
+              <Row
+                key={item.week}
+                title={item.week}
+                subtitle={`${format(item.load_au, 1)} unidades de carga`}
+              />
+            ))}
             <Notice>{performance.data.notice}</Notice>
           </>
         )}
