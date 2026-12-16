@@ -1,10 +1,5 @@
-"""Conservative starter templates built from the available exercise catalogue.
-
-Templates use short machine-readable prescription cues because the current
-schema bounds intensity/progression fields. Longer coaching instructions live
-in notes. Unsupported modalities are rejected instead of receiving a fake plan.
-"""
-
+"""Multi-discipline starter generator with explainable weekly periodization."""
+from app.engine.advanced_training import periodization_week
 from app.schemas.training import (
     PlanDayCreate,
     Prescription,
@@ -15,126 +10,153 @@ from app.schemas.training import (
 )
 
 DAY_PATTERNS = {
-    1: [1],
-    2: [1, 4],
-    3: [1, 3, 5],
-    4: [1, 2, 4, 6],
-    5: [1, 2, 3, 5, 6],
-    6: [1, 2, 3, 4, 5, 6],
+    1: [1], 2: [1, 4], 3: [1, 3, 5],
+    4: [1, 2, 4, 6], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6],
 }
 
-HYPERTROPHY_GOALS = {
-    "muscle_gain", "hypertrophy", "ganancia_muscular", "hipertrofia",
-}
-ENDURANCE_GOALS = {"muscular_endurance", "resistencia_muscular"}
+HYPERTROPHY_GOALS = {"muscle_gain", "hypertrophy", "ganancia_muscular", "hipertrofia"}
 STRENGTH_GOALS = {"strength", "fuerza", "general_strength"}
+ENDURANCE_GOALS = {"muscular_endurance", "resistencia_muscular"}
 
 
-def _goal_key(goal):
-    return (goal or "general_fitness").strip().lower().replace(" ", "_")
+def _key(value):
+    return (value or "general_fitness").strip().lower().replace(" ", "_")
 
 
-def _strength_targets(goal, beginner, session_minutes):
-    """Bodyweight-compatible starting prescription; never invent a %1RM."""
-    goal_key = _goal_key(goal)
-    sets = 1 if session_minutes < 20 else (2 if beginner else 3)
+def _scaled_sets(base, factor):
+    return max(1, round(base * factor))
 
-    if goal_key in HYPERTROPHY_GOALS:
+
+def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
+    dose = periodization_week(week, weeks, discipline, goal)
+    factor = dose["volume_factor"]
+    name = exercise.name.lower()
+    if discipline in {"strength", "hypertrophy"}:
+        if _key(goal) in HYPERTROPHY_GOALS:
+            sets, reps, rest = 3, 8 if beginner else 10, 90
+        elif _key(goal) in STRENGTH_GOALS:
+            sets, reps, rest = 3, 5 if not beginner else 8, 150
+        elif _key(goal) in ENDURANCE_GOALS:
+            sets, reps, rest = 2, 15, 60
+        else:
+            sets, reps, rest = 2, 10, 90
         return {
-            "sets": sets,
-            "reps": 10,
-            "rest_seconds": 120,
-            "intensity": "RPE 7–8; 2–3 RIR",
-            "progression": "Double progression; add load after target reps",
-            "notes": (
-                "Use controlled repetitions and stop with approximately 2–3 reps "
-                "in reserve. Increase repetitions within the target range before "
-                "adding external load or selecting a harder variation."
-            ),
+            "sets": _scaled_sets(sets, factor), "reps": reps, "rest_seconds": rest,
+            "intensity": dose["intensity_target"],
+            "progression": "Add clean reps first; increase load only after all sets are completed with target effort.",
+            "notes": f"Week {week}: {dose['phase']}. Use full comfortable range; stop with sound technique and recovery in mind.",
         }
-    if goal_key in ENDURANCE_GOALS:
+    if discipline == "calisthenics":
+        base = 3 if not beginner else 2
         return {
-            "sets": sets,
-            "reps": 15,
-            "rest_seconds": 60,
-            "intensity": "Steady; technique first",
-            "progression": "Add clean reps before harder variations",
-            "notes": "Avoid forced failure; preserve repeatable technique throughout each set.",
+            "sets": _scaled_sets(base, factor), "reps": 5 if "pull-up" in name else 8,
+            "rest_seconds": 120, "intensity": "RPE 6-8; 1-3 reps in reserve",
+            "progression": "Change one lever at a time: assistance, leverage, range, reps or hold duration.",
+            "notes": "Scale the movement to a technically clean variation. No forced reps or kipping unless the skill is specifically trained.",
         }
-    if goal_key in STRENGTH_GOALS:
+    if discipline == "weightlifting":
         return {
-            "sets": sets,
-            "reps": 8,
-            "rest_seconds": 150,
-            "intensity": "RPE 7–8; 2–3 RIR",
-            "progression": "Progress variation after all reps are controlled",
-            "notes": (
-                "Choose a bodyweight variation that leaves approximately 2–3 reps "
-                "in reserve. This starter does not estimate 1RM or prescribe a "
-                "percentage of maximal load."
-            ),
+            "sets": _scaled_sets(4, factor), "reps": 2 if "snatch" in name or "clean" in name else 3,
+            "rest_seconds": 180, "intensity": dose["intensity_target"],
+            "progression": "Increase load only after repeated technically sound sessions; no automatic 1RM or missed-lift targets.",
+            "notes": "Technical practice first. Stop the set when bar path, receiving position or balance degrades.",
         }
-    return {
-        "sets": sets,
-        "reps": 10,
-        "rest_seconds": 90,
-        "intensity": "Moderate; leave reps in reserve",
-        "progression": "Improve clean reps before adding difficulty",
-        "notes": "Use a repeatable effort and adjust the variation to current ability.",
-    }
+    if discipline == "power":
+        return {
+            "sets": _scaled_sets(3, factor), "reps": 3 if "jump" in name else 4,
+            "rest_seconds": 150, "intensity": dose["intensity_target"],
+            "progression": "Progress only while speed, height/distance and landing quality remain stable.",
+            "notes": "Low-volume explosive work with full recovery. Stop before fatigue changes movement quality.",
+        }
+    if discipline == "cycling":
+        if "warm-up" in name:
+            seconds = min(600, max(300, minutes * 60 // 5))
+            effort = "RPE 2-3; gradual warm-up"
+        elif "endurance" in name:
+            seconds = max(600, int(minutes * 60 * 0.55 * factor))
+            effort = "Talk test; RPE 3-4"
+        elif "tempo" in name:
+            seconds = 180
+            effort = "RPE 6; controlled tempo"
+        elif "high-intensity" in name:
+            seconds = 120
+            effort = "RPE 8; hard but repeatable"
+        elif "recovery" in name:
+            seconds = 180
+            effort = "RPE 1-2; very easy"
+        else:
+            seconds = min(300, max(180, minutes * 60 // 10))
+            effort = "RPE 1-2; cool-down"
+        return {
+            "sets": 3 if "tempo" in name or "high-intensity" in name else None,
+            "duration_seconds": seconds, "rest_seconds": 180 if "interval" in name or "tempo" in name else 0,
+            "intensity": effort,
+            "progression": "Extend total time gradually; add intensity only after stable recovery and consistent easy-volume tolerance.",
+            "notes": f"Week {week}: {dose['phase']}. Personal power/HR zones require individual testing; KenFit does not invent FTP or threshold zones.",
+        }
+    if discipline == "running":
+        seconds = min(minutes * 60, 900 if beginner else 1800)
+        return {
+            "duration_seconds": int(seconds * factor), "intensity": "Talk test; easy RPE 3-4",
+            "progression": "Extend easy duration gradually; keep walk breaks when needed.",
+            "notes": f"Week {week}: {dose['phase']}. Easy aerobic running only; not a race-specific plan.",
+        }
+    if discipline == "conditioning":
+        return {
+            "sets": _scaled_sets(5, factor), "duration_seconds": 30,
+            "rest_seconds": 60, "intensity": "Repeatable RPE 6-7",
+            "progression": "Add one interval or a small amount of work only if technique and recovery remain stable.",
+            "notes": "Keep intervals repeatable; this is not an all-out test. Stop if technique deteriorates.",
+        }
+    if discipline == "hybrid":
+        if "bike" in name or "run-walk" in name:
+            return {
+                "duration_seconds": int(600 * factor), "intensity": "Talk test; RPE 3-4",
+                "progression": "Progress aerobic time separately from strength volume.",
+                "notes": "Track endurance load separately; keep this block easy when strength quality is the priority.",
+            }
+        return {
+            "sets": _scaled_sets(3, factor), "reps": 8, "rest_seconds": 90,
+            "intensity": dose["intensity_target"],
+            "progression": "Progress strength and aerobic components independently; avoid increasing both in the same week.",
+            "notes": "Complete strength work with controlled technique before the easy aerobic block when strength is the main goal.",
+        }
+    if discipline == "mobility":
+        return {
+            "sets": 2, "duration_seconds": 30, "rest_seconds": 30,
+            "intensity": "Gentle, pain-free range",
+            "progression": "Increase comfortable range gradually without forcing end range.",
+            "notes": "Slow, controlled movement; this is not injury rehabilitation.",
+        }
+    raise ValueError(f"Unsupported discipline: {discipline}")
 
 
-def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness"):
-    beginner = (fitness_level or "").strip().lower() in (
-        "beginner", "principiante", "novice", "novato",
-    )
+def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1):
+    beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
+    selected = list(exercises)
+    if not selected:
+        raise ValueError("No suitable exercises are available for this discipline and equipment.")
     result = []
-
     for day in range(request.days_per_week):
+        # Rotate the catalogue so each day is not an identical copy.
+        rotated = selected[day % len(selected):] + selected[:day % len(selected)]
+        count = min(len(rotated), 5 if request.discipline in {"strength", "hypertrophy"} else 4)
         prescriptions = []
-        for index, exercise in enumerate(exercises):
+        for index, exercise in enumerate(rotated[:count]):
             values = {"exercise_id": exercise.id, "position": index + 1}
-
-            if request.discipline == "strength":
-                values.update(_strength_targets(goal, beginner, session_minutes))
-            elif request.discipline == "running":
-                duration = min(session_minutes * 60, 900 if beginner else 1800)
-                values.update(
-                    duration_seconds=duration,
-                    intensity="Talk test; easy RPE 3–4",
-                    progression="Extend duration only after comfortable recovery",
-                    notes=(
-                        "Easy aerobic starter only. Keep a conversational pace; "
-                        "walk breaks are acceptable. This is not an interval, tempo, "
-                        "long-run or race-specific program."
-                    ),
-                )
-            elif request.discipline == "mobility":
-                values.update(
-                    sets=2,
-                    duration_seconds=30,
-                    rest_seconds=30,
-                    intensity="Gentle, pain-free range",
-                    progression="Increase comfortable range gradually",
-                    notes="Move slowly and under control; never force painful end ranges.",
-                )
-            else:
-                raise ValueError(f"Unsupported starter discipline: {request.discipline}")
-
+            values.update(_prescribe(
+                exercise, request.discipline, goal, beginner, session_minutes, week, request.weeks
+            ))
             prescriptions.append(Prescription(**values))
-
-        result.append(
-            WorkoutCreate(
-                name=f"{request.discipline.title()} – session {day + 1}",
-                discipline=request.discipline,
-                description=(
-                    "Starter session. Begin with an easy warm-up, use controlled "
-                    "technique, and stop if you experience pain, dizziness or unusual symptoms."
-                ),
-                exercises=prescriptions,
-            )
-        )
-
+        result.append(WorkoutCreate(
+            name=f"{request.discipline.title()} · week {week} · session {day + 1}",
+            discipline=request.discipline,
+            description=(
+                f"Week {week} periodized session. Review the prescription, warm up, "
+                "and adjust to current ability. Stop for pain, dizziness or unusual symptoms."
+            ),
+            exercises=prescriptions,
+        ))
     return result
 
 
@@ -151,34 +173,26 @@ def build_split(request, workouts):
     )
 
 
-def build_plan(request, split, goal):
-    if request.discipline == "running":
-        description = (
-            "Easy-aerobic starter only. The current catalogue does not contain "
-            "tempo runs, intervals, long runs or race-specific progression; "
-            "do not treat this as a complete running-performance plan."
-        )
-    elif request.discipline == "mobility":
-        description = (
-            "Short general mobility starter using the available catalogue. "
-            "It is not injury rehabilitation or a comprehensive mobility assessment."
-        )
-    else:
-        description = (
-            "Full-body starter based on the current limited bodyweight catalogue. "
-            "It does not yet cover every major movement pattern or provide "
-            "individualized loading from a strength assessment."
-        )
-
+def build_plan(request, split, goal, weekly_workouts=None):
+    weekly_workouts = weekly_workouts or [None] * request.weeks
+    schedule = []
+    for week in range(1, request.weeks + 1):
+        dose = periodization_week(week, request.weeks, request.discipline, goal)
+        workouts = weekly_workouts[week - 1]
+        day_workouts = workouts if workouts is not None else [
+            type("WorkoutRef", (), {"id": d.workout_id}) for d in split.days
+        ]
+        for day_number, workout in zip(DAY_PATTERNS[request.days_per_week], day_workouts):
+            schedule.append(PlanDayCreate(
+                week=week, day=day_number, workout_id=workout.id, phase=dose["phase"]
+            ))
+    description = (
+        "Weekly periodization with discipline-specific prescriptions. Load targets are "
+        "RPE/talk-test based unless personal test data exists; this is a starter template, "
+        "not a competition plan or clinical prescription."
+    )
     return TrainingPlanCreate(
-        name=f"{request.weeks}-week {request.discipline} starter",
-        description=description,
-        weeks=request.weeks,
-        goal=goal,
-        split_id=split.id,
-        schedule=[
-            PlanDayCreate(week=week, day=d.day, workout_id=d.workout_id, phase="base")
-            for week in range(1, request.weeks + 1)
-            for d in split.days
-        ],
+        name=f"{request.weeks}-week {request.discipline} periodized starter",
+        description=description, weeks=request.weeks, goal=goal,
+        split_id=split.id, schedule=schedule,
     )
