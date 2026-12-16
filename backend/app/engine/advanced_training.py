@@ -89,7 +89,7 @@ def periodization_week(week: int, total_weeks: int, discipline: str, goal: str) 
     elif week % 4 == 0:
         phase, factor, target = "deload", 0.7, "RPE 5-6; reduce volume"
     elif week <= 2:
-        phase, factor, target = "base", 0.85 + 0.05 * (week - 1), "RPE 6-7; build repeatable technique"
+        phase, factor, target = "base", 0.75 + 0.15 * (week - 1), "RPE 6-7; build repeatable technique"
     else:
         phase, factor, target = "build", min(1.0, 0.9 + 0.05 * ((week - 2) % 3)), "RPE 7-8; progress only with recovery"
     if discipline == "power":
