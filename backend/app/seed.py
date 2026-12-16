@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.models import (
     Exercise,
+    ExerciseMuscle,
     Food,
     MuscleGroup,
     PlanDay,
@@ -77,7 +78,7 @@ def seed(db):
         "hybrid",
     ):
         ensure_discipline(db, code)
-    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core"):
+    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core", "triceps", "biceps", "rear_delts", "calves", "traps", "forearms"):
         if db.scalar(select(MuscleGroup).where(MuscleGroup.name == name)) is None:
             db.add(MuscleGroup(name=name))
     for name, discipline, equipment, instructions in EXERCISES:
