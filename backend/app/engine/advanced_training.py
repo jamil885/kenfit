@@ -28,6 +28,7 @@ EXERCISE_CATALOG = {
     "hip_thrust": ("strength", "hinge", ("glutes",), ("hamstrings",)),
     "push_up": ("strength", "horizontal_push", ("chest",), ("triceps", "shoulders", "core")),
     "incline_push_up": ("strength", "horizontal_push", ("chest",), ("triceps", "shoulders", "core")),
+    "bird_dog": ("strength", "anti_rotation", ("core",), ("glutes", "shoulders")),
     "dumbbell_bench_press": ("strength", "horizontal_push", ("chest",), ("triceps", "shoulders")),
     "overhead_press": ("strength", "vertical_push", ("shoulders",), ("triceps", "core")),
     "one_arm_row": ("strength", "horizontal_pull", ("back",), ("biceps", "rear_delts")),
@@ -268,3 +269,20 @@ def build_discipline_blueprint(discipline: str, level: str = "beginner", weeks: 
     else:
         sessions = []
     return {"discipline": key, "weeks": [w.__dict__ for w in periodize(weeks)], "sessions": sessions, "catalogue_codes": DISCIPLINE_EXERCISES.get(key, [])}
+
+
+
+def exercise_code_from_name(name: str) -> str | None:
+    """Map common seeded/user exercise labels to stable taxonomy codes."""
+    key = "".join(ch.lower() for ch in name if ch.isalnum())
+    aliases = {
+        "bodyweightsquat": "bodyweight_squat",
+        "inclinepushup": "incline_push_up",
+        "pushup": "push_up",
+        "glutebridge": "glute_bridge",
+        "birddog": "bird_dog",
+        "easyrun": "easy_run",
+        "hipmobility": "mobility_flow",
+        "shouldermobility": "mobility_flow",
+    }
+    return aliases.get(key)
