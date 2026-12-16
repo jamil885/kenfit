@@ -455,7 +455,7 @@ def test_onboarding_preferences_drive_generator(client, accounts):
     assert plan.status_code == 201, plan.text
     assert len(plan.json()["schedule"]) == 8
     workout = client.get(f"/workouts/{plan.json()['schedule'][0]['workout_id']}", headers=h).json()
-    assert workout["exercises"][0]["duration_seconds"] == 450
+    assert workout["exercises"][0]["duration_seconds"] == 600
     assert (
         client.patch(
             "/fitness-profile", json={"preferred_discipline": "cycling"}, headers=h
