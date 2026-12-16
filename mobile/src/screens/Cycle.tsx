@@ -126,7 +126,10 @@ export function CycleScreen({
   const [cycleLength, setCycleLength] = useState("28");
   const [periodLength, setPeriodLength] = useState("5");
   const [periodStart, setPeriodStart] = useState("");
-  const [periodEnd, setPeriodEnd] = useState("");\n  const [editingPeriodId, setEditingPeriodId] = useState<number | null>(null);\n  const [selectedLogId, setSelectedLogId] = useState<number | null>(null);\n  const [logDate, setLogDate] = useState(today());
+  const [periodEnd, setPeriodEnd] = useState("");
+  const [editingPeriodId, setEditingPeriodId] = useState<number | null>(null);
+  const [selectedLogId, setSelectedLogId] = useState<number | null>(null);
+  const [logDate, setLogDate] = useState(today());
   const [energy, setEnergy] = useState("3");
   const [pain, setPain] = useState("0");
   const [readiness, setReadiness] = useState("3");
