@@ -54,6 +54,11 @@ class CycleDailyLogInput(Schema):
     symptoms: list[str] = Field(default_factory=list, max_length=20)
     energy_level: int | None = Field(default=None, ge=1, le=5)
     pain_level: int | None = Field(default=None, ge=0, le=5)
+    training_readiness: int | None = Field(default=None, ge=1, le=5)
+    sleep_quality: int | None = Field(default=None, ge=1, le=5)
+    stress_level: int | None = Field(default=None, ge=1, le=5)
+    recovery_level: int | None = Field(default=None, ge=1, le=5)
+    symptom_impact: int | None = Field(default=None, ge=0, le=5)
 
     @field_validator("recorded_on")
     @classmethod
@@ -87,7 +92,6 @@ class CycleOverviewResponse(Schema):
     notice: str
 
 
-
 class CycleRecommendationsResponse(Schema):
     enabled: bool
     estimated_phase: str | None = None
@@ -95,5 +99,7 @@ class CycleRecommendationsResponse(Schema):
     training_adjustment: str | None = None
     training_message: str
     nutrition_guidance: list[str] = Field(default_factory=list)
+    performance_guidance: list[str] = Field(default_factory=list)
+    health_guidance: list[str] = Field(default_factory=list)
     based_on: list[str] = Field(default_factory=list)
     notice: str

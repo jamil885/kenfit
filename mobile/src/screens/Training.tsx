@@ -19,11 +19,40 @@ import {
 import { allPages, request } from "../lib/api";
 import { useSession } from "../state/Session";
 import { disciplineLabels, message } from "../lib/utils";
-import type { RootStackParams, Plan, Workout, Split } from "../types";
+import type {
+  RootStackParams,
+  Plan,
+  Workout,
+  Split,
+  FemaleAthleteGuidance,
+  LifeStage,
+  LifeStageGuidance,
+} from "../types";
 export function TrainingScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
     cache = useQueryClient();
   const { profile } = useSession();
+  const isFemaleProfile = ["female", "femenino", "mujer", "woman"].includes(
+    profile?.gender?.trim().toLowerCase() || "",
+  );
+  const [lifeStage, setLifeStage] = useState<LifeStage | null>(null);
+  const femaleGuidance = useQuery({
+    queryKey: ["female-athlete-guidance", profile?.preferred_discipline],
+    queryFn: ({ signal }) =>
+      request<FemaleAthleteGuidance>("/recommendations/female-athlete", {
+        signal,
+      }),
+    enabled: isFemaleProfile,
+  });
+  const lifeStageGuidance = useQuery({
+    queryKey: ["life-stage-guidance", lifeStage],
+    queryFn: ({ signal }) =>
+      request<LifeStageGuidance>(
+        `/recommendations/life-stage?stage=${lifeStage}`,
+        { signal },
+      ),
+    enabled: isFemaleProfile && lifeStage !== null,
+  });
   const plans = useQuery({
     queryKey: ["plans"],
     queryFn: ({ signal }) => allPages<Plan>("/training-plans", signal),
@@ -92,6 +121,105 @@ export function TrainingScreen() {
           onPress={() => void generate()}
         />
       </Card>
+      {isFemaleProfile && (
+        <>
+          <Section title="Entrenamiento femenino basado en evidencia" />
+          {femaleGuidance.isPending ? (
+            <Loading />
+          ) : femaleGuidance.error ? (
+            <ErrorBox
+              error={message(femaleGuidance.error)}
+              retry={() => void femaleGuidance.refetch()}
+            />
+          ) : femaleGuidance.data ? (
+            <Card>
+              <Text style={styles.cardTitle}>{femaleGuidance.data.title}</Text>
+              <Text style={styles.body}>
+                {femaleGuidance.data.discipline_focus}
+              </Text>
+              <Text style={styles.eyebrow}>PROGRAMACIÓN</Text>
+              {femaleGuidance.data.programming.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Text style={styles.eyebrow}>CICLO Y HORMONAS</Text>
+              {femaleGuidance.data.cycle_and_hormones.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Text style={styles.eyebrow}>NUTRICIÓN Y SALUD</Text>
+              {femaleGuidance.data.fueling_and_health.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Text style={styles.eyebrow}>PREVENCIÓN DE LESIONES</Text>
+              {femaleGuidance.data.injury_prevention.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Text style={styles.eyebrow}>ETAPAS DE VIDA</Text>
+              {femaleGuidance.data.life_stages.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Notice>{femaleGuidance.data.generator_support.notice}</Notice>
+              <Notice>{femaleGuidance.data.notice}</Notice>
+            </Card>
+          ) : null}
+        </>
+      )}
+      {isFemaleProfile && (
+        <Card>
+          <Text style={styles.cardTitle}>Programación por etapa de vida</Text>
+          <Text style={styles.body}>
+            Selecciona una etapa para consultar recomendaciones educativas.
+            KenFit no da autorización médica ni genera automáticamente un plan
+            clínico.
+          </Text>
+          {(
+            [
+              ["pregnancy", "Embarazo"],
+              ["postpartum", "Posparto"],
+              ["perimenopause", "Perimenopausia"],
+              ["menopause", "Menopausia"],
+            ] as [LifeStage, string][]
+          ).map(([stage, label]) => (
+            <Row
+              key={stage}
+              title={label}
+              subtitle={
+                lifeStage === stage
+                  ? "Etapa seleccionada"
+                  : "Ver recomendaciones"
+              }
+              onPress={() => setLifeStage(stage)}
+            />
+          ))}
+          {lifeStageGuidance.isPending && lifeStage !== null ? (
+            <Loading />
+          ) : lifeStageGuidance.error ? (
+            <ErrorBox
+              error={message(lifeStageGuidance.error)}
+              retry={() => void lifeStageGuidance.refetch()}
+            />
+          ) : lifeStageGuidance.data ? (
+            <>
+              <Text style={styles.eyebrow}>{lifeStageGuidance.data.title}</Text>
+              {lifeStageGuidance.data.principles.map((item) => (
+                <Text key={item} style={styles.body}>
+                  • {item}
+                </Text>
+              ))}
+              <Notice>{lifeStageGuidance.data.safety_boundary}</Notice>
+            </>
+          ) : null}
+        </Card>
+      )}
       <Section title="Planes de entrenamiento" />
       {plans.isPending ? (
         <Loading />

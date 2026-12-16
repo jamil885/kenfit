@@ -47,3 +47,8 @@ class CycleDailyLog(Base):
     symptoms: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     energy_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
     pain_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    training_readiness: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sleep_quality: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    stress_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    recovery_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    symptom_impact: Mapped[int | None] = mapped_column(Integer, nullable=True)

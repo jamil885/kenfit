@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.models import (
     Exercise,
+    ExerciseMuscle,
     Food,
     MuscleGroup,
     PlanDay,
@@ -77,9 +78,10 @@ def seed(db):
         "hybrid",
     ):
         ensure_discipline(db, code)
-    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core"):
+    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core", "calves", "biceps", "triceps", "forearms"):
         if db.scalar(select(MuscleGroup).where(MuscleGroup.name == name)) is None:
             db.add(MuscleGroup(name=name))
+    db.flush()
     for name, discipline, equipment, instructions in EXERCISES:
         if (
             db.scalar(select(Exercise).where(Exercise.name == name, Exercise.source == "SYSTEM"))
@@ -98,6 +100,54 @@ def seed(db):
                     visibility="platform",
                 )
             )
+    from app.engine.advanced_training import EXERCISE_CATALOG
+
+    muscle_ids = {
+        muscle.name: muscle.id
+        for muscle in db.scalars(select(MuscleGroup))
+    }
+    for item in EXERCISE_CATALOG:
+        exercise = db.scalar(
+            select(Exercise).where(
+                Exercise.name == item["name"], Exercise.source == "SYSTEM"
+            )
+        )
+        if exercise is None:
+            exercise = Exercise(
+                name=item["name"],
+                discipline=item["discipline"],
+                modality=item["modality"],
+                exercise_type=item["exercise_type"],
+                equipment=item["equipment"],
+                difficulty=item["difficulty"],
+                instructions=item["instructions"],
+                owner_id=None,
+                source="SYSTEM",
+                visibility="platform",
+            )
+            db.add(exercise)
+            db.flush()
+        else:
+            exercise.modality = item["modality"]
+            exercise.exercise_type = item["exercise_type"]
+        existing = {
+            (link.muscle_group_id, link.role)
+            for link in db.scalars(
+                select(ExerciseMuscle).where(ExerciseMuscle.exercise_id == exercise.id)
+            )
+        }
+        for role, names in (("primary", item["primary"]), ("secondary", item["secondary"])):
+            for muscle_name in names:
+                muscle_id = muscle_ids.get(muscle_name)
+                if muscle_id is not None and (muscle_id, role) not in existing:
+                    db.add(
+                        ExerciseMuscle(
+                            exercise_id=exercise.id,
+                            muscle_group_id=muscle_id,
+                            role=role,
+                        )
+                    )
+
     for name, kcal, protein, carbs, fat, serving in FOODS:
         if db.scalar(select(Food).where(Food.name == name, Food.source == "SYSTEM")) is None:
             db.add(
@@ -110,7 +160,10 @@ def seed(db):
                     serving_grams=serving,
                     owner_id=None,
                     source="SYSTEM",
-                    reference="Demo approximate values; verify against food label or USDA before production",
+                    reference="Temporary demo value; replace with a traceable food composition record",
+                    data_quality="estimated",
+                    nutrient_basis="per_100g",
+                    source_dataset="LEGACY_DEMO",
                 )
             )
     db.flush()
