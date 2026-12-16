@@ -22,12 +22,15 @@ import { WorkoutScreen } from "./src/screens/Workout";
 import { PlanScreen } from "./src/screens/Plan";
 import { AddMealScreen } from "./src/screens/AddMeal";
 import { TargetsScreen } from "./src/screens/Targets";
-import { CreateFoodScreen } from "./src/screens/CreateFood";\nimport { FoodLibraryScreen } from "./src/screens/FoodLibrary";
+import { CreateFoodScreen } from "./src/screens/CreateFood";
+import { FoodLibraryScreen } from "./src/screens/FoodLibrary";
 import { LogDetailScreen } from "./src/screens/LogDetail";
 import { CreateWorkoutScreen } from "./src/screens/CreateWorkout";
 import { CreateExerciseScreen } from "./src/screens/CreateExercise";
 import { CycleScreen } from "./src/screens/Cycle";
-import { AdvancedTrainingScreen } from "./src/screens/AdvancedTraining";\nimport { ContentManagerScreen } from "./src/screens/ContentManager";\nimport { ExerciseLibraryScreen } from "./src/screens/ExerciseLibrary";
+import { AdvancedTrainingScreen } from "./src/screens/AdvancedTraining";
+import { ContentManagerScreen } from "./src/screens/ContentManager";
+import { ExerciseLibraryScreen } from "./src/screens/ExerciseLibrary";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
