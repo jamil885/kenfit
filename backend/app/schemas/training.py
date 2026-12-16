@@ -203,3 +203,47 @@ class FemaleAthleteGuidanceResponse(Schema):
 
 class ProgressionRequest(Schema):
     log_id: int = Field(gt=0)
+
+
+class AdvancedBlueprintRequest(Schema):
+    discipline: Literal[
+        "cycling", "calisthenics", "weightlifting", "power",
+        "conditioning", "hybrid",
+    ]
+    fitness_level: str = Field(default="beginner", min_length=2, max_length=30)
+    weeks: int = Field(default=4, ge=1, le=12)
+
+
+class VolumeExerciseInput(Schema):
+    exercise_code: str = Field(min_length=2, max_length=60)
+    sets: int = Field(ge=0, le=100)
+    effort_rpe: float = Field(default=7, ge=1, le=10)
+
+
+class VolumeSessionInput(Schema):
+    exercises: list[VolumeExerciseInput] = Field(default_factory=list, max_length=100)
+
+
+class WeeklyVolumeRequest(Schema):
+    goal: str = Field(default="general_fitness", max_length=50)
+    sessions: list[VolumeSessionInput] = Field(default_factory=list, max_length=14)
+
+
+class PerformanceSessionInput(Schema):
+    duration_minutes: float = Field(ge=0, le=1440)
+    session_rpe: float = Field(ge=0, le=10)
+    distance_meters: float | None = Field(default=None, ge=0)
+    duration_seconds: float | None = Field(default=None, ge=0)
+    average_power_w: float | None = Field(default=None, ge=0)
+    average_pace_seconds_per_km: float | None = Field(default=None, ge=0)
+    weight_kg: float | None = Field(default=None, ge=0)
+    reps: int | None = Field(default=None, ge=0)
+
+
+class PerformanceSummaryRequest(Schema):
+    sessions: list[PerformanceSessionInput] = Field(default_factory=list, max_length=1000)
+
+
+class LifeStageGuidanceRequest(Schema):
+    stage: Literal["pregnancy", "postpartum", "menopause", "perimenopause"]
+    discipline: str = Field(default="general", max_length=50)
