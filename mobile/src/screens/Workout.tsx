@@ -60,6 +60,7 @@ export function WorkoutScreen({
     maxHeartRate: "",
     averagePower: "",
     normalizedPower: "",
+    distance: "",
     cadence: "",
     elevation: "",
   });
@@ -161,6 +162,12 @@ export function WorkoutScreen({
                 ),
               }
             : {}),
+          distance_meters: optionalNumber(
+            metrics.distance,
+            "Distancia de sesión",
+            0,
+            1000000,
+          ),
           session_rpe: optionalNumber(
             metrics.sessionRpe,
             "RPE de sesión",
@@ -193,7 +200,7 @@ export function WorkoutScreen({
             0,
             3000,
           ),
-          cadence_rpm: optionalNumber(
+          average_cadence_rpm: optionalNumber(
             metrics.cadence,
             "Cadencia",
             0,
@@ -516,22 +523,31 @@ export function WorkoutScreen({
             <View style={styles.grid}>
               <View style={{ flex: 1 }}>
                 <Field
-                  label="Cadencia · rpm"
-                  value={metrics.cadence}
-                  onChangeText={(v) => updateMetric("cadence", v)}
-                  keyboardType="number-pad"
+                  label="Distancia de sesión · m"
+                  value={metrics.distance}
+                  onChangeText={(v) => updateMetric("distance", v)}
+                  keyboardType="decimal-pad"
                   placeholder="Opcional"
                 />
               </View>
               <View style={{ flex: 1 }}>
                 <Field
-                  label="Desnivel positivo · m"
-                  value={metrics.elevation}
-                  onChangeText={(v) => updateMetric("elevation", v)}
+                  label="Cadencia media · rpm"
+                  value={metrics.cadence}
+                  onChangeText={(v) => updateMetric("cadence", v)}
                   keyboardType="decimal-pad"
                   placeholder="Opcional"
                 />
               </View>
+            </View>
+            <View>
+              <Field
+                label="Desnivel positivo · m"
+                value={metrics.elevation}
+                onChangeText={(v) => updateMetric("elevation", v)}
+                keyboardType="decimal-pad"
+                placeholder="Opcional"
+              />
             </View>
           </Card>
           <Button

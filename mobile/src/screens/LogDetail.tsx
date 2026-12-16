@@ -65,13 +65,19 @@ export function LogDetailScreen({
         <ErrorBox error={message(log.error)} retry={() => void log.refetch()} />
       ) : (
         <>
-          {(log.data.session_rpe != null ||
+          {(log.data.distance_meters != null ||
+            log.data.session_rpe != null ||
             log.data.average_heart_rate_bpm != null ||
             log.data.average_power_w != null ||
-            log.data.cadence_rpm != null ||
+            log.data.average_cadence_rpm != null ||
             log.data.elevation_gain_m != null) && (
             <Card>
               <Text style={styles.cardTitle}>Métricas de rendimiento</Text>
+              {log.data.distance_meters != null && (
+                <Text style={styles.body}>
+                  Distancia: {format(log.data.distance_meters)} m
+                </Text>
+              )}
               {log.data.session_rpe != null && (
                 <Text style={styles.body}>
                   RPE de sesión: {log.data.session_rpe}/10
@@ -97,9 +103,9 @@ export function LogDetailScreen({
                   Potencia normalizada: {format(log.data.normalized_power_w)} W
                 </Text>
               )}
-              {log.data.cadence_rpm != null && (
+              {log.data.average_cadence_rpm != null && (
                 <Text style={styles.body}>
-                  Cadencia: {log.data.cadence_rpm} rpm
+                  Cadencia media: {log.data.average_cadence_rpm} rpm
                 </Text>
               )}
               {log.data.elevation_gain_m != null && (

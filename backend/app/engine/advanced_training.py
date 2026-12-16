@@ -244,7 +244,7 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
             "max_heart_rate_bpm": log.max_heart_rate_bpm,
             "average_power_w": log.average_power_w,
             "normalized_power_w": log.normalized_power_w,
-            "cadence_rpm": log.cadence_rpm,
+            "cadence_rpm": log.average_cadence_rpm,
             "elevation_gain_m": log.elevation_gain_m,
         })
     return {
@@ -253,7 +253,7 @@ def summarize_performance(logs: list[Any]) -> dict[str, Any]:
         "mean_session_rpe": mean("session_rpe"),
         "mean_heart_rate_bpm": mean("average_heart_rate_bpm"),
         "mean_power_w": mean("average_power_w"),
-        "mean_cadence_rpm": mean("cadence_rpm"),
+        "mean_cadence_rpm": mean("average_cadence_rpm"),
         "mean_elevation_gain_m": mean("elevation_gain_m"),
         "total_srpe_load_au": round(total_load, 1) if load_sessions else None,
         "weekly_srpe_load": [

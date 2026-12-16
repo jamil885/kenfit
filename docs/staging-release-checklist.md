@@ -1,6 +1,6 @@
 # KenFit — checklist de staging y liberación
 
-Este procedimiento aplica a la rama `feature/training-engine-evidence-v2` y al PR #8. **No ejecutar contra producción durante la fase de staging.**
+Este procedimiento aplica a `integration/consolidated-kenfit` y a la PR #10. **No ejecutar contra producción durante la fase de staging.**
 
 ## Estado de infraestructura detectado
 
@@ -23,7 +23,10 @@ Este procedimiento aplica a la rama `feature/training-engine-evidence-v2` y al P
 Las migraciones nuevas del PR son:
 
 1. `d4a9c21e7b30_add_athlete_wellbeing_fields.py`
-2. `e6f8c2a91d40_add_advanced_performance_metrics.py`
+2. `e6f8c2a91d40_add_advanced_performance_metrics.py` (incluye distancia y cadencia media multideportiva)
+3. `e4f1b9c2a7d3_nutrition_catalog.py`
+4. `81025b299a1e_allow_incomplete_food_nutrition_data.py`
+5. `a4b6c8d0e2f1_add_food_portions_and_localization.py`
 
 En staging, después de backup/snapshot:
 
@@ -34,7 +37,7 @@ alembic upgrade head
 alembic current
 ```
 
-El resultado esperado es `e6f8c2a91d40` como revisión actual, siempre que la rama base de staging ya esté en `c8f3a1d92e70`.
+El resultado esperado es `a4b6c8d0e2f1` como única revisión final.
 
 Verificar presencia y nulabilidad de:
 - `cycle_daily_logs.training_readiness`
@@ -47,7 +50,8 @@ Verificar presencia y nulabilidad de:
 - `workout_logs.max_heart_rate_bpm`
 - `workout_logs.average_power_w`
 - `workout_logs.normalized_power_w`
-- `workout_logs.cadence_rpm`
+- `workout_logs.distance_meters`
+- `workout_logs.average_cadence_rpm`
 - `workout_logs.elevation_gain_m`
 
 Todos los campos nuevos son opcionales para preservar los registros históricos.
@@ -89,7 +93,7 @@ El PR puede pasar a revisión final cuando:
 
 ## 6. Liberación
 
-1. Aprobación humana del PR #8.
+1. Aprobación humana de la PR #10.
 2. Merge a `main`.
 3. Despliegue backend controlado y migración de producción en ventana acordada.
 4. Verificación de `/health`, `/health/database`, autenticación y endpoints nuevos.
