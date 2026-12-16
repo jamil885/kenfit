@@ -268,7 +268,7 @@ export type RootStackParams = {
   Plan: { planId: number };
   AddMeal: { date: string };
   Targets: undefined;
-  CreateFood: undefined;
+  CreateFood: { foodId?: number } | undefined;\n  FoodLibrary: undefined;
   LogDetail: { logId: number };
   CreateWorkout: { workoutId?: number } | undefined;
   CreateExercise: undefined;
