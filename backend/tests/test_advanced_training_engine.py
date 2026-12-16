@@ -39,7 +39,8 @@ def test_low_effort_sets_do_not_count_as_hard_sets():
             {"exercise_code": "push_up", "sets": 3, "effort_rpe": 5}
         ]}
     ])
-    assert volume == {}
+    assert volume
+    assert all(value == 0 for value in volume.values())
 
 
 def test_cycling_generator_uses_rpe_not_guessed_ftp():
