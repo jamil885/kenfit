@@ -20,7 +20,9 @@ import {
 import { request, allPages } from "../lib/api";
 import { today, format, displayDate, numeric, message } from "../lib/utils";
 import { colors as c } from "../theme";
-import type {\n  RootStackParams, Progress, Weight, WorkoutLog, PerformanceSummary,\n} from "../types";
+import type {
+  RootStackParams, Progress, Weight, WorkoutLog, PerformanceSummary,
+} from "../types";
 export function ProgressScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
     cache = useQueryClient();
