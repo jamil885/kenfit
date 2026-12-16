@@ -134,6 +134,14 @@ class WorkoutLogCreate(Schema):
     performed_on: date
     status: Literal["completed", "partial", "skipped"] = "completed"
     duration_seconds: int | None = Field(default=None, gt=0, le=86400)
+    distance_meters: float | None = Field(default=None, ge=0, le=1000000)
+    session_rpe: float | None = Field(default=None, ge=0, le=10)
+    average_heart_rate_bpm: float | None = Field(default=None, ge=30, le=250)
+    max_heart_rate_bpm: float | None = Field(default=None, ge=30, le=250)
+    average_power_w: float | None = Field(default=None, ge=0, le=3000)
+    normalized_power_w: float | None = Field(default=None, ge=0, le=3000)
+    average_cadence_rpm: float | None = Field(default=None, ge=0, le=250)
+    elevation_gain_m: float | None = Field(default=None, ge=0, le=100000)
     notes: str | None = Field(default=None, max_length=2000)
     results: list[ResultCreate] = Field(default_factory=list, max_length=1000)
     _date = field_validator("performed_on")(not_future)
@@ -166,6 +174,14 @@ class WorkoutLogResponse(Schema):
     performed_on: date
     status: str
     duration_seconds: int | None
+    distance_meters: float | None
+    session_rpe: float | None
+    average_heart_rate_bpm: float | None
+    max_heart_rate_bpm: float | None
+    average_power_w: float | None
+    normalized_power_w: float | None
+    average_cadence_rpm: float | None
+    elevation_gain_m: float | None
     notes: str | None
     results: list[ResultResponse]
 
