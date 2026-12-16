@@ -524,3 +524,108 @@ def test_female_athlete_guidance_is_authenticated_and_transparent(client, accoun
     assert "cycling" in data["generator_support"]["catalogued_but_not_auto_generated"]
     assert response.json()["notice"]
     assert client.get("/recommendations/female-athlete").status_code == 401
+
+
+def test_weekly_volume_and_week_specific_periodization(client, accounts):
+    h = accounts[0]
+    client.post("/fitness-profile", json=PROFILE, headers=h)
+    response = client.post(
+        "/recommendations/training-plan",
+        json={"discipline": "strength", "days_per_week": 3, "weeks": 4},
+        headers=h,
+    )
+    assert response.status_code == 201, response.text
+    plan = response.json()
+    assert len(plan["schedule"]) == 12
+    week_one_ids = {x["workout_id"] for x in plan["schedule"] if x["week"] == 1}
+    week_two_ids = {x["workout_id"] for x in plan["schedule"] if x["week"] == 2}
+    assert week_one_ids.isdisjoint(week_two_ids)
+    assert {x["phase"] for x in plan["schedule"] if x["week"] == 4} == {"deload"}
+    volume = client.get(
+        f"/training-plans/{plan['id']}/weekly-volume?week=1", headers=h
+    )
+    assert volume.status_code == 200, volume.text
+    assert volume.json()["muscle_groups"]
+    assert volume.json()["method"].startswith("primary set=1.0")
+
+
+@pytest.mark.parametrize(
+    "discipline,equipment",
+    [
+        ("cycling", ["bike"]),
+        ("calisthenics", ["bodyweight"]),
+        ("weightlifting", ["barbell"]),
+        ("power", ["bodyweight"]),
+        ("conditioning", ["bodyweight"]),
+        ("hybrid", ["bodyweight"]),
+        ("endurance", ["bodyweight"]),
+    ],
+)
+def test_discipline_specific_generators(client, accounts, discipline, equipment):
+    h = accounts[0]
+    client.post(
+        "/fitness-profile",
+        json={**PROFILE, "available_equipment": equipment, "preferred_discipline": discipline},
+        headers=h,
+    )
+    response = client.post(
+        "/recommendations/training-plan",
+        json={"weeks": 4, "days_per_week": 2},
+        headers=h,
+    )
+    assert response.status_code == 201, response.text
+    assert len(response.json()["schedule"]) == 8
+    assert {x["phase"] for x in response.json()["schedule"] if x["week"] == 4} == {"deload"}
+
+
+@pytest.mark.parametrize("stage", ["pregnancy", "postpartum", "perimenopause", "menopause"])
+def test_life_stage_guidance_has_non_diagnostic_boundary(client, accounts, stage):
+    response = client.get(
+        f"/recommendations/life-stage?stage={stage}", headers=accounts[0]
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["programming_status"] == "educational_only_no_auto_clearance"
+    assert response.json()["safety_boundary"]
+
+
+def test_advanced_performance_metrics_are_saved_and_summarized(client, accounts):
+    h = accounts[0]
+    e = create_exercise(client, h)
+    w, _ = create_workout(client, h, e["id"])
+    log = client.post(
+        "/workout-logs",
+        headers=h,
+        json={
+            "workout_id": w["id"],
+            "performed_on": str(date.today()),
+            "status": "completed",
+            "duration_seconds": 1800,
+            "session_rpe": 7,
+            "average_heart_rate_bpm": 145,
+            "max_heart_rate_bpm": 175,
+            "average_power_w": 180,
+            "normalized_power_w": 190,
+            "cadence_rpm": 88,
+            "elevation_gain_m": 250,
+            "results": [{"position": 1, "set_number": 1, "reps": 8, "weight_kg": 20}],
+        },
+    )
+    assert log.status_code == 201, log.text
+    assert log.json()["average_power_w"] == 180
+    summary = client.get("/progress/performance?days=90", headers=h)
+    assert summary.status_code == 200, summary.text
+    assert summary.json()["mean_power_w"] == 180
+    assert summary.json()["mean_heart_rate_bpm"] == 145
+    invalid = client.post(
+        "/workout-logs",
+        headers=h,
+        json={
+            "workout_id": w["id"],
+            "performed_on": str(date.today()),
+            "status": "completed",
+            "average_heart_rate_bpm": 180,
+            "max_heart_rate_bpm": 150,
+            "results": [{"position": 1, "set_number": 1, "reps": 8}],
+        },
+    )
+    assert invalid.status_code == 422
