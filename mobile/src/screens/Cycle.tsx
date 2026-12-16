@@ -331,7 +331,7 @@ export function CycleScreen({
             : "KenFit Cycle está desactivado. Tu plan habitual no cambia."}
         </Text>
         <View style={styles.wrap}>
-          <Button
+          <Button tone="cycle"
             title={enabled ? "Desactivar seguimiento" : "Activar KenFit Cycle"}
             secondary={!enabled}
             loading={busy}
@@ -345,13 +345,13 @@ export function CycleScreen({
           onChangeText={setCycleLength}
           keyboardType="number-pad"
         />
-        <Field
+        <Field tone="cycle"
           label="Duración habitual del periodo (2–10 días)"
           value={periodLength}
           onChangeText={setPeriodLength}
           keyboardType="number-pad"
         />
-        <Button
+        <Button tone="cycle"
           title="Guardar configuración"
           loading={busy}
           onPress={() => void saveSettings(enabled)}
@@ -366,14 +366,14 @@ export function CycleScreen({
         <>
           <Section tone="cycle" title="Tu ciclo" />
           {overview.isPending ? (
-            <Loading />
+            <Loading tone="cycle" />
           ) : overview.error ? (
-            <ErrorBox
+            <ErrorBox tone="cycle"
               error={message(overview.error)}
               retry={() => void overview.refetch()}
             />
           ) : (
-            <Card>
+            <Card tone="cycle">
               <Text style={styles.eyebrow}>FASE ESTIMADA</Text>
               <Text style={styles.cardTitle}>
                 {overview.data.estimated_phase
@@ -392,27 +392,27 @@ export function CycleScreen({
                   {displayDate(overview.data.next_period_start)}
                 </Text>
               )}
-              <Notice>{overview.data.notice}</Notice>
+              <Notice tone="cycle">{overview.data.notice}</Notice>
             </Card>
           )}
 
-          <Section title="Registrar periodo" />
-          <Card>
-            <Field
+          <Section tone="cycle" title="Registrar periodo" />
+          <Card tone="cycle">
+            <Field tone="cycle"
               label="Fecha de inicio (AAAA-MM-DD)"
               value={periodStart}
               onChangeText={setPeriodStart}
               placeholder="2026-12-01"
               maxLength={10}
             />
-            <Field
+            <Field tone="cycle"
               label="Fecha de finalización (opcional)"
               value={periodEnd}
               onChangeText={setPeriodEnd}
               placeholder="2026-12-05"
               maxLength={10}
             />
-            <Button
+            <Button tone="cycle"
               title="Guardar periodo"
               loading={busy}
               disabled={!periodStart.trim()}
@@ -437,8 +437,8 @@ export function CycleScreen({
             )}
           </Card>
 
-          <Section title="¿Cómo te sientes hoy?" />
-          <Card>
+          <Section tone="cycle" title="¿Cómo te sientes hoy?" />
+          <Card tone="cycle">
             <Text style={styles.body}>
               Registra energía, recuperación y cómo te afecta cualquier síntoma.
               Las recomendaciones se basan en tu respuesta individual, no en una
@@ -491,7 +491,7 @@ export function CycleScreen({
             <Text style={styles.label}>Síntomas (puedes elegir varios)</Text>
             <View style={styles.wrap}>
               {symptomOptions.map(([value, label]) => (
-                <Button
+                <Button tone="cycle"
                   key={value}
                   title={(symptoms.includes(value) ? "✓ " : "") + label}
                   secondary={!symptoms.includes(value)}
@@ -505,7 +505,7 @@ export function CycleScreen({
                 />
               ))}
             </View>
-            <Button
+            <Button tone="cycle"
               title={
                 todayLog
                   ? "Actualizar registro de hoy"
@@ -516,16 +516,16 @@ export function CycleScreen({
             />
           </Card>
 
-          <Section title="Recomendaciones" />
+          <Section tone="cycle" title="Recomendaciones" />
           {recommendations.isPending ? (
-            <Loading />
+            <Loading tone="cycle" />
           ) : recommendations.error ? (
-            <ErrorBox
+            <ErrorBox tone="cycle"
               error={message(recommendations.error)}
               retry={() => void recommendations.refetch()}
             />
           ) : (
-            <Card>
+            <Card tone="cycle">
               <Text style={styles.eyebrow}>ENTRENAMIENTO</Text>
               <Text style={styles.cardTitle}>
                 {recommendations.data.training_adjustment === "recovery"
@@ -557,18 +557,18 @@ export function CycleScreen({
                   • {item}
                 </Text>
               ))}
-              <Notice>{recommendations.data.notice}</Notice>
+              <Notice tone="cycle">{recommendations.data.notice}</Notice>
             </Card>
           )}
         </>
       )}
-      <Button
+      <Button tone="cycle"
         title="Eliminar todos mis datos de Cycle"
         secondary
         disabled={busy}
         onPress={eraseData}
       />
-      <Button
+      <Button tone="cycle"
         title="Volver al perfil"
         secondary
         onPress={() => navigation.goBack()}
