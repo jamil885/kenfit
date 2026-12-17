@@ -13,7 +13,8 @@
       "package": "com.kenfit.app"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font"
     ],
     "web": {
       "name": "KenFit",
