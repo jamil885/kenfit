@@ -20,6 +20,7 @@ import {
   optionalNumber,
   disciplineLabels,
   message,
+  exerciseDisplayName,
 } from "../lib/utils";
 import type {
   RootStackParams,
