@@ -19,6 +19,17 @@ EXERCISES = (
     ("Seated leg curl", "knee_flexion", "Align the machine pivot with the knee and curl smoothly without lifting the hips.", ("hamstrings",), ("calves",)),
     ("Leg extension", "knee_extension", "Align the knee with the machine pivot and extend through a comfortable range without swinging.", ("quadriceps",), ()),
     ("Pec deck", "horizontal_adduction", "Keep a soft bend in the elbows and bring the arms together without forcing shoulder range.", ("chest",), ("shoulders",)),
+
+    ("Shoulder press machine", "vertical_push", "Set the seat so the handles begin near shoulder height and press without shrugging.", ("shoulders",), ("triceps",)),
+    ("Seated row machine", "horizontal_pull", "Keep the chest supported where applicable and pull the elbows back without jerking.", ("back",), ("biceps", "shoulders")),
+    ("Assisted pull-up machine", "vertical_pull", "Choose assistance that allows a controlled full range without swinging.", ("back",), ("biceps", "core")),
+    ("Cable triceps pushdown", "elbow_extension", "Keep elbows near the torso and extend smoothly without leaning bodyweight onto the cable.", ("triceps",), ("shoulders",)),
+    ("Cable biceps curl", "elbow_flexion", "Keep upper arms steady and curl without swinging the torso.", ("biceps",), ("forearms",)),
+    ("Cable face pull", "horizontal_pull", "Pull the rope toward face height with elbows high and controlled shoulder movement.", ("shoulders",), ("back",)),
+    ("Hip abduction machine", "hip_abduction", "Keep the pelvis stable and move the knees outward without bouncing.", ("glutes",), ()),
+    ("Hip adduction machine", "hip_adduction", "Bring the pads together smoothly and return slowly without forcing the range.", ("adductors",), ()),
+    ("Calf raise machine", "ankle_plantarflexion", "Use a controlled full range and pause briefly at the top without bouncing.", ("calves",), ()),
+    ("Back extension machine", "trunk_extension", "Move through a comfortable range while keeping the motion controlled; avoid hyperextending the lower back.", ("back",), ("glutes", "hamstrings")),
 )
 
 
