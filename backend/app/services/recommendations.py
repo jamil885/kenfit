@@ -114,10 +114,12 @@ def generate(db, request, user_id):
     if discipline not in {"strength", "hypertrophy"}:
         selected = []
         missing = []
+        optional_exercises = {"Ring row", "Parallel bar dip", "Hanging knee raise"}
         for name in exercise_names:
             match = next((exercise for exercise in candidates if exercise.name == name), None)
             if match is None:
-                missing.append(name)
+                if name not in optional_exercises:
+                    missing.append(name)
             else:
                 selected.append(match)
     if missing:
