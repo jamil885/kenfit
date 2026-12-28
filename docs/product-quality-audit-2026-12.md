@@ -57,6 +57,12 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 - Temporizadores: se conserva el cronómetro de sesión, se corrige el final del contador de descanso y se añade cuenta regresiva para prescripciones por duración.
 - Splits: la generación automática de fuerza/hipertrofia sigue limitada a Full Body de 1–3 días. La app explica que Upper/Lower, PPL, Arnold y Bro Split todavía no se generan automáticamente. No se presentan como soportados hasta implementar y probar su lógica real.
 
-## Validación pendiente
+## Validación de CI
 
-Los cambios están en una rama aislada. En el momento de actualizar esta auditoría, GitHub no ha publicado ejecuciones ni estados de CI para el último commit; no se considera validado hasta que pasen las pruebas SQLite, PostgreSQL y móvil. No se ha desplegado ni migrado producción. El seeder de gimnasio todavía debe ejecutarse como tarea controlada después de aplicar migraciones en el entorno destino.
+En el último commit revisado, los tres trabajos de CI pasaron:
+- PostgreSQL: 101 pruebas aprobadas.
+- SQLite: 97 pruebas aprobadas y 4 omitidas por requerir PostgreSQL.
+- Móvil: 14 pruebas aprobadas, TypeScript y Prettier correctos, y exportación web completada.
+- Ruff: sin errores.
+
+No se ha desplegado ni migrado producción. El seeder de gimnasio todavía debe ejecutarse como tarea controlada después de aplicar migraciones en el entorno destino.
