@@ -103,6 +103,7 @@ export function useWorkoutTimers(workoutId: number) {
     start,
     setStart,
     clock,
+    setClock,
     restUntil,
     setRestUntil,
     exerciseTimerUntil,

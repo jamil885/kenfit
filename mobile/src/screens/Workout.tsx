@@ -78,6 +78,7 @@ export function WorkoutScreen({
     start,
     setStart,
     clock,
+    setClock,
     restUntil,
     setRestUntil,
     exerciseTimerUntil,

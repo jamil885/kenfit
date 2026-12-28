@@ -96,6 +96,7 @@ export function TrainingScreen() {
         "expert",
         "experto",
       ].includes(level);
+      const intermediate = ["intermediate", "intermedio"].includes(level);
       const hypertrophyGoal = [
         "muscle_gain",
         "hypertrophy",
@@ -110,6 +111,9 @@ export function TrainingScreen() {
         return (
           "Upper/Lower: cuatro días alternando tren superior y tren inferior. La selección y el volumen se ajustan según tu nivel, objetivo, equipo y duración disponible."
         );
+      }
+      if (days > 4 && !advanced && !intermediate) {
+        return "Con nivel principiante, KenFit limita la generación automática de fuerza a cuatro días por semana. Reduce la frecuencia para priorizar técnica y recuperación.";
       }
       if (days === 5) {
         return advanced && hypertrophyGoal
