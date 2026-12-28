@@ -64,10 +64,12 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 
 ## Validación de CI
 
-En el último commit revisado, los tres trabajos de CI pasaron:
-- PostgreSQL: 101 pruebas aprobadas.
-- SQLite: 97 pruebas aprobadas y 4 omitidas por requerir PostgreSQL.
-- Móvil: 14 pruebas aprobadas, TypeScript y Prettier correctos, y exportación web completada.
-- Ruff: sin errores.
+En el commit de código validado antes de esta actualización documental, los tres trabajos de CI pasaron:
 
-No se ha desplegado ni migrado producción. El seeder de gimnasio todavía debe ejecutarse como tarea controlada después de aplicar migraciones en el entorno destino.
+- PostgreSQL: 107 pruebas aprobadas.
+- SQLite: 103 pruebas aprobadas y 4 omitidas por requerir PostgreSQL.
+- Móvil: 14 pruebas aprobadas; TypeScript, Prettier y exportación web correctos.
+- Ruff: sin errores.
+- Migraciones Alembic: validación completada en SQLite y PostgreSQL.
+
+No se ha desplegado ni migrado producción. El seeder de catálogo debe ejecutarse como tarea controlada después de aplicar migraciones en el entorno destino.
