@@ -80,6 +80,7 @@ def generate(db, request, user_id):
             if exercise.source == "SYSTEM"
             and exercise.discipline in ({"strength", "hypertrophy"} if discipline == "hypertrophy" else {"strength"})
             and (exercise.equipment or "none").strip().lower().replace(" ", "_") in equipment
+            and not ("gym_only" in equipment and (exercise.equipment or "none").strip().lower().replace(" ", "_") in {"bodyweight", "none"})
         ]
         selected = candidates
         if not selected:

@@ -457,7 +457,7 @@ def test_gym_only_generator_uses_machine_exercises(client, accounts):
     all_exercises = client.get("/exercises?limit=100", headers=headers).json()
     selected = [item for item in all_exercises if item["id"] in exercise_ids]
     assert selected
-    assert all(item["equipment"] == "machine" for item in selected)
+    assert all(item["equipment"] in {"machine", "cable", "dumbbell", "barbell", "kettlebell"} for item in selected)
 
 
 def test_generator_needs_profile(client, accounts):

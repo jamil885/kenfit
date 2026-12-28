@@ -45,7 +45,11 @@ def resolve_split_type(request, fitness_level, goal):
         return "full_body"
     level = _key(fitness_level)
     advanced = level in {"advanced", "avanzado", "expert", "experto"}
+    intermediate = level in {"intermediate", "intermedio"}
+    beginner = level in {"beginner", "principiante", "novice", "novato"}
     if requested == "auto":
+        if beginner and request.days_per_week > 4:
+            raise ValueError("Beginners should start with no more than four strength sessions per week")
         if request.days_per_week <= 3:
             return "full_body"
         if request.days_per_week == 4:

@@ -95,8 +95,10 @@ export function WorkoutScreen({
               restUntil?: number | null;
               exerciseTimerUntil?: number | null;
             };
-            if (stored.start == null || Number.isFinite(stored.start)) setStart(stored.start ?? null);
-            if (stored.restUntil == null || Number.isFinite(stored.restUntil)) setRestUntil(stored.restUntil ?? null);
+            if (stored.start == null || Number.isFinite(stored.start))
+              setStart(stored.start ?? null);
+            if (stored.restUntil == null || Number.isFinite(stored.restUntil))
+              setRestUntil(stored.restUntil ?? null);
             if (stored.exerciseTimerUntil == null || Number.isFinite(stored.exerciseTimerUntil)) {
               setExerciseTimerUntil(stored.exerciseTimerUntil ?? null);
             }
@@ -119,11 +121,20 @@ export function WorkoutScreen({
     if (!timerHydrated) return;
     const timers = { start, restUntil, exerciseTimerUntil };
     if (start !== null || restUntil !== null || exerciseTimerUntil !== null) {
-      void SecureStore.setItemAsync(timerStorageKey, JSON.stringify(timers)).catch(() => {});
+      void SecureStore.setItemAsync(
+        timerStorageKey,
+        JSON.stringify(timers),
+      ).catch(() => {});
     } else {
       void SecureStore.deleteItemAsync(timerStorageKey).catch(() => {});
     }
-  }, [timerHydrated, timerStorageKey, start, restUntil, exerciseTimerUntil]);
+  }, [
+    timerHydrated,
+    timerStorageKey,
+    start,
+    restUntil,
+    exerciseTimerUntil,
+  ]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -131,7 +142,8 @@ export function WorkoutScreen({
       const now = Date.now();
       setClock(now);
       if (restUntil !== null && now >= restUntil) setRestUntil(null);
-      if (exerciseTimerUntil !== null && now >= exerciseTimerUntil) setExerciseTimerUntil(null);
+      if (exerciseTimerUntil !== null && now >= exerciseTimerUntil)
+        setExerciseTimerUntil(null);
     });
     return () => subscription.remove();
   }, [restUntil, exerciseTimerUntil]);
