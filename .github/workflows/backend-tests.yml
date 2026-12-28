@@ -69,5 +69,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Inspect Prettier output for modified files
+        run: |
+          npx prettier --write src/hooks/useWorkoutTimers.ts src/screens/Training.tsx
+          git diff -- src/hooks/useWorkoutTimers.ts src/screens/Training.tsx
       - run: npm run format:check
       - run: npm run export:web
