@@ -50,12 +50,17 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 
 ## Implementación en PR #17 (en revisión)
 
-- Objetivos: un principal y hasta dos secundarios, persistidos y validados. Los secundarios aún no modifican automáticamente el plan ni la nutrición.
-- Fecha de nacimiento: selector de calendario en español, con fechas futuras deshabilitadas.
-- Catálogo: nombres de los ejercicios de sistema traducidos en la interfaz española; los nombres originales y las claves del backend se conservan. Los ejercicios personalizados no traducidos muestran su nombre original.
-- Gimnasio: opción explícita `gym_only`; el generador de fuerza/hipertrofia selecciona el catálogo de quince ejercicios de máquinas y poleas y la migración añade esos ejercicios al catálogo con grupos musculares.
-- Temporizadores: se conserva el cronómetro de sesión, se corrige el final del contador de descanso y se añade cuenta regresiva para prescripciones por duración.
-- Splits: la generación automática de fuerza/hipertrofia sigue limitada a Full Body de 1–3 días. La app explica que Upper/Lower, PPL, Arnold y Bro Split todavía no se generan automáticamente. No se presentan como soportados hasta implementar y probar su lógica real.
+- **Objetivos:** un objetivo principal y hasta dos secundarios, persistidos y validados. Los secundarios ya influyen en la prescripción: fuerza ajusta el énfasis de los compuestos; hipertrofia aumenta de forma limitada el volumen accesorio; resistencia o pérdida de grasa añade un bloque aeróbico suave de 5–10 minutos. Los objetivos secundarios todavía no recalculan macros ni calorías.
+- **Fecha de nacimiento:** selector de calendario en español, con fechas futuras deshabilitadas y acceso a los pasos completos al editar el perfil.
+- **Identidad visual:** isotipo vectorial en mobile/assets/kenfit-logo.svg, icono de app, foreground adaptativo de Android y recurso de splash conectados a mobile/app.json.
+- **Localización:** nombres e instrucciones de ejecución traducidos en la interfaz española para el catálogo integrado. Las claves, IDs y nombres originales del backend se conservan; ejercicios personalizados o sin traducción muestran el texto original.
+- **Catálogo:** advanced_training.EXERCISE_CATALOG define ahora 83 entradas. Se añadieron ejercicios de barra y mancuernas, bandas, calistenia, running, movilidad, resistencia y bloques híbridos. La taxonomía de volumen muscular también reconoce los nuevos nombres.
+- **Gimnasio:** opción explícita gym_only; la selección de fuerza/hipertrofia se limita a máquinas, poleas y pesos libres de gimnasio, sin recurrir a ejercicios sin equipamiento. El catálogo incluye quince ejercicios de máquinas/poleas.
+- **Seeder:** python -m app.seed_gym_catalog carga de forma idempotente los ejercicios de máquinas/poleas y los nuevos ejercicios multideporte después de las migraciones. No se insertan filas de catálogo desde Alembic para no interferir con la conversión PC heredada.
+- **Splits de fuerza/hipertrofia:** Full Body (1–3 días); Upper/Lower (4 días); Upper/Lower + Full Body (5 días para perfiles no avanzados); Bro Split (5 días, avanzados con objetivo de hipertrofia); PPL (6 días); Arnold Split (6 días, avanzados con objetivo de hipertrofia). La generación automática rechaza más de cuatro días de fuerza para principiantes. Los splits se construyen por patrones de movimiento y no solo por etiqueta.
+- **Otras disciplinas:** running distribuye carrera suave, tempo, carrera larga e intervalos según experiencia; ciclismo conserva bloques de calentamiento, base, tempo, intervalos y recuperación; híbrido combina fuerza, aeróbico, movilidad y acondicionamiento en una misma sesión.
+- **Temporizadores:** cronómetro de sesión, descanso y duración usan marcas de tiempo guardadas en SecureStore. Se restauran al volver a la pantalla o a primer plano; no dependen de que JavaScript mantenga un intervalo activo en segundo plano.
+- **Límites restantes:** la selección manual de split aún no está expuesta en la interfaz móvil (la app usa el modo automático); no se envían notificaciones del sistema cuando vence un temporizador en segundo plano; la localización no sustituye textos personalizados ni crea todavía un sistema multilingüe completo.
 
 ## Validación de CI
 
