@@ -116,6 +116,31 @@ def test_gym_only_equipment_includes_gym_machines_and_cables():
 
 
 
+
+def test_gym_catalog_seeder_is_idempotent():
+    from app.seed_gym_catalog import seed_gym_catalog
+
+    with SessionLocal() as db:
+        seed_gym_catalog(db)
+        db.commit()
+        first = db.scalars(
+            select(Exercise).where(
+                Exercise.source == "SYSTEM",
+                Exercise.equipment.in_(["machine", "cable"]),
+            )
+        ).all()
+        seed_gym_catalog(db)
+        db.commit()
+        second = db.scalars(
+            select(Exercise).where(
+                Exercise.source == "SYSTEM",
+                Exercise.equipment.in_(["machine", "cable"]),
+            )
+        ).all()
+        assert len(first) >= 15
+        assert len(second) == len(first)
+
+
 def test_gym_machine_catalog_is_seeded(client, accounts):
     names = {item["name"] for item in client.get("/exercises", headers=accounts[0]).json()}
     assert {
