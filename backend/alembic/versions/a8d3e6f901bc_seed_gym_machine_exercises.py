@@ -80,11 +80,12 @@ def upgrade():
                     sa.text(
                         """
                         INSERT INTO exercise_muscles (exercise_id, muscle_group_id, role)
-                        SELECT :exercise_id, id, :role FROM muscle_groups WHERE name = :muscle
+                        SELECT :exercise_id, id, CAST(:role AS VARCHAR(20))
+                        FROM muscle_groups WHERE name = CAST(:muscle AS VARCHAR(100))
                         AND NOT EXISTS (
                             SELECT 1 FROM exercise_muscles
                             WHERE exercise_id = :exercise_id AND muscle_group_id = muscle_groups.id
-                              AND role = :role
+                              AND role = CAST(:role AS VARCHAR(20))
                         )
                         """
                     ),
