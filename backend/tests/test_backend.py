@@ -399,6 +399,30 @@ def test_generator(client, accounts, discipline, days):
         )
 
 
+
+def test_gym_only_generator_uses_machine_exercises(client, accounts):
+    headers = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={**PROFILE, "available_equipment": ["gym_only"]},
+        headers=headers,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post(
+        "/recommendations/training-plan",
+        json={"discipline": "strength", "weeks": 4},
+        headers=headers,
+    )
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=headers).json()
+    exercise_ids = [item["exercise_id"] for item in workout["exercises"]]
+    all_exercises = client.get("/exercises?limit=100", headers=headers).json()
+    selected = [item for item in all_exercises if item["id"] in exercise_ids]
+    assert selected
+    assert all(item["equipment"] == "machine" for item in selected)
+
+
 def test_generator_needs_profile(client, accounts):
     assert (
         client.post("/recommendations/training-plan", json={}, headers=accounts[0]).status_code
