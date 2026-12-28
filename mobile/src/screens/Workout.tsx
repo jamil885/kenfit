@@ -369,7 +369,8 @@ export function WorkoutScreen({
             )}
             {exerciseTimerUntil !== null && (
               <Text style={{ color: c.accent }}>
-                Tiempo de trabajo: {Math.max(0, Math.ceil((exerciseTimerUntil - clock) / 1000))} s
+                Tiempo de trabajo:{" "}
+                {Math.max(0, Math.ceil((exerciseTimerUntil - clock) / 1000))} s
               </Text>
             )}
           </Card>
@@ -383,8 +384,7 @@ export function WorkoutScreen({
                 <Text style={styles.cardTitle}>
                   {exercise
                     ? exerciseDisplayName(exercise.name)
-                    : `Ejercicio #${item.exercise_id}`
-                  }
+                    : `Ejercicio #${item.exercise_id}`}
                 </Text>
                 <Text style={styles.body}>
                   {item.sets || 1} {item.sets ? "series" : "bloque"}
