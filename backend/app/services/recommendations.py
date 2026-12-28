@@ -72,12 +72,12 @@ def generate(db, request, user_id):
     exercise_names = DISCIPLINE_EXERCISES[discipline]
     if discipline in {"strength", "hypertrophy"} and "gym_only" in equipment:
         exercise_names = [
-            "Lat pulldown", "Seated cable row", "Leg press",
-            "Chest press machine", "Seated leg curl", "Leg extension",
+            "Leg press", "Chest press machine", "Seated leg curl",
+            "Leg extension", "Pec deck",
         ]
     candidates = [
         exercise for exercise in available
-        if exercise.discipline == discipline
+        if (exercise.discipline == discipline or (discipline == "hypertrophy" and exercise.discipline == "strength"))
         and (exercise.equipment or "none").strip().lower().replace(" ", "_") in equipment
     ]
     selected = []
