@@ -133,7 +133,9 @@ export function TrainingScreen() {
             : "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. No todas las disciplinas utilizan un split clásico de musculación."}
         </Text>
         <Notice>
-          KenFit no recomienda todavía Arnold Split, Bro Split, Upper/Lower ni PPL de forma automática. Preferimos indicar con claridad lo que el generador soporta hoy.
+          KenFit todavía no recomienda automáticamente Arnold Split, Bro Split,
+          Upper/Lower ni PPL. Preferimos indicar con claridad lo que el generador
+          soporta hoy.
         </Notice>
       </Card>
       <Card>
