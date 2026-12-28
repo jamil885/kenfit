@@ -30,6 +30,8 @@ EQUIPMENT_ALIASES = {
     "air_bike": {"air_bike", "assault_bike"},
     "medicine_ball": {"medicine_ball", "med_ball"},
     "pullup_bar": {"pullup_bar", "pull_up_bar"},
+    "machine": {"machine", "gym_machine", "selectorized_machine"},
+    "cable": {"cable", "cable_machine", "pulley"},
 }
 
 
@@ -38,6 +40,8 @@ def _normalized_equipment(values):
     for canonical, aliases in EQUIPMENT_ALIASES.items():
         if normalized & aliases:
             normalized.add(canonical)
+    if "gym_only" in normalized:
+        normalized.update({"machine", "cable", "barbell", "dumbbell", "kettlebell", "bench", "smith_machine"})
     return normalized | {"bodyweight", "none"}
 
 
@@ -65,6 +69,12 @@ def generate(db, request, user_id):
 
     equipment = _normalized_equipment(request.equipment)
     available = list_content(db, Exercise, user_id, limit=200)
+    exercise_names = DISCIPLINE_EXERCISES[discipline]
+    if discipline in {"strength", "hypertrophy"} and "gym_only" in equipment:
+        exercise_names = [
+            "Lat pulldown", "Seated cable row", "Leg press",
+            "Chest press machine", "Seated leg curl", "Leg extension",
+        ]
     candidates = [
         exercise for exercise in available
         if exercise.discipline == discipline
@@ -72,7 +82,7 @@ def generate(db, request, user_id):
     ]
     selected = []
     missing = []
-    for name in DISCIPLINE_EXERCISES[discipline]:
+    for name in exercise_names:
         match = next(
             (exercise for exercise in candidates if exercise.name == name and exercise.source == "SYSTEM"),
             None,
