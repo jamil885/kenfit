@@ -225,7 +225,7 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     raise ValueError(f"Unsupported discipline: {discipline}")
 
 
-def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None):
+def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None, secondary_goals=None, endurance_exercise=None):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
     split_type = split_type or resolve_split_type(request, fitness_level, goal)
     labels = (
@@ -270,6 +270,17 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
                 exercise, request.discipline, goal, beginner, session_minutes, week, total_weeks
             ))
             prescriptions.append(Prescription(**values))
+        secondary = {_key(value) for value in (secondary_goals or [])}
+        if request.discipline in {"strength", "hypertrophy"} and secondary & {"endurance", "fat_loss"} and endurance_exercise is not None:
+            prescriptions.append(Prescription(
+                exercise_id=endurance_exercise.id,
+                position=len(prescriptions) + 1,
+                duration_seconds=min(600, max(300, session_minutes * 60 // 6)),
+                rest_seconds=0,
+                intensity="Talk test; easy RPE 3-4",
+                notes="Bloque aeróbico complementario por objetivo secundario. Mantén un ritmo conversacional; no sustituye el trabajo de fuerza ni la planificación nutricional.",
+                progression="Aumenta la duración gradualmente solo si la recuperación sigue estable.",
+            ))
         result.append(WorkoutCreate(
             name=f"{labels[day]} · week {week} · session {day + 1}",
             discipline=request.discipline,
@@ -311,7 +322,7 @@ def build_split(request, workouts, split_type=None):
     )
 
 
-def build_plan(request, split, goal, weekly_workouts=None):
+def build_plan(request, split, goal, weekly_workouts=None, secondary_goals=None):
     weekly_workouts = weekly_workouts or [None] * request.weeks
     schedule = []
     for week in range(1, request.weeks + 1):
@@ -329,6 +340,9 @@ def build_plan(request, split, goal, weekly_workouts=None):
         "RPE/talk-test based unless personal test data exists; this is a starter template, "
         "not a competition plan or clinical prescription."
     )
+    secondary = sorted({_key(value) for value in (secondary_goals or [])})
+    if secondary:
+        description += f" Secondary priorities: {', '.join(secondary)}. These are supplementary to the primary goal."
     return TrainingPlanCreate(
         name=f"{request.weeks}-week {request.discipline} periodized starter",
         description=description, weeks=request.weeks, goal=goal,

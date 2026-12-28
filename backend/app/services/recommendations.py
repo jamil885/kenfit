@@ -130,6 +130,16 @@ def generate(db, request, user_id):
             "You can still create a custom workout.",
         )
 
+    secondary_goals = profile.secondary_goals or []
+    endurance_exercise = None
+    if discipline in {"strength", "hypertrophy"} and set(secondary_goals) & {"endurance", "fat_loss"}:
+        endurance_exercise = next((
+            exercise for exercise in available
+            if exercise.source == "SYSTEM"
+            and exercise.discipline == "endurance"
+            and exercise.name == "Endurance aerobic interval"
+            and (exercise.equipment or "none").strip().lower().replace(" ", "_") in equipment
+        ), None)
     weekly_workouts = []
     try:
         for week in range(1, request.weeks + 1):
@@ -139,6 +149,8 @@ def generate(db, request, user_id):
                     request, selected, profile.fitness_level,
                     profile.session_minutes, profile.goal, week=week,
                     split_type=split_type,
+                    secondary_goals=secondary_goals,
+                    endurance_exercise=endurance_exercise,
                 )
             ]
             weekly_workouts.append(week_workouts)
@@ -150,7 +162,7 @@ def generate(db, request, user_id):
         )
         plan = create_content(
             db, TrainingPlan,
-            build_plan(request, split, profile.goal, weekly_workouts),
+            build_plan(request, split, profile.goal, weekly_workouts, secondary_goals),
             user_id, commit=False,
         )
         db.commit()

@@ -867,3 +867,30 @@ def test_split_selection_rejects_unsafe_frequency_or_level():
         resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=4, split_type="ppl"), "beginner", "strength")
     with pytest.raises(ValueError):
         resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=6, split_type="arnold"), "beginner", "muscle_gain")
+
+ 
+def test_secondary_endurance_goal_adds_aerobic_finisher(client, accounts):
+    h = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={
+            **PROFILE,
+            "goal": "muscle_gain",
+            "secondary_goals": ["endurance"],
+            "days_per_week": 2,
+            "preferred_discipline": "strength",
+            "available_equipment": ["bodyweight"],
+        },
+        headers=h,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post("/recommendations/training-plan", json={}, headers=h)
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=h).json()
+    assert len(workout["exercises"]) >= 2
+    aerobic = client.get(
+        f"/exercises/{workout['exercises'][-1]['exercise_id']}", headers=h
+    ).json()
+    assert aerobic["discipline"] == "endurance"
+    assert workout["exercises"][-1]["duration_seconds"] >= 300
