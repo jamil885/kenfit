@@ -69,5 +69,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Inspect Prettier output for Training screen
+        run: |
+          npx prettier --write src/screens/Training.tsx
+          git diff -- src/screens/Training.tsx
       - run: npm run format:check
       - run: npm run export:web
