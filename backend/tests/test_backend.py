@@ -124,6 +124,16 @@ def test_gym_machine_catalog_is_seeded(client, accounts):
         "Seated leg curl",
         "Leg extension",
         "Pec deck",
+        "Shoulder press machine",
+        "Seated row machine",
+        "Assisted pull-up machine",
+        "Cable triceps pushdown",
+        "Cable biceps curl",
+        "Cable face pull",
+        "Hip abduction machine",
+        "Hip adduction machine",
+        "Calf raise machine",
+        "Back extension machine",
     } <= names
 
 
