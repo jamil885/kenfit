@@ -35,6 +35,13 @@ EXERCISES = (
 
 def upgrade():
     bind = op.get_bind()
+    bind.execute(
+        sa.text(
+            "INSERT INTO disciplines (code, name) "
+            "SELECT 'strength', 'Strength' "
+            "WHERE NOT EXISTS (SELECT 1 FROM disciplines WHERE code = 'strength')"
+        )
+    )
     muscle_names = {muscle for item in EXERCISES for muscle in item[3] + item[4]}
     for muscle_name in muscle_names:
         bind.execute(
