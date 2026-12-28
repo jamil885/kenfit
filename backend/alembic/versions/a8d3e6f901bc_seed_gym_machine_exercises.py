@@ -53,11 +53,11 @@ def upgrade():
                     (name, description, discipline, modality, exercise_type, equipment,
                      difficulty, instructions, is_active, created_at, owner_id, source,
                      visibility, parent_id)
-                SELECT :name, NULL, 'strength', :modality, 'resistance', :equipment,
+                SELECT CAST(:name AS VARCHAR(150)), NULL, 'strength', :modality, 'resistance', :equipment,
                        'beginner', :instructions, TRUE, CURRENT_TIMESTAMP, NULL, 'SYSTEM',
                        'platform', NULL
                 WHERE NOT EXISTS (
-                    SELECT 1 FROM exercises WHERE name = :name AND source = 'SYSTEM'
+                    SELECT 1 FROM exercises WHERE name = CAST(:name AS VARCHAR(150)) AND source = 'SYSTEM'
                 )
                 """
             ),
