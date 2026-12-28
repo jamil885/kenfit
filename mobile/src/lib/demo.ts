@@ -129,7 +129,7 @@ export function resetDemo() {
         [1, 3, 5].map((day) => ({
           week: i + 1,
           day,
-          workout_id: workoutId,
+          workout_id: 1,
           phase: "base",
         })),
       ).flat(),
