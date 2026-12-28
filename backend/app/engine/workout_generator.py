@@ -244,7 +244,15 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     result = []
     for day in range(request.days_per_week):
         # Rotate the catalogue so each day is not an identical copy.
-        if request.discipline == "cycling":
+        if request.discipline == "running":
+            run_names = (
+                ["Easy run", "Easy run", "Long easy run"]
+                if beginner
+                else ["Easy run", "Tempo run", "Long easy run", "Run intervals"]
+            )
+            selected_name = run_names[day % len(run_names)]
+            day_exercises = [exercise for exercise in selected if exercise.name == selected_name]
+        elif request.discipline == "cycling":
             names = (
                 ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling cool-down"]
                 if day % 3 == 0

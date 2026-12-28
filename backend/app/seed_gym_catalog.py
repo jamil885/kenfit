@@ -1,4 +1,4 @@
-"""Idempotently seed gym machine and cable exercises after schema migrations.
+"""Idempotently seed the expanded training catalog after schema migrations.
 
 Run with: python -m app.seed_gym_catalog
 This command does not insert demo foods or sample training plans.
@@ -21,7 +21,7 @@ ADDITIONAL_CATALOG_NAMES = {
 
 
 def seed_gym_catalog(db):
-    """Add or reconcile built-in machine and cable exercises in the given session."""
+    """Add or reconcile built-in machine, cable and new cross-discipline exercises."""
     for discipline in {item["discipline"] for item in EXERCISE_CATALOG if item["name"] in ADDITIONAL_CATALOG_NAMES or item["equipment"] in {"machine", "cable"}}:
         ensure_discipline(db, discipline)
 
