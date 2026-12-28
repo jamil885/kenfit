@@ -1,6 +1,6 @@
 import { DeleteAccount } from "../components/DeleteAccount";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   Screen,
   Heading,
@@ -70,6 +70,7 @@ export function ProfileScreen() {
         weight_kg: numeric(weight, "Peso", 20, 500),
         fitness_level: level,
         goal,
+        secondary_goals: secondaryGoals,
         days_per_week: numeric(days, "Días", 1, 6, true),
         session_minutes: numeric(minutes, "Tiempo", 10, 180, true),
         available_equipment: equipment,
@@ -149,14 +150,61 @@ export function ProfileScreen() {
       {step === 1 && (
         <View>
           <Chips
-            label="Tu objetivo"
+            label="Objetivo principal"
             value={goal}
-            onChange={setGoal}
+            onChange={(value) => {
+              setGoal(value);
+              setSecondaryGoals((current) => current.filter((item) => item !== value));
+            }}
             values={Object.entries(goalLabels).map(([value, label]) => ({
               value,
               label,
             }))}
           />
+          <Text style={[styles.label, { marginBottom: 10 }]}>
+            Objetivos secundarios · hasta 2
+          </Text>
+          <View style={[styles.wrap, { marginBottom: 18 }]}>
+            {Object.entries(goalLabels)
+              .filter(([value]) => value !== goal)
+              .map(([value, label]) => {
+                const active = secondaryGoals.includes(value);
+                return (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: active }}
+                    onPress={() => {
+                      if (active) {
+                        setSecondaryGoals((current) =>
+                          current.filter((item) => item !== value),
+                        );
+                        setError(null);
+                      } else if (secondaryGoals.length >= 2) {
+                        setError("Puedes seleccionar como máximo dos objetivos secundarios.");
+                      } else {
+                        setSecondaryGoals((current) => [...current, value]);
+                        setError(null);
+                      }
+                    }}
+                    style={[styles.chip, active && styles.selectedChip]}
+                  >
+                    <Text
+                      style={{
+                        color: active ? c.accent : c.muted,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {active ? "✓ " : ""}{label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+          </View>
+          <Notice>
+            El objetivo principal guía la programación actual. Los secundarios
+            quedan guardados para enriquecer la personalización del plan.
+          </Notice>
           <Chips
             label="Tu experiencia"
             value={level}
