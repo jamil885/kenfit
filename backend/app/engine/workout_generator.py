@@ -207,6 +207,20 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "notes": "Keep intervals repeatable; this is not an all-out test. Stop if technique deteriorates.",
         }
     if discipline == "hybrid":
+        if "mobility" in name:
+            return {
+                "duration_seconds": 300, "rest_seconds": 0,
+                "intensity": "Gentle, pain-free range",
+                "progression": "Increase comfortable range gradually without forcing end range.",
+                "notes": "Short mobility block within a hybrid session; not injury rehabilitation.",
+            }
+        if "conditioning" in name or "interval" in name:
+            return {
+                "sets": _scaled_sets(4, factor), "duration_seconds": 30,
+                "rest_seconds": 45, "intensity": "Repeatable RPE 6-7",
+                "progression": "Increase interval quality or duration gradually, not both at once.",
+                "notes": "Keep efforts repeatable and stop before technique deteriorates.",
+            }
         if "bike" in name or "run-walk" in name:
             return {
                 "duration_seconds": int(600 * factor), "intensity": "Talk test; RPE 3-4",
@@ -274,7 +288,22 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     result = []
     for day in range(request.days_per_week):
         # Rotate the catalogue so each day is not an identical copy.
-        if request.discipline == "running":
+        if request.discipline == "hybrid":
+            strength_names = {
+                "Hybrid strength circuit squat",
+                "Hybrid strength circuit row",
+                "Hybrid bodyweight squat",
+                "Hybrid incline push-up",
+            }
+            strength_block = [exercise for exercise in selected if exercise.name in strength_names][:2]
+            aerobic_block = next((exercise for exercise in selected if exercise.name in {"Hybrid aerobic bike", "Hybrid run-walk"}), None)
+            mobility_block = next((exercise for exercise in selected if exercise.name == "Hybrid mobility flow"), None)
+            conditioning_block = next((exercise for exercise in selected if exercise.name == "Hybrid conditioning intervals"), None)
+            day_exercises = strength_block + [
+                exercise for exercise in (aerobic_block, mobility_block, conditioning_block)
+                if exercise is not None
+            ]
+        elif request.discipline == "running":
             run_names = (
                 ["Easy run", "Easy run", "Long easy run"]
                 if beginner

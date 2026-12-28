@@ -949,3 +949,27 @@ def test_secondary_strength_and_hypertrophy_goals_adjust_accessory_prescriptions
     assert hypertrophy_focus["sets"] == 3
     assert hypertrophy_focus["reps"] == 10
     assert hypertrophy_focus["rest_seconds"] == 90
+
+ 
+def test_hybrid_plan_combines_strength_aerobic_mobility_and_conditioning(client, accounts):
+    headers = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={
+            **PROFILE,
+            "preferred_discipline": "hybrid",
+            "days_per_week": 2,
+            "available_equipment": ["bodyweight"],
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post("/recommendations/training-plan", json={}, headers=headers)
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=headers).json()
+    exercise_types = set()
+    for item in workout["exercises"]:
+        exercise = client.get(f"/exercises/{item['exercise_id']}", headers=headers).json()
+        exercise_types.add(exercise["exercise_type"])
+    assert {"resistance", "endurance", "mobility", "interval"} <= exercise_types

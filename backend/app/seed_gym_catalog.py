@@ -17,6 +17,7 @@ ADDITIONAL_CATALOG_NAMES = {
     "Prone W raise", "Ring row", "Parallel bar dip", "Hanging knee raise",
     "Tempo run", "Run intervals", "Long easy run", "Thoracic rotation",
     "Ankle mobility", "Hip flexor mobility", "Endurance long interval",
+    "Hybrid mobility flow", "Hybrid conditioning intervals",
 }
 
 

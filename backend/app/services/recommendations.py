@@ -20,7 +20,7 @@ DISCIPLINE_EXERCISES = {
     "weightlifting": ["Snatch technique from hang", "Clean technique from hang", "Jerk footwork drill", "Front squat"],
     "power": ["Countermovement jump", "Broad jump"],
     "conditioning": ["Shuttle run intervals", "Mountain climber intervals", "Burpee step-back intervals"],
-    "hybrid": ["Hybrid bodyweight squat", "Hybrid incline push-up", "Hybrid run-walk"],
+    "hybrid": ["Hybrid strength circuit squat", "Hybrid strength circuit row", "Hybrid aerobic bike", "Hybrid run-walk", "Hybrid bodyweight squat", "Hybrid incline push-up", "Hybrid mobility flow", "Hybrid conditioning intervals"],
 }
 
 EQUIPMENT_ALIASES = {

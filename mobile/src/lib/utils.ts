@@ -85,6 +85,8 @@ const exerciseNamesEs: Record<string, string> = {
   "Ankle mobility": "Movilidad de tobillo",
   "Hip flexor mobility": "Movilidad de flexores de cadera",
   "Endurance long interval": "Intervalo largo de resistencia",
+  "Hybrid mobility flow": "Secuencia de movilidad híbrida",
+  "Hybrid conditioning intervals": "Intervalos de acondicionamiento híbrido",
 };
 export const exerciseDisplayName = (name: string) =>
   exerciseNamesEs[name] || name;

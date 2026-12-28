@@ -72,6 +72,8 @@ EXERCISE_CATALOG = {
     "ankle_mobility": ("mobility", "ankle", ("calves",), ("quadriceps",)),
     "hip_flexor_mobility": ("mobility", "hip", ("glutes",), ("core",)),
     "endurance_long_interval": ("endurance", "aerobic", (), ()),
+    "hybrid_mobility_flow": ("hybrid", "mobility", (), ()),
+    "hybrid_conditioning_intervals": ("hybrid", "interval", ("quadriceps", "chest"), ("shoulders", "core")),
 }
 
 MUSCLE_GROUPS = tuple(sorted({
@@ -90,7 +92,7 @@ DISCIPLINE_EXERCISES = {
     "weightlifting": ["front_squat", "hang_power_clean", "clean_pull", "snatch_pull"],
     "power": ["box_jump", "broad_jump", "kettlebell_swing", "farmer_carry"],
     "conditioning": ["burpee", "rower_interval", "farmer_carry", "goblet_squat"],
-    "hybrid": ["goblet_squat", "romanian_deadlift", "push_up", "one_arm_row", "easy_ride", "rower_interval"],
+    "hybrid": ["goblet_squat", "romanian_deadlift", "push_up", "one_arm_row", "easy_ride", "rower_interval", "hybrid_mobility_flow", "hybrid_conditioning_intervals"],
 }
 
 @dataclass(frozen=True)
@@ -393,5 +395,7 @@ def exercise_code_from_name(name: str) -> str | None:
         "anklemobility": "ankle_mobility",
         "hipflexormobility": "hip_flexor_mobility",
         "endurancelonginterval": "endurance_long_interval",
+        "hybridmobilityflow": "hybrid_mobility_flow",
+        "hybridconditioningintervals": "hybrid_conditioning_intervals",
     }
     return aliases.get(key)
