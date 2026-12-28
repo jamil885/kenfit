@@ -134,9 +134,7 @@ export function TrainingScreen() {
       </Card>
       <Card>
         <Text style={styles.cardTitle}>¿Cómo se estructura tu plan?</Text>
-        <Text style={styles.body}>
-          {splitExplanation()}
-        </Text>
+        <Text style={styles.body}>{splitExplanation()}</Text>
         <Notice>
           KenFit todavía no recomienda automáticamente Arnold Split, Bro Split,
           Upper/Lower ni PPL. Preferimos indicar con claridad lo que el generador
