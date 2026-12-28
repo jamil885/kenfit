@@ -13,7 +13,9 @@ export function useWorkoutTimers(workoutId: number) {
   const [start, setStart] = useState<number | null>(null);
   const [clock, setClock] = useState(Date.now());
   const [restUntil, setRestUntil] = useState<number | null>(null);
-  const [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(null);
+  const [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(
+    null,
+  );
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -30,13 +32,14 @@ export function useWorkoutTimers(workoutId: number) {
                 : null,
             );
             setRestUntil(
-              typeof stored.restUntil === "number" && Number.isFinite(stored.restUntil)
+              typeof stored.restUntil === "number" &&
+                Number.isFinite(stored.restUntil)
                 ? stored.restUntil
                 : null,
             );
             setExerciseTimerUntil(
               typeof stored.exerciseTimerUntil === "number" &&
-              Number.isFinite(stored.exerciseTimerUntil)
+                Number.isFinite(stored.exerciseTimerUntil)
                 ? stored.exerciseTimerUntil
                 : null,
             );
@@ -62,7 +65,9 @@ export function useWorkoutTimers(workoutId: number) {
       void SecureStore.deleteItemAsync(storageKey).catch(() => {});
       return;
     }
-    void SecureStore.setItemAsync(storageKey, JSON.stringify(timers)).catch(() => {});
+    void SecureStore.setItemAsync(storageKey, JSON.stringify(timers)).catch(
+      () => {},
+    );
   }, [hydrated, storageKey, start, restUntil, exerciseTimerUntil]);
 
   useEffect(() => {
