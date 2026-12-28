@@ -29,11 +29,7 @@ export function DatePicker({
     new Date(initial.getFullYear(), initial.getMonth(), 1),
   );
   const cells = useMemo(() => {
-    const first = new Date(
-      month.getFullYear(),
-      month.getMonth(),
-      1,
-    ).getDay();
+    const first = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
     const count = new Date(
       month.getFullYear(),
       month.getMonth() + 1,
@@ -114,18 +110,20 @@ export function DatePicker({
                 accessibilityRole="button"
                 accessibilityLabel="Mes anterior"
                 onPress={() =>
-                  setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
+                  setMonth(
+                    new Date(month.getFullYear(), month.getMonth() - 1, 1),
+                  )
                 }
               >
-                <Text style={{ color: c.accent, padding: 8 }}>
-                  ‹ Anterior
-                </Text>
+                <Text style={{ color: c.accent, padding: 8 }}>‹ Anterior</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Mes siguiente"
                 onPress={() =>
-                  setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
+                  setMonth(
+                    new Date(month.getFullYear(), month.getMonth() + 1, 1),
+                  )
                 }
                 disabled={atMaximumMonth}
               >
@@ -171,7 +169,11 @@ export function DatePicker({
                     />
                   );
                 }
-                const date = new Date(month.getFullYear(), month.getMonth(), day);
+                const date = new Date(
+                  month.getFullYear(),
+                  month.getMonth(),
+                  day,
+                );
                 const key = iso(date);
                 const disabled = key > max;
                 const active = key === value;
