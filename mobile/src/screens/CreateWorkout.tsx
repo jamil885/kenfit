@@ -225,7 +225,7 @@ export function CreateWorkoutScreen({
       {items.map((item, index) => (
         <Card key={item.key}>
           <Text style={styles.cardTitle}>
-            {index + 1}. {item.exercise.name}
+            {index + 1}. {exerciseDisplayName(item.exercise.name)}
           </Text>
           <Chips
             label="Tipo de prescripción"
@@ -287,7 +287,7 @@ export function CreateWorkoutScreen({
             keyboardType="number-pad"
           />
           <Button
-            title={`Quitar ${item.exercise.name}`}
+            title={`Quitar ${exerciseDisplayName(item.exercise.name)}`}
             secondary
             onPress={() => setItems(items.filter((x) => x.key !== item.key))}
           />
@@ -322,7 +322,7 @@ export function CreateWorkoutScreen({
             .map((e) => (
               <Row
                 key={e.id}
-                title={e.name}
+                title={exerciseDisplayName(e.name)}
                 subtitle={disciplineLabels[e.discipline] || e.discipline}
                 onPress={() => add(e)}
               />
