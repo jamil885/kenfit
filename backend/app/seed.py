@@ -78,7 +78,7 @@ def seed(db):
         "hybrid",
     ):
         ensure_discipline(db, code)
-    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core", "calves", "biceps", "triceps", "forearms"):
+    for name in ("quadriceps", "hamstrings", "glutes", "chest", "back", "shoulders", "core", "calves", "biceps", "triceps", "forearms", "adductors"):
         if db.scalar(select(MuscleGroup).where(MuscleGroup.name == name)) is None:
             db.add(MuscleGroup(name=name))
     db.flush()
