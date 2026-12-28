@@ -489,6 +489,7 @@ export function WorkoutScreen({
                     secondary
                     onPress={() => {
                       setClock(Date.now());
+                      setRestUntil(null);
                       setExerciseTimerUntil(
                         exerciseTimerUntil === null
                           ? Date.now() + item.duration_seconds! * 1000
@@ -503,6 +504,7 @@ export function WorkoutScreen({
                     secondary
                     onPress={() => {
                       setClock(Date.now());
+                      setExerciseTimerUntil(null);
                       setRestUntil(Date.now() + item.rest_seconds! * 1000);
                     }}
                   />
