@@ -23,7 +23,7 @@ import {
 } from "../lib/utils";
 export function ProfileScreen() {
   const { user, profile, saveProfile, signOut } = useSession();
-  const [step, setStep] = useState(profile ? 2 : 0),
+  const [step, setStep] = useState(0),
     [birth, setBirth] = useState(profile?.birth_date || ""),
     [gender, setGender] = useState(profile?.gender || "");
   const [height, setHeight] = useState(
