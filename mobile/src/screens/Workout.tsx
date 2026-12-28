@@ -69,7 +69,8 @@ export function WorkoutScreen({
   const [rows, setRows] = useState<Draft[]>([]),
     [start, setStart] = useState<number | null>(null),
     [clock, setClock] = useState(Date.now()),
-    [restUntil, setRestUntil] = useState<number | null>(null);
+    [restUntil, setRestUntil] = useState<number | null>(null),
+    [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
     [saved, setSaved] = useState<WorkoutLog | null>(null);
@@ -93,10 +94,16 @@ export function WorkoutScreen({
       );
   }, [workout.data]);
   useEffect(() => {
-    if (!start && !restUntil) return;
-    const timer = setInterval(() => setClock(Date.now()), 1000);
+    if (!start && restUntil === null && exerciseTimerUntil === null) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setClock(now);
+      if (restUntil !== null && now >= restUntil) setRestUntil(null);
+      if (exerciseTimerUntil !== null && now >= exerciseTimerUntil)
+        setExerciseTimerUntil(null);
+    }, 250);
     return () => clearInterval(timer);
-  }, [start, restUntil]);
+  }, [start, restUntil, exerciseTimerUntil]);
   const update = (index: number, field: keyof Draft, value: string | boolean) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
@@ -218,6 +225,7 @@ export function WorkoutScreen({
       setSaved(log);
       setStart(null);
       setRestUntil(null);
+      setExerciseTimerUntil(null);
       await cache.invalidateQueries({ queryKey: ["logs"] });
       await cache.invalidateQueries({ queryKey: ["progress"] });
     } catch (e) {
@@ -354,6 +362,11 @@ export function WorkoutScreen({
                 Descanso: {Math.max(0, Math.ceil((restUntil - clock) / 1000))} s
               </Text>
             )}
+            {exerciseTimerUntil !== null && (
+              <Text style={{ color: c.accent }}>
+                Tiempo de trabajo: {Math.max(0, Math.ceil((exerciseTimerUntil - clock) / 1000))} s
+              </Text>
+            )}
           </Card>
           {workout.data.exercises.map((item) => {
             const exercise = exercises.data?.find(
@@ -453,6 +466,20 @@ export function WorkoutScreen({
                       />
                     </View>
                   ),
+                )}
+                {!!item.duration_seconds && (
+                  <Button
+                    title={exerciseTimerUntil === null ? `Iniciar temporizador · ${item.duration_seconds} s` : "Detener temporizador"}
+                    secondary
+                    onPress={() => {
+                      setClock(Date.now());
+                      setExerciseTimerUntil(
+                        exerciseTimerUntil === null
+                          ? Date.now() + item.duration_seconds! * 1000
+                          : null,
+                      );
+                    }}
+                  />
                 )}
                 {!!item.rest_seconds && (
                   <Button
