@@ -124,10 +124,12 @@ export function TrainingScreen() {
       <Card>
         <Text style={styles.cardTitle}>¿Cómo se estructura tu plan?</Text>
         <Text style={styles.body}>
-          {["strength", "hypertrophy"].includes(profile?.preferred_discipline || "")
+          {["strength", "hypertrophy"].includes(
+            profile?.preferred_discipline || "",
+          )
             ? Number(profile?.days_per_week || 3) <= 3
               ? "Actualmente, el generador de fuerza e hipertrofia utiliza Full Body: cada sesión trabaja varios grupos musculares. La frecuencia, el objetivo, tu experiencia, el equipo y el tiempo disponible ajustan el volumen y las prescripciones."
-              : "Tu disponibilidad supera la frecuencia admitida por la plantilla inicial de Full Body (hasta 3 días). Puedes crear un split personalizado; la generación automática Upper/Lower y Push/Pull/Legs aún no está habilitada."
+              : "Tu disponibilidad supera la frecuencia admitida por la plantilla inicial de Full Body (hasta 3 días). Puedes crear sesiones propias; la generación automática Upper/Lower y Push/Pull/Legs aún no está habilitada."
             : "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. No todas las disciplinas utilizan un split clásico de musculación."}
         </Text>
         <Notice>
