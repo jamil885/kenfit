@@ -317,6 +317,8 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             ]
             if not day_exercises:
                 day_exercises = selected[:1]
+            elif day_exercises:
+                labels[day] = selected_name
         elif request.discipline == "cycling":
             names = (
                 ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling cool-down"]
@@ -376,7 +378,10 @@ def build_split(request, workouts, split_type=None):
     labels = (
         split_day_labels(split_type, request.days_per_week)
         if request.discipline in {"strength", "hypertrophy"}
-        else [f"{request.discipline.title()} {day + 1}" for day in range(request.days_per_week)]
+        else [
+            workout.name.split(" · ", 1)[0]
+            for workout in workouts
+        ]
     )
     split_titles = {"full_body": "Full Body", "upper_lower": "Upper/Lower", "ppl": "Push/Pull/Legs", "arnold": "Arnold Split", "bro_split": "Bro Split"}
     split_name = (
