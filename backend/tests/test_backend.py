@@ -135,8 +135,6 @@ def test_profiles_isolation_and_validation(client, accounts):
     )
 
 
-@pytest.mark.parametrize("method", ["get", "patch", "delete"])
-
 def test_profiles_support_one_primary_and_two_secondary_goals(client, accounts):
     headers = accounts[0]
     payload = {**PROFILE, "secondary_goals": ["fat_loss", "endurance"]}
@@ -179,6 +177,7 @@ def test_profiles_support_one_primary_and_two_secondary_goals(client, accounts):
     )
 
 
+@pytest.mark.parametrize("method", ["get", "patch", "delete"])
 def test_exercise_ownership(client, accounts, method):
     h, other = accounts
     e = create_exercise(client, h)
