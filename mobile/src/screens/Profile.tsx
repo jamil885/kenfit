@@ -32,7 +32,9 @@ export function ProfileScreen() {
     [weight, setWeight] = useState(profile ? String(profile.weight_kg) : "");
   const [level, setLevel] = useState(profile?.fitness_level || "beginner"),
     [goal, setGoal] = useState(profile?.goal || "general_fitness"),
-    [secondaryGoals, setSecondaryGoals] = useState(profile?.secondary_goals || []);
+    [secondaryGoals, setSecondaryGoals] = useState(
+      profile?.secondary_goals || [],
+    );
   const [days, setDays] = useState(String(profile?.days_per_week || 3)),
     [minutes, setMinutes] = useState(String(profile?.session_minutes || 45)),
     [discipline, setDiscipline] = useState(
@@ -122,7 +124,9 @@ export function ProfileScreen() {
             label="Fecha de nacimiento"
             value={birth}
             onChange={setBirth}
-            maximumDate={new Date(new Date().setDate(new Date().getDate() - 1))}
+            maximumDate={
+              new Date(new Date().setDate(new Date().getDate() - 1))
+            }
           />
           <Chips
             label="Género"
@@ -155,7 +159,9 @@ export function ProfileScreen() {
             value={goal}
             onChange={(value) => {
               setGoal(value);
-              setSecondaryGoals((current) => current.filter((item) => item !== value));
+              setSecondaryGoals((current) =>
+                current.filter((item) => item !== value),
+              );
             }}
             values={Object.entries(goalLabels).map(([value, label]) => ({
               value,
@@ -196,7 +202,8 @@ export function ProfileScreen() {
                         fontWeight: "600",
                       }}
                     >
-                      {active ? "✓ " : ""}{label}
+                      {active ? "✓ " : ""}
+                      {label}
                     </Text>
                   </Pressable>
                 );
@@ -251,14 +258,23 @@ export function ProfileScreen() {
             ¿Dónde entrenas?
           </Text>
           <Button
-            title={equipment.includes("gym_only") ? "✓ Entreno exclusivamente en gimnasio" : "Entreno exclusivamente en gimnasio"}
+            title={
+              equipment.includes("gym_only")
+                ? "✓ Entreno exclusivamente en gimnasio"
+                : "Entreno exclusivamente en gimnasio"
+            }
             secondary={!equipment.includes("gym_only")}
-            onPress={() => setEquipment(equipment.includes("gym_only") ? ["bodyweight"] : ["gym_only"])}
+            onPress={() =>
+              setEquipment(
+                equipment.includes("gym_only") ? ["bodyweight"] : ["gym_only"],
+              )
+            }
           />
           <Notice>
             Esta opción prioriza máquinas, poleas, barras y mancuernas disponibles en un gimnasio. No se mezclarán opciones de entrenamiento en casa.
           </Notice>
-          {!equipment.includes("gym_only") && <>
+          {!equipment.includes("gym_only") && (
+            <>
           <Text style={[styles.label, { marginBottom: 12 }]}>
             Equipo disponible (puedes elegir varios)
           </Text>
@@ -285,7 +301,8 @@ export function ProfileScreen() {
               />
             ))}
           </View>
-          </>}
+            </>
+          )}
           {discipline === "strength" && Number(days) > 3 && (
             <Notice>
               La plantilla inicial Full Body admite hasta 3 días. Puedes
