@@ -451,7 +451,7 @@ export function WorkoutScreen({
                   {item.distance_meters ? ` · ${item.distance_meters} m` : ""}
                 </Text>
                 {exercise?.instructions && (
-                  <Text style={styles.caption}>{exercise.instructions}</Text>
+                  <Text style={styles.caption}>{exerciseDisplayInstructions(exercise.name, exercise.instructions)}</Text>
                 )}
                 {rows.map((row, index) =>
                   row.position !== item.position ? null : (
