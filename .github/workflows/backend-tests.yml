@@ -67,6 +67,10 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
+      - name: Inspect Prettier formatting diff
+        run: |
+          npx prettier --write src/components/DatePicker.tsx src/lib/demo.ts src/lib/utils.ts src/screens/Profile.tsx src/screens/Training.tsx src/screens/Workout.tsx
+          git diff -- src/components/DatePicker.tsx src/lib/demo.ts src/lib/utils.ts src/screens/Profile.tsx src/screens/Training.tsx src/screens/Workout.tsx
       - run: npm run typecheck
       - run: npm test
       - run: npm run format:check
