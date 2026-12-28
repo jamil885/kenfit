@@ -206,8 +206,20 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
 def build_split(request, workouts):
     if request.days_per_week not in DAY_PATTERNS:
         raise ValueError("Starter split supports 1–6 training days per week")
+    split_name = (
+        f"Full Body · Fuerza · {request.days_per_week} días"
+        if request.discipline in {"strength", "hypertrophy"}
+        else f"{request.discipline.title()} · {request.days_per_week} días"
+    )
     return SplitCreate(
-        name=f"{request.discipline.title()} {request.days_per_week} days",
+        name=split_name,
+        description=(
+            "Rutina de cuerpo completo distribuida en los días disponibles. "
+            "El volumen y las prescripciones se ajustan según objetivo, nivel, "
+            "duración de sesión y semana del plan."
+            if request.discipline in {"strength", "hypertrophy"}
+            else "Distribución semanal específica de la disciplina y frecuencia seleccionadas."
+        ),
         cycle_days=7,
         days=[
             SplitDayCreate(day=d, workout_id=w.id)
