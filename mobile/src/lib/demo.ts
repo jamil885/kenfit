@@ -99,7 +99,8 @@ export function resetDemo() {
       equipment: name.startsWith("Cable") ? "cable" : "machine",
       difficulty: "beginner",
       modality: null,
-      instructions: "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
+      instructions:
+        "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
       muscle_groups: [],
     })),
   );
@@ -351,7 +352,8 @@ export async function demoRequest(
     let workoutId = 1;
     if (profile.available_equipment.includes("gym_only")) {
       const gymPool = exercises.filter(
-        (exercise) => exercise.equipment === "machine" || exercise.equipment === "cable",
+        (exercise) =>
+          exercise.equipment === "machine" || exercise.equipment === "cable",
       );
       const gymWorkout: Workout = {
         ...meta(++counter, "Fuerza · Solo gimnasio"),
