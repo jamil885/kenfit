@@ -9,6 +9,19 @@ from app.repositories.fitness_profile import (
 )
 
 
+class InvalidGoalSelection(ValueError):
+    """Raised when the primary and secondary goals conflict."""
+
+
+def _validate_goal_selection(primary_goal: str, secondary_goals: list[str]) -> None:
+    if len(secondary_goals) > 2:
+        raise InvalidGoalSelection("Choose no more than two secondary goals")
+    if primary_goal in secondary_goals:
+        raise InvalidGoalSelection("The primary goal cannot also be a secondary goal")
+    if len(set(secondary_goals)) != len(secondary_goals):
+        raise InvalidGoalSelection("Secondary goals must be unique")
+
+
 def register_fitness_profile(
     db: Session,
     user_id: int,
@@ -20,14 +33,11 @@ def register_fitness_profile(
     goal: str,
     **preferences,
 ):
-    existing_profile = get_fitness_profile_by_user_id(
-        db,
-        user_id,
-    )
-
+    existing_profile = get_fitness_profile_by_user_id(db, user_id)
     if existing_profile:
         raise ValueError("Fitness profile already exists")
 
+    _validate_goal_selection(goal, preferences.get("secondary_goals", []))
     return create_fitness_profile(
         db=db,
         user_id=user_id,
@@ -41,31 +51,17 @@ def register_fitness_profile(
     )
 
 
-def get_user_fitness_profile(
-    db: Session,
-    user_id: int,
-):
-    return get_fitness_profile_by_user_id(
-        db,
-        user_id,
-    )
+def get_user_fitness_profile(db: Session, user_id: int):
+    return get_fitness_profile_by_user_id(db, user_id)
 
 
-def update_user_fitness_profile(
-    db: Session,
-    user_id: int,
-    data: dict,
-):
-    profile = get_fitness_profile_by_user_id(
-        db,
-        user_id,
-    )
-
+def update_user_fitness_profile(db: Session, user_id: int, data: dict):
+    profile = get_fitness_profile_by_user_id(db, user_id)
     if profile is None:
         raise ValueError("Fitness profile not found")
 
-    return update_fitness_profile(
-        db=db,
-        fitness_profile=profile,
-        data=data,
+    _validate_goal_selection(
+        data.get("goal", profile.goal),
+        data.get("secondary_goals", profile.secondary_goals or []),
     )
+    return update_fitness_profile(db=db, fitness_profile=profile, data=data)
