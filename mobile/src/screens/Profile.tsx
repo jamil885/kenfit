@@ -1,4 +1,5 @@
 import { DeleteAccount } from "../components/DeleteAccount";
+import { DatePicker } from "../components/DatePicker";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -117,12 +118,11 @@ export function ProfileScreen() {
       {success && <Notice>Tu perfil fue actualizado.</Notice>}
       {step === 0 && (
         <View>
-          <Field
-            label="Fecha de nacimiento (AAAA-MM-DD)"
+          <DatePicker
+            label="Fecha de nacimiento"
             value={birth}
-            onChangeText={setBirth}
-            placeholder="2000-01-01"
-            maxLength={10}
+            onChange={setBirth}
+            maximumDate={new Date(new Date().setDate(new Date().getDate() - 1))}
           />
           <Chips
             label="Género"
@@ -248,6 +248,18 @@ export function ProfileScreen() {
             keyboardType="number-pad"
           />
           <Text style={[styles.label, { marginBottom: 12 }]}>
+            ¿Dónde entrenas?
+          </Text>
+          <Button
+            title={equipment.includes("gym_only") ? "✓ Entreno exclusivamente en gimnasio" : "Entreno exclusivamente en gimnasio"}
+            secondary={!equipment.includes("gym_only")}
+            onPress={() => setEquipment(equipment.includes("gym_only") ? ["bodyweight"] : ["gym_only"])}
+          />
+          <Notice>
+            Esta opción prioriza máquinas, poleas, barras y mancuernas disponibles en un gimnasio. No se mezclarán opciones de entrenamiento en casa.
+          </Notice>
+          {!equipment.includes("gym_only") && <>
+          <Text style={[styles.label, { marginBottom: 12 }]}>
             Equipo disponible (puedes elegir varios)
           </Text>
           <View style={[styles.wrap, { marginBottom: 18 }]}>
@@ -273,6 +285,7 @@ export function ProfileScreen() {
               />
             ))}
           </View>
+          </>}
           {discipline === "strength" && Number(days) > 3 && (
             <Notice>
               La plantilla inicial Full Body admite hasta 3 días. Puedes
