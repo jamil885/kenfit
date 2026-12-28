@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { AppState, Text, View, Pressable } from "react-native";
-import * as SecureStore from "expo-secure-store";
+import { Text, View, Pressable } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -17,6 +16,7 @@ import {
 } from "../components/ui";
 import { request, allPages } from "../lib/api";
 import { colors as c } from "../theme";
+import { useWorkoutTimers } from "../hooks/useWorkoutTimers";
 import {
   today,
   optionalNumber,
@@ -73,84 +73,19 @@ export function WorkoutScreen({
   });
   const updateMetric = (field: keyof typeof metrics, value: string) =>
     setMetrics((current) => ({ ...current, [field]: value }));
-  const timerStorageKey = `kenfit:workout-timers:${route.params.workoutId}`;
-  const [rows, setRows] = useState<Draft[]>([]),
-    [start, setStart] = useState<number | null>(null),
-    [clock, setClock] = useState(Date.now()),
-    [restUntil, setRestUntil] = useState<number | null>(null),
-    [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(null),
-    [timerHydrated, setTimerHydrated] = useState(false);
+  const [rows, setRows] = useState<Draft[]>([]);
+  const {
+    start,
+    setStart,
+    clock,
+    restUntil,
+    setRestUntil,
+    exerciseTimerUntil,
+    setExerciseTimerUntil,
+  } = useWorkoutTimers(route.params.workoutId);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
     [saved, setSaved] = useState<WorkoutLog | null>(null);
-  useEffect(() => {
-    let active = true;
-    SecureStore.getItemAsync(timerStorageKey)
-      .then((raw) => {
-        if (!active) return;
-        if (raw) {
-          try {
-            const stored = JSON.parse(raw) as {
-              start?: number | null;
-              restUntil?: number | null;
-              exerciseTimerUntil?: number | null;
-            };
-            if (stored.start == null || Number.isFinite(stored.start))
-              setStart(stored.start ?? null);
-            if (stored.restUntil == null || Number.isFinite(stored.restUntil))
-              setRestUntil(stored.restUntil ?? null);
-            if (
-              stored.exerciseTimerUntil == null ||
-              Number.isFinite(stored.exerciseTimerUntil)
-            ) {
-              setExerciseTimerUntil(stored.exerciseTimerUntil ?? null);
-            }
-          } catch {
-            void SecureStore.deleteItemAsync(timerStorageKey);
-          }
-        }
-        setClock(Date.now());
-        setTimerHydrated(true);
-      })
-      .catch(() => {
-        if (active) setTimerHydrated(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [timerStorageKey]);
-
-  useEffect(() => {
-    if (!timerHydrated) return;
-    const timers = { start, restUntil, exerciseTimerUntil };
-    if (start !== null || restUntil !== null || exerciseTimerUntil !== null) {
-      void SecureStore.setItemAsync(
-        timerStorageKey,
-        JSON.stringify(timers),
-      ).catch(() => {});
-    } else {
-      void SecureStore.deleteItemAsync(timerStorageKey).catch(() => {});
-    }
-  }, [
-    timerHydrated,
-    timerStorageKey,
-    start,
-    restUntil,
-    exerciseTimerUntil,
-  ]);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") return;
-      const now = Date.now();
-      setClock(now);
-      if (restUntil !== null && now >= restUntil) setRestUntil(null);
-      if (exerciseTimerUntil !== null && now >= exerciseTimerUntil)
-        setExerciseTimerUntil(null);
-    });
-    return () => subscription.remove();
-  }, [restUntil, exerciseTimerUntil]);
-
   useEffect(() => {
     if (workout.data)
       setRows(
@@ -170,17 +105,6 @@ export function WorkoutScreen({
         ),
       );
   }, [workout.data]);
-  useEffect(() => {
-    if (!start && restUntil === null && exerciseTimerUntil === null) return;
-    const timer = setInterval(() => {
-      const now = Date.now();
-      setClock(now);
-      if (restUntil !== null && now >= restUntil) setRestUntil(null);
-      if (exerciseTimerUntil !== null && now >= exerciseTimerUntil)
-        setExerciseTimerUntil(null);
-    }, 250);
-    return () => clearInterval(timer);
-  }, [start, restUntil, exerciseTimerUntil]);
   const update = (index: number, field: keyof Draft, value: string | boolean) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
@@ -303,7 +227,6 @@ export function WorkoutScreen({
       setStart(null);
       setRestUntil(null);
       setExerciseTimerUntil(null);
-      await SecureStore.deleteItemAsync(timerStorageKey).catch(() => {});
       await cache.invalidateQueries({ queryKey: ["logs"] });
       await cache.invalidateQueries({ queryKey: ["progress"] });
     } catch (e) {

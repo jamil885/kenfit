@@ -71,7 +71,6 @@ const exerciseNamesEs: Record<string, string> = {
 export const exerciseDisplayName = (name: string) =>
   exerciseNamesEs[name] || name;
 
-
 const exerciseInstructionsEs: Record<string, string> = {
   "Goblet squat":
     "Mantén el tronco firme y baja con control hasta una profundidad cómoda.",
@@ -79,13 +78,15 @@ const exerciseInstructionsEs: Record<string, string> = {
     "Lleva la cadera hacia atrás, conserva la espalda neutra y controla el recorrido.",
   "Dumbbell bench press":
     "Baja las mancuernas con control y empuja sin perder la posición de los hombros.",
-  "One-arm dumbbell row": "Lleva la mancuerna hacia la cadera sin girar el tronco.",
+  "One-arm dumbbell row":
+    "Lleva la mancuerna hacia la cadera sin girar el tronco.",
   "Overhead press":
     "Activa el abdomen y empuja sobre la cabeza sin arquear excesivamente la zona lumbar.",
   "Lat pulldown": "Lleva los codos hacia abajo y mantén el torso estable.",
   "Split squat":
     "Mantén una base estable y controla la alineación de rodilla y cadera.",
-  "Standing calf raise": "Recorre un rango cómodo y baja lentamente los talones.",
+  "Standing calf raise":
+    "Recorre un rango cómodo y baja lentamente los talones.",
   "Incline push-up":
     "Mantén el cuerpo alineado y usa una inclinación que te permita controlar el movimiento.",
   "Glute bridge":
@@ -93,7 +94,8 @@ const exerciseInstructionsEs: Record<string, string> = {
   "Bird dog":
     "Extiende el brazo y la pierna contrarios sin girar ni inclinar la pelvis.",
   "Bodyweight squat": "Baja con control y mantén el apoyo estable de los pies.",
-  "Seated cable row": "Tira de la polea sin impulso y evita encoger los hombros.",
+  "Seated cable row":
+    "Tira de la polea sin impulso y evita encoger los hombros.",
   "Leg press":
     "Mantén la pelvis apoyada, baja solo hasta donde conserves el control y evita bloquear las rodillas con fuerza.",
   "Chest press machine":
@@ -132,7 +134,8 @@ const exerciseInstructionsEs: Record<string, string> = {
     "Sostén un esfuerzo exigente pero controlado, aproximadamente RPE 6; no supongas tu FTP.",
   "Cycling high-intensity interval":
     "Trabaja fuerte pero de forma repetible (RPE 8); termina si cae la técnica o la potencia.",
-  "Cycling recovery spin": "Pedalea muy suave (RPE 1–2), con respiración relajada.",
+  "Cycling recovery spin":
+    "Pedalea muy suave (RPE 1–2), con respiración relajada.",
   "Cycling cool-down":
     "Reduce la resistencia y la cadencia poco a poco hasta terminar suave.",
   "Assisted pull-up":
@@ -147,7 +150,8 @@ const exerciseInstructionsEs: Record<string, string> = {
     "Mantén controlada la zona lumbar; flexiona las rodillas para facilitar la posición.",
   "Calisthenics bodyweight squat":
     "Baja con control y mantén un apoyo estable de los pies.",
-  "Bulgarian split squat": "Usa apoyo si lo necesitas y realiza repeticiones fluidas.",
+  "Bulgarian split squat":
+    "Usa apoyo si lo necesitas y realiza repeticiones fluidas.",
   "Snatch technique from hang":
     "Usa una carga ligera y prioriza la trayectoria de la barra, el equilibrio y la recepción.",
   "Clean technique from hang":
@@ -194,7 +198,8 @@ const exerciseInstructionsEs: Record<string, string> = {
     "Camina a paso vivo o alterna caminata y carrera suave a un ritmo que permita conversar; aumenta la duración gradualmente.",
   "Easy run":
     "Corre a un ritmo cómodo que te permita hablar; intercala caminata cuando lo necesites.",
-  "Hip mobility": "Mueve la cadera lentamente dentro de un rango cómodo y sin dolor.",
+  "Hip mobility":
+    "Mueve la cadera lentamente dentro de un rango cómodo y sin dolor.",
   "Shoulder mobility": "Realiza movimientos controlados de hombros sin forzar el rango."
 };
 export const exerciseDisplayInstructions = (

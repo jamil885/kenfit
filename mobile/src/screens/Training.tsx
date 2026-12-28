@@ -90,7 +90,12 @@ export function TrainingScreen() {
     if (discipline === "strength" || discipline === "hypertrophy") {
       const days = Number(profile?.days_per_week || 3);
       const level = (profile?.fitness_level || "beginner").toLowerCase();
-      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(level);
+      const advanced = [
+        "advanced",
+        "avanzado",
+        "expert",
+        "experto",
+      ].includes(level);
       const hypertrophyGoal = [
         "muscle_gain",
         "hypertrophy",
