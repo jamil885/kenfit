@@ -47,3 +47,16 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 - Mantener el objetivo principal existente para no romper generadores ni clientes antiguos.
 - Añadir columnas de forma compatible y con valores por defecto para perfiles existentes.
 - No ejecutar migraciones ni despliegues contra producción desde esta auditoría.
+
+## Implementación en PR #17 (en revisión)
+
+- Objetivos: un principal y hasta dos secundarios, persistidos y validados. Los secundarios aún no modifican automáticamente el plan ni la nutrición.
+- Fecha de nacimiento: selector de calendario en español, con fechas futuras deshabilitadas.
+- Catálogo: nombres de los ejercicios de sistema traducidos en la interfaz española; los nombres originales y las claves del backend se conservan. Los ejercicios personalizados no traducidos muestran su nombre original.
+- Gimnasio: opción explícita `gym_only`; el generador de fuerza/hipertrofia selecciona cinco ejercicios de máquinas y la migración añade esos ejercicios al catálogo con grupos musculares.
+- Temporizadores: se conserva el cronómetro de sesión, se corrige el final del contador de descanso y se añade cuenta regresiva para prescripciones por duración.
+- Splits: la generación automática de fuerza/hipertrofia sigue limitada a Full Body de 1–3 días. La app explica que Upper/Lower, PPL, Arnold y Bro Split todavía no se generan automáticamente. No se presentan como soportados hasta implementar y probar su lógica real.
+
+## Validación pendiente
+
+Los cambios están en una rama aislada. En el momento de actualizar esta auditoría, GitHub no ha publicado ejecuciones ni estados de CI para el último commit; no se considera validado hasta que pasen las pruebas SQLite, PostgreSQL y móvil. No se ha desplegado ni migrado producción.
