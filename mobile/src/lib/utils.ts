@@ -17,7 +17,6 @@ const exerciseNamesEs: Record<string, string> = {
   "Seated leg curl": "Curl femoral sentado",
   "Leg extension": "Extensión de piernas",
   "Pec deck": "Aperturas en máquina",
-
   "Shoulder press machine": "Press de hombros en máquina",
   "Seated row machine": "Remo sentado en máquina",
   "Assisted pull-up machine": "Dominada asistida en máquina",
@@ -66,9 +65,10 @@ const exerciseNamesEs: Record<string, string> = {
   "Endurance aerobic interval": "Intervalo aeróbico de resistencia",
   "Easy run": "Carrera suave",
   "Hip mobility": "Movilidad de cadera",
-  "Shoulder mobility": "Movilidad de hombros"
+  "Shoulder mobility": "Movilidad de hombros",
 };
-export const exerciseDisplayName = (name: string) => exerciseNamesEs[name] || name;
+export const exerciseDisplayName = (name: string) =>
+  exerciseNamesEs[name] || name;
 export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
