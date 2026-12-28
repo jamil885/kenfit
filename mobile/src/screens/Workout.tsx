@@ -99,7 +99,10 @@ export function WorkoutScreen({
               setStart(stored.start ?? null);
             if (stored.restUntil == null || Number.isFinite(stored.restUntil))
               setRestUntil(stored.restUntil ?? null);
-            if (stored.exerciseTimerUntil == null || Number.isFinite(stored.exerciseTimerUntil)) {
+            if (
+              stored.exerciseTimerUntil == null ||
+              Number.isFinite(stored.exerciseTimerUntil)
+            ) {
               setExerciseTimerUntil(stored.exerciseTimerUntil ?? null);
             }
           } catch {
@@ -463,7 +466,12 @@ export function WorkoutScreen({
                   {item.distance_meters ? ` · ${item.distance_meters} m` : ""}
                 </Text>
                 {exercise?.instructions && (
-                  <Text style={styles.caption}>{exerciseDisplayInstructions(exercise.name, exercise.instructions)}</Text>
+                  <Text style={styles.caption}>
+                    {exerciseDisplayInstructions(
+                      exercise.name,
+                      exercise.instructions,
+                    )}
+                  </Text>
                 )}
                 {rows.map((row, index) =>
                   row.position !== item.position ? null : (

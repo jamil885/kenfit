@@ -73,71 +73,127 @@ export const exerciseDisplayName = (name: string) =>
 
 
 const exerciseInstructionsEs: Record<string, string> = {
-  "Goblet squat": "Mantén el tronco firme y baja con control hasta una profundidad cómoda.",
-  "Romanian deadlift": "Lleva la cadera hacia atrás, conserva la espalda neutra y controla el recorrido.",
-  "Dumbbell bench press": "Baja las mancuernas con control y empuja sin perder la posición de los hombros.",
+  "Goblet squat":
+    "Mantén el tronco firme y baja con control hasta una profundidad cómoda.",
+  "Romanian deadlift":
+    "Lleva la cadera hacia atrás, conserva la espalda neutra y controla el recorrido.",
+  "Dumbbell bench press":
+    "Baja las mancuernas con control y empuja sin perder la posición de los hombros.",
   "One-arm dumbbell row": "Lleva la mancuerna hacia la cadera sin girar el tronco.",
-  "Overhead press": "Activa el abdomen y empuja sobre la cabeza sin arquear excesivamente la zona lumbar.",
+  "Overhead press":
+    "Activa el abdomen y empuja sobre la cabeza sin arquear excesivamente la zona lumbar.",
   "Lat pulldown": "Lleva los codos hacia abajo y mantén el torso estable.",
-  "Split squat": "Mantén una base estable y controla la alineación de rodilla y cadera.",
+  "Split squat":
+    "Mantén una base estable y controla la alineación de rodilla y cadera.",
   "Standing calf raise": "Recorre un rango cómodo y baja lentamente los talones.",
-  "Incline push-up": "Mantén el cuerpo alineado y usa una inclinación que te permita controlar el movimiento.",
-  "Glute bridge": "Eleva la cadera contrayendo los glúteos, sin arquear la espalda baja.",
-  "Bird dog": "Extiende el brazo y la pierna contrarios sin girar ni inclinar la pelvis.",
+  "Incline push-up":
+    "Mantén el cuerpo alineado y usa una inclinación que te permita controlar el movimiento.",
+  "Glute bridge":
+    "Eleva la cadera contrayendo los glúteos, sin arquear la espalda baja.",
+  "Bird dog":
+    "Extiende el brazo y la pierna contrarios sin girar ni inclinar la pelvis.",
   "Bodyweight squat": "Baja con control y mantén el apoyo estable de los pies.",
   "Seated cable row": "Tira de la polea sin impulso y evita encoger los hombros.",
-  "Leg press": "Mantén la pelvis apoyada, baja solo hasta donde conserves el control y evita bloquear las rodillas con fuerza.",
-  "Chest press machine": "Ajusta las manijas a la altura media del pecho y empuja sin bloquear bruscamente los codos.",
-  "Seated leg curl": "Alinea el eje de la máquina con la rodilla y flexiona sin levantar la cadera.",
-  "Leg extension": "Alinea la rodilla con el eje de la máquina y extiende sin balancear las piernas.",
-  "Pec deck": "Mantén los codos ligeramente flexionados y junta los brazos sin forzar los hombros.",
-  "Shoulder press machine": "Ajusta el asiento para iniciar cerca de la altura de los hombros y empuja sin encogerlos.",
-  "Seated row machine": "Mantén el pecho apoyado si corresponde y lleva los codos atrás sin tirones.",
-  "Assisted pull-up machine": "Selecciona una asistencia que permita un recorrido completo y controlado, sin balancearte.",
-  "Cable triceps pushdown": "Mantén los codos cerca del torso y extiende sin inclinar el cuerpo sobre la polea.",
-  "Cable biceps curl": "Mantén quieta la parte superior de los brazos y flexiona sin balancear el torso.",
-  "Cable face pull": "Lleva la cuerda hacia la altura de la cara con los codos elevados y movimiento controlado.",
-  "Hip abduction machine": "Mantén la pelvis estable y separa las rodillas sin rebotes.",
-  "Hip adduction machine": "Acerca las almohadillas suavemente y regresa sin forzar el rango.",
-  "Calf raise machine": "Usa un recorrido completo y controlado; pausa arriba sin rebotar.",
-  "Back extension machine": "Muévete dentro de un rango cómodo y evita hiperextender la zona lumbar.",
-  "Cycling aerobic warm-up": "Pedalea suave y aumenta la cadencia gradualmente, manteniendo un esfuerzo conversacional.",
-  "Cycling endurance interval": "Mantén un ritmo estable que te permita hablar; usa RPE 3–4 si no conoces tus zonas.",
-  "Cycling tempo interval": "Sostén un esfuerzo exigente pero controlado, aproximadamente RPE 6; no supongas tu FTP.",
-  "Cycling high-intensity interval": "Trabaja fuerte pero de forma repetible (RPE 8); termina si cae la técnica o la potencia.",
+  "Leg press":
+    "Mantén la pelvis apoyada, baja solo hasta donde conserves el control y evita bloquear las rodillas con fuerza.",
+  "Chest press machine":
+    "Ajusta las manijas a la altura media del pecho y empuja sin bloquear bruscamente los codos.",
+  "Seated leg curl":
+    "Alinea el eje de la máquina con la rodilla y flexiona sin levantar la cadera.",
+  "Leg extension":
+    "Alinea la rodilla con el eje de la máquina y extiende sin balancear las piernas.",
+  "Pec deck":
+    "Mantén los codos ligeramente flexionados y junta los brazos sin forzar los hombros.",
+  "Shoulder press machine":
+    "Ajusta el asiento para iniciar cerca de la altura de los hombros y empuja sin encogerlos.",
+  "Seated row machine":
+    "Mantén el pecho apoyado si corresponde y lleva los codos atrás sin tirones.",
+  "Assisted pull-up machine":
+    "Selecciona una asistencia que permita un recorrido completo y controlado, sin balancearte.",
+  "Cable triceps pushdown":
+    "Mantén los codos cerca del torso y extiende sin inclinar el cuerpo sobre la polea.",
+  "Cable biceps curl":
+    "Mantén quieta la parte superior de los brazos y flexiona sin balancear el torso.",
+  "Cable face pull":
+    "Lleva la cuerda hacia la altura de la cara con los codos elevados y movimiento controlado.",
+  "Hip abduction machine":
+    "Mantén la pelvis estable y separa las rodillas sin rebotes.",
+  "Hip adduction machine":
+    "Acerca las almohadillas suavemente y regresa sin forzar el rango.",
+  "Calf raise machine":
+    "Usa un recorrido completo y controlado; pausa arriba sin rebotar.",
+  "Back extension machine":
+    "Muévete dentro de un rango cómodo y evita hiperextender la zona lumbar.",
+  "Cycling aerobic warm-up":
+    "Pedalea suave y aumenta la cadencia gradualmente, manteniendo un esfuerzo conversacional.",
+  "Cycling endurance interval":
+    "Mantén un ritmo estable que te permita hablar; usa RPE 3–4 si no conoces tus zonas.",
+  "Cycling tempo interval":
+    "Sostén un esfuerzo exigente pero controlado, aproximadamente RPE 6; no supongas tu FTP.",
+  "Cycling high-intensity interval":
+    "Trabaja fuerte pero de forma repetible (RPE 8); termina si cae la técnica o la potencia.",
   "Cycling recovery spin": "Pedalea muy suave (RPE 1–2), con respiración relajada.",
-  "Cycling cool-down": "Reduce la resistencia y la cadencia poco a poco hasta terminar suave.",
-  "Assisted pull-up": "Usa asistencia suficiente para completar el recorrido sin balancearte.",
-  "Inverted row": "Mantén el cuerpo alineado y ajusta la altura de la barra para regular la dificultad.",
-  "Push-up": "Adapta el ejercicio con inclinación o apoyo de rodillas y conserva el cuerpo alineado.",
-  "Pike push-up": "Usa un rango sin dolor y aumenta gradualmente la carga sobre los hombros.",
-  "Hollow body hold": "Mantén controlada la zona lumbar; flexiona las rodillas para facilitar la posición.",
-  "Calisthenics bodyweight squat": "Baja con control y mantén un apoyo estable de los pies.",
+  "Cycling cool-down":
+    "Reduce la resistencia y la cadencia poco a poco hasta terminar suave.",
+  "Assisted pull-up":
+    "Usa asistencia suficiente para completar el recorrido sin balancearte.",
+  "Inverted row":
+    "Mantén el cuerpo alineado y ajusta la altura de la barra para regular la dificultad.",
+  "Push-up":
+    "Adapta el ejercicio con inclinación o apoyo de rodillas y conserva el cuerpo alineado.",
+  "Pike push-up":
+    "Usa un rango sin dolor y aumenta gradualmente la carga sobre los hombros.",
+  "Hollow body hold":
+    "Mantén controlada la zona lumbar; flexiona las rodillas para facilitar la posición.",
+  "Calisthenics bodyweight squat":
+    "Baja con control y mantén un apoyo estable de los pies.",
   "Bulgarian split squat": "Usa apoyo si lo necesitas y realiza repeticiones fluidas.",
-  "Snatch technique from hang": "Usa una carga ligera y prioriza la trayectoria de la barra, el equilibrio y la recepción.",
-  "Clean technique from hang": "Mantén una carga submáxima y recibe con postura estable; detente si falla la técnica.",
-  "Jerk footwork drill": "Practica los pasos y una recepción estable con un palo o una barra ligera.",
-  "Clean pull": "Acelera al extender la cadera y las rodillas, manteniendo la barra cerca y el equilibrio.",
+  "Snatch technique from hang":
+    "Usa una carga ligera y prioriza la trayectoria de la barra, el equilibrio y la recepción.",
+  "Clean technique from hang":
+    "Mantén una carga submáxima y recibe con postura estable; detente si falla la técnica.",
+  "Jerk footwork drill":
+    "Practica los pasos y una recepción estable con un palo o una barra ligera.",
+  "Clean pull":
+    "Acelera al extender la cadera y las rodillas, manteniendo la barra cerca y el equilibrio.",
   "Front squat": "Conserva una posición firme de rack y baja con control.",
-  "Countermovement jump": "Salta con intención máxima y detente si disminuye la altura o la calidad del aterrizaje.",
-  "Medicine ball chest pass": "Usa un balón ligero, lanza con intención y recupera por completo entre repeticiones.",
-  "Broad jump": "Aterriza suavemente y con control; usa pocas repeticiones y recuperación suficiente.",
-  "Kettlebell swing": "Impulsa desde la cadera; no conviertas el balanceo en una sentadilla ni arquees la zona lumbar.",
-  "Row ergometer interval": "Mantén esfuerzos repetibles con RPE 6–7 y conserva la técnica de palada.",
-  "Air bike interval": "Mantén un esfuerzo que puedas repetir; ajusta primero la duración antes que la intensidad.",
-  "Farmer carry": "Camina erguido, con pasos estables y una carga que no altere tu postura.",
+  "Countermovement jump":
+    "Salta con intención máxima y detente si disminuye la altura o la calidad del aterrizaje.",
+  "Medicine ball chest pass":
+    "Usa un balón ligero, lanza con intención y recupera por completo entre repeticiones.",
+  "Broad jump":
+    "Aterriza suavemente y con control; usa pocas repeticiones y recuperación suficiente.",
+  "Kettlebell swing":
+    "Impulsa desde la cadera; no conviertas el balanceo en una sentadilla ni arquees la zona lumbar.",
+  "Row ergometer interval":
+    "Mantén esfuerzos repetibles con RPE 6–7 y conserva la técnica de palada.",
+  "Air bike interval":
+    "Mantén un esfuerzo que puedas repetir; ajusta primero la duración antes que la intensidad.",
+  "Farmer carry":
+    "Camina erguido, con pasos estables y una carga que no altere tu postura.",
   "Step-up": "Elige una altura estable y controla también la bajada.",
-  "Hybrid strength circuit squat": "Realiza las repeticiones de fuerza con control antes del bloque aeróbico.",
-  "Hybrid strength circuit row": "Controla cada repetición; no conviertas el ejercicio de fuerza en una carrera.",
-  "Hybrid aerobic bike": "Mantén una intensidad conversacional y registra la carga aeróbica por separado.",
-  "Hybrid run-walk": "Alterna carrera suave y caminata, manteniendo un esfuerzo conversacional.",
-  "Shuttle run intervals": "Haz recorridos cortos y controlados con recuperación caminando; no uses sprints máximos por defecto.",
-  "Mountain climber intervals": "Mantén un ritmo repetible y el tronco estable; reduce la velocidad antes de perder la alineación.",
-  "Burpee step-back intervals": "Da un paso atrás en lugar de saltar para reducir el impacto; controla la respiración y las transiciones.",
-  "Hybrid bodyweight squat": "Realiza sentadillas controladas antes del bloque aeróbico suave.",
-  "Hybrid incline push-up": "Usa una inclinación estable y termina cada serie con repeticiones en reserva.",
-  "Endurance aerobic interval": "Camina a paso vivo o alterna caminata y carrera suave a un ritmo que permita conversar; aumenta la duración gradualmente.",
-  "Easy run": "Corre a un ritmo cómodo que te permita hablar; intercala caminata cuando lo necesites.",
+  "Hybrid strength circuit squat":
+    "Realiza las repeticiones de fuerza con control antes del bloque aeróbico.",
+  "Hybrid strength circuit row":
+    "Controla cada repetición; no conviertas el ejercicio de fuerza en una carrera.",
+  "Hybrid aerobic bike":
+    "Mantén una intensidad conversacional y registra la carga aeróbica por separado.",
+  "Hybrid run-walk":
+    "Alterna carrera suave y caminata, manteniendo un esfuerzo conversacional.",
+  "Shuttle run intervals":
+    "Haz recorridos cortos y controlados con recuperación caminando; no uses sprints máximos por defecto.",
+  "Mountain climber intervals":
+    "Mantén un ritmo repetible y el tronco estable; reduce la velocidad antes de perder la alineación.",
+  "Burpee step-back intervals":
+    "Da un paso atrás en lugar de saltar para reducir el impacto; controla la respiración y las transiciones.",
+  "Hybrid bodyweight squat":
+    "Realiza sentadillas controladas antes del bloque aeróbico suave.",
+  "Hybrid incline push-up":
+    "Usa una inclinación estable y termina cada serie con repeticiones en reserva.",
+  "Endurance aerobic interval":
+    "Camina a paso vivo o alterna caminata y carrera suave a un ritmo que permita conversar; aumenta la duración gradualmente.",
+  "Easy run":
+    "Corre a un ritmo cómodo que te permita hablar; intercala caminata cuando lo necesites.",
   "Hip mobility": "Mueve la cadera lentamente dentro de un rango cómodo y sin dolor.",
   "Shoulder mobility": "Realiza movimientos controlados de hombros sin forzar el rango."
 };

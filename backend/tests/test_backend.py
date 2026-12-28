@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import jwt
 import pytest
@@ -6,11 +7,10 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.engine.workout_generator import resolve_split_type, split_day_labels
 from app.models import Exercise, User
 from app.models.nutrition import FoodPortion
 from app.seed import seed
-from app.engine.workout_generator import resolve_split_type, split_day_labels
-from types import SimpleNamespace
 
 PROFILE = {
     "birth_date": "2000-01-01",

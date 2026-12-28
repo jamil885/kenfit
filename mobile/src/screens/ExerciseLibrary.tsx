@@ -16,7 +16,11 @@ import {
   styles,
 } from "../components/ui";
 import { request } from "../lib/api";
-import { message, exerciseDisplayName, exerciseDisplayInstructions } from "../lib/utils";
+import {
+  message,
+  exerciseDisplayName,
+  exerciseDisplayInstructions,
+} from "../lib/utils";
 import type { RootStackParams, Exercise } from "../types";
 export function ExerciseLibraryScreen({
   navigation,
