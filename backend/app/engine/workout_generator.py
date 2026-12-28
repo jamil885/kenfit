@@ -47,9 +47,9 @@ def resolve_split_type(request, fitness_level, goal):
     advanced = level in {"advanced", "avanzado", "expert", "experto"}
     intermediate = level in {"intermediate", "intermedio"}
     beginner = level in {"beginner", "principiante", "novice", "novato"}
+    if beginner and request.days_per_week > 4:
+        raise ValueError("Beginners should start with no more than four strength sessions per week")
     if requested == "auto":
-        if beginner and request.days_per_week > 4:
-            raise ValueError("Beginners should start with no more than four strength sessions per week")
         if request.days_per_week <= 3:
             return "full_body"
         if request.days_per_week == 4:
@@ -79,17 +79,17 @@ def split_day_labels(split_type, days_per_week):
 def _exercise_matches_split(exercise, label):
     modality = (getattr(exercise, "modality", None) or "").lower()
     groups = {
-        "push": {"horizontal_push", "vertical_push", "horizontal_adduction", "elbow_extension"},
+        "push": {"horizontal_push", "vertical_push", "horizontal_adduction", "elbow_extension", "shoulder_abduction"},
         "pull": {"horizontal_pull", "vertical_pull", "elbow_flexion"},
         "legs": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
-        "upper": {"horizontal_push", "vertical_push", "horizontal_adduction", "horizontal_pull", "vertical_pull", "elbow_flexion", "elbow_extension"},
+        "upper": {"horizontal_push", "vertical_push", "horizontal_adduction", "horizontal_pull", "vertical_pull", "elbow_flexion", "elbow_extension", "shoulder_abduction"},
         "lower": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
         "chest": {"horizontal_push", "horizontal_adduction"},
         "back": {"horizontal_pull", "vertical_pull"},
-        "shoulders": {"vertical_push"},
+        "shoulders": {"vertical_push", "shoulder_abduction"},
         "arms": {"elbow_flexion", "elbow_extension"},
         "chest & back": {"horizontal_push", "horizontal_adduction", "horizontal_pull", "vertical_pull"},
-        "shoulders & arms": {"vertical_push", "elbow_flexion", "elbow_extension"},
+        "shoulders & arms": {"vertical_push", "shoulder_abduction", "elbow_flexion", "elbow_extension"},
     }
     if label.lower() == "full body":
         return True
