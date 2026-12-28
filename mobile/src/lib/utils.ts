@@ -30,7 +30,8 @@ const exerciseNamesEs: Record<string, string> = {
   "Cycling aerobic warm-up": "Calentamiento aeróbico en bicicleta",
   "Cycling endurance interval": "Intervalo de resistencia en bicicleta",
   "Cycling tempo interval": "Intervalo de ritmo sostenido en bicicleta",
-  "Cycling high-intensity interval": "Intervalo de alta intensidad en bicicleta",
+  "Cycling high-intensity interval":
+    "Intervalo de alta intensidad en bicicleta",
   "Cycling recovery spin": "Pedaleo de recuperación",
   "Cycling cool-down": "Vuelta a la calma en bicicleta",
   "Assisted pull-up": "Dominada asistida",
@@ -40,30 +41,24 @@ const exerciseNamesEs: Record<string, string> = {
   "Hollow body hold": "Posición de cuerpo hueco",
   "Calisthenics bodyweight squat": "Sentadilla con peso corporal",
   "Bulgarian split squat": "Sentadilla búlgara",
-  "Snatch technique from hang":
-    "Técnica de arrancada desde suspensión",
+  "Snatch technique from hang": "Técnica de arrancada desde suspensión",
   "Clean technique from hang": "Técnica de cargada desde suspensión",
   "Jerk footwork drill": "Ejercicio de desplazamiento para jerk",
   "Clean pull": "Tirón de cargada",
   "Front squat": "Sentadilla frontal",
   "Countermovement jump": "Salto con contramovimiento",
-  "Medicine ball chest pass":
-    "Lanzamiento frontal de balón medicinal",
+  "Medicine ball chest pass": "Lanzamiento frontal de balón medicinal",
   "Broad jump": "Salto horizontal",
   "Kettlebell swing": "Balanceo con pesa rusa",
   "Row ergometer interval": "Intervalo en máquina de remo",
   "Air bike interval": "Intervalo en bicicleta de aire",
   "Farmer carry": "Caminata del granjero",
   "Step-up": "Subida al cajón",
-  "Shuttle run intervals":
-    "Intervalos de carrera con cambios de dirección",
+  "Shuttle run intervals": "Intervalos de carrera con cambios de dirección",
   "Mountain climber intervals": "Intervalos de escaladores",
-  "Burpee step-back intervals":
-    "Intervalos de burpees con paso atrás",
-  "Hybrid strength circuit squat":
-    "Sentadilla de circuito de fuerza híbrido",
-  "Hybrid strength circuit row":
-    "Remo de circuito de fuerza híbrido",
+  "Burpee step-back intervals": "Intervalos de burpees con paso atrás",
+  "Hybrid strength circuit squat": "Sentadilla de circuito de fuerza híbrido",
+  "Hybrid strength circuit row": "Remo de circuito de fuerza híbrido",
   "Hybrid aerobic bike": "Bicicleta aeróbica híbrida",
   "Hybrid run-walk": "Carrera y caminata híbrida",
   "Hybrid bodyweight squat": "Sentadilla híbrida con peso corporal",
