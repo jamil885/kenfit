@@ -188,7 +188,9 @@ export function ProfileScreen() {
                         );
                         setError(null);
                       } else if (secondaryGoals.length >= 2) {
-                        setError("Puedes seleccionar como máximo dos objetivos secundarios.");
+                        setError(
+                          "Puedes seleccionar como máximo dos objetivos secundarios.",
+                        );
                       } else {
                         setSecondaryGoals((current) => [...current, value]);
                         setError(null);
@@ -271,36 +273,37 @@ export function ProfileScreen() {
             }
           />
           <Notice>
-            Esta opción prioriza máquinas, poleas, barras y mancuernas disponibles en un gimnasio. No se mezclarán opciones de entrenamiento en casa.
+            Esta opción prioriza máquinas, poleas, barras y mancuernas disponibles
+            en un gimnasio. No se mezclarán opciones de entrenamiento en casa.
           </Notice>
           {!equipment.includes("gym_only") && (
             <>
-          <Text style={[styles.label, { marginBottom: 12 }]}>
-            Equipo disponible (puedes elegir varios)
-          </Text>
-          <View style={[styles.wrap, { marginBottom: 18 }]}>
-            {[
-              { value: "bodyweight", label: "Peso corporal" },
-              { value: "dumbbells", label: "Mancuernas" },
-              { value: "barbell", label: "Barra" },
-              { value: "bands", label: "Bandas" },
-            ].map((item) => (
-              <Button
-                key={item.value}
-                title={
-                  (equipment.includes(item.value) ? "✓ " : "") + item.label
-                }
-                secondary={!equipment.includes(item.value)}
-                onPress={() =>
-                  setEquipment(
-                    equipment.includes(item.value)
-                      ? equipment.filter((x) => x !== item.value)
-                      : [...equipment, item.value],
-                  )
-                }
-              />
-            ))}
-          </View>
+              <Text style={[styles.label, { marginBottom: 12 }]}>
+                Equipo disponible (puedes elegir varios)
+              </Text>
+              <View style={[styles.wrap, { marginBottom: 18 }]}>
+                {[
+                  { value: "bodyweight", label: "Peso corporal" },
+                  { value: "dumbbells", label: "Mancuernas" },
+                  { value: "barbell", label: "Barra" },
+                  { value: "bands", label: "Bandas" },
+                ].map((item) => (
+                  <Button
+                    key={item.value}
+                    title={
+                      (equipment.includes(item.value) ? "✓ " : "") + item.label
+                    }
+                    secondary={!equipment.includes(item.value)}
+                    onPress={() =>
+                      setEquipment(
+                        equipment.includes(item.value)
+                          ? equipment.filter((x) => x !== item.value)
+                          : [...equipment, item.value],
+                      )
+                    }
+                  />
+                ))}
+              </View>
             </>
           )}
           {discipline === "strength" && Number(days) > 3 && (
