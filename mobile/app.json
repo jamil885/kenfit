@@ -10,7 +10,11 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.kenfit.app"
+      "package": "com.kenfit.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/kenfit-adaptive.png",
+        "backgroundColor": "#0B1214"
+      }
     },
     "plugins": [
       "expo-secure-store",
@@ -25,6 +29,12 @@
       "eas": {
         "projectId": "ffc64938-3cde-40cf-bf68-21f7a154c788"
       }
+    },
+    "icon": "./assets/kenfit-icon.png",
+    "splash": {
+      "image": "./assets/kenfit-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1214"
     }
   }
 }
