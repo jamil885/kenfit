@@ -53,7 +53,7 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 - Objetivos: un principal y hasta dos secundarios, persistidos y validados. Los secundarios aún no modifican automáticamente el plan ni la nutrición.
 - Fecha de nacimiento: selector de calendario en español, con fechas futuras deshabilitadas.
 - Catálogo: nombres de los ejercicios de sistema traducidos en la interfaz española; los nombres originales y las claves del backend se conservan. Los ejercicios personalizados no traducidos muestran su nombre original.
-- Gimnasio: opción explícita `gym_only`; el generador de fuerza/hipertrofia selecciona cinco ejercicios de máquinas y la migración añade esos ejercicios al catálogo con grupos musculares.
+- Gimnasio: opción explícita `gym_only`; el generador de fuerza/hipertrofia selecciona el catálogo de quince ejercicios de máquinas y poleas y la migración añade esos ejercicios al catálogo con grupos musculares.
 - Temporizadores: se conserva el cronómetro de sesión, se corrige el final del contador de descanso y se añade cuenta regresiva para prescripciones por duración.
 - Splits: la generación automática de fuerza/hipertrofia sigue limitada a Full Body de 1–3 días. La app explica que Upper/Lower, PPL, Arnold y Bro Split todavía no se generan automáticamente. No se presentan como soportados hasta implementar y probar su lógica real.
 
