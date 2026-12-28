@@ -16,7 +16,12 @@ import {
 } from "../components/ui";
 import { request, allPages } from "../lib/api";
 import { colors as c } from "../theme";
-import { today, optionalNumber, message, exerciseDisplayName } from "../lib/utils";
+import {
+  today,
+  optionalNumber,
+  message,
+  exerciseDisplayName,
+} from "../lib/utils";
 import type {
   RootStackParams,
   Workout,
@@ -376,7 +381,10 @@ export function WorkoutScreen({
               <Card key={item.position}>
                 <Text style={styles.eyebrow}>EJERCICIO {item.position}</Text>
                 <Text style={styles.cardTitle}>
-                  {exercise ? exerciseDisplayName(exercise.name) : `Ejercicio #${item.exercise_id}`}
+                  {exercise
+                    ? exerciseDisplayName(exercise.name)
+                    : `Ejercicio #${item.exercise_id}`
+                  }
                 </Text>
                 <Text style={styles.body}>
                   {item.sets || 1} {item.sets ? "series" : "bloque"}
@@ -401,7 +409,11 @@ export function WorkoutScreen({
                       <Pressable
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: row.done }}
-                        accessibilityLabel={`Serie ${row.set_number} de ${(exercise ? exerciseDisplayName(exercise.name) : "ejercicio " + item.position)} realizada`}
+                        accessibilityLabel={`Serie ${row.set_number} de ${
+                          exercise
+                            ? exerciseDisplayName(exercise.name)
+                            : "ejercicio " + item.position
+                        } realizada`}
                         onPress={() => update(index, "done", !row.done)}
                         style={{
                           flexDirection: "row",
@@ -469,7 +481,11 @@ export function WorkoutScreen({
                 )}
                 {!!item.duration_seconds && (
                   <Button
-                    title={exerciseTimerUntil === null ? `Iniciar temporizador · ${item.duration_seconds} s` : "Detener temporizador"}
+                    title={
+                      exerciseTimerUntil === null
+                        ? `Iniciar temporizador · ${item.duration_seconds} s`
+                        : "Detener temporizador"
+                    }
                     secondary
                     onPress={() => {
                       setClock(Date.now());
