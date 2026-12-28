@@ -52,6 +52,7 @@ export function resetDemo() {
     weight_kg: 75,
     fitness_level: "beginner",
     goal: "general_fitness",
+    secondary_goals: [],
     days_per_week: 3,
     session_minutes: 45,
     available_equipment: ["bodyweight"],
