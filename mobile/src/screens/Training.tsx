@@ -88,12 +88,26 @@ export function TrainingScreen() {
   const splitExplanation = () => {
     const discipline = profile?.preferred_discipline || "";
     if (discipline === "strength" || discipline === "hypertrophy") {
-      if (Number(profile?.days_per_week || 3) <= 3) {
-        return "Actualmente, el generador de fuerza e hipertrofia utiliza Full Body: cada sesión trabaja varios grupos musculares. La frecuencia, el objetivo, tu experiencia, el equipo y el tiempo disponible ajustan el volumen y las prescripciones.";
+      const days = Number(profile?.days_per_week || 3);
+      const level = (profile?.fitness_level || "beginner").toLowerCase();
+      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(level);
+      const hypertrophyGoal = ["muscle_gain", "hypertrophy", "ganancia_muscular"].includes(profile?.goal || "");
+      if (days <= 3) {
+        return "Full Body: opción predeterminada para 1–3 días. Cada sesión trabaja varios patrones y grupos musculares; es una distribución práctica cuando la frecuencia semanal es baja.";
       }
-      return "Tu disponibilidad supera la frecuencia admitida por la plantilla inicial de Full Body (hasta 3 días). Puedes crear sesiones propias; la generación automática Upper/Lower y Push/Pull/Legs aún no está habilitada.";
+      if (days === 4) {
+        return "Upper/Lower: cuatro días alternando tren superior y tren inferior. La selección y el volumen se ajustan según tu nivel, objetivo, equipo y duración disponible.";
+      }
+      if (days === 5) {
+        return advanced && hypertrophyGoal
+          ? "Bro Split: cinco sesiones con énfasis muscular distinto por día. Solo se propone a perfiles intermedios/avanzados con objetivo de hipertrofia."
+          : "Upper/Lower + Full Body: cuatro sesiones divididas entre tren superior e inferior y una quinta sesión global, evitando imponer un Bro Split a quien aún no tiene experiencia avanzada.";
+      }
+      return advanced && hypertrophyGoal
+        ? "Arnold Split: seis sesiones organizadas en pecho/espalda, hombros/brazos y piernas, repetidas dos veces. Se reserva para perfiles avanzados con objetivo de hipertrofia."
+        : "Push/Pull/Legs: seis sesiones en ciclo de empuje, tracción y piernas. La frecuencia alta requiere experiencia y recuperación adecuadas; si eres principiante, reduce días y prioriza Full Body.";
     }
-    return "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. No todas las disciplinas utilizan un split clásico de musculación.";
+    return "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. Running, ciclismo, calistenia, halterofilia, movilidad y entrenamiento híbrido usan distribuciones propias, no splits clásicos de musculación.";
   };
 
   return (
@@ -136,9 +150,7 @@ export function TrainingScreen() {
         <Text style={styles.cardTitle}>¿Cómo se estructura tu plan?</Text>
         <Text style={styles.body}>{splitExplanation()}</Text>
         <Notice>
-          KenFit todavía no recomienda automáticamente Arnold Split, Bro Split,
-          Upper/Lower ni PPL. Preferimos indicar con claridad lo que el
-          generador soporta hoy.
+          En fuerza e hipertrofia, el generador elige la distribución por frecuencia, experiencia y objetivo. Arnold y Bro Split se reservan para perfiles intermedios/avanzados; revisa siempre el volumen y la recuperación.
         </Notice>
       </Card>
       <Card>

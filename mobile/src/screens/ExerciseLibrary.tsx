@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Text } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
@@ -13,9 +13,10 @@ import {
   Section,
   Row,
   Notice,
+  styles,
 } from "../components/ui";
 import { request } from "../lib/api";
-import { message, exerciseDisplayName } from "../lib/utils";
+import { message, exerciseDisplayName, exerciseDisplayInstructions } from "../lib/utils";
 import type { RootStackParams, Exercise } from "../types";
 export function ExerciseLibraryScreen({
   navigation,
@@ -151,6 +152,11 @@ export function ExerciseLibraryScreen({
               subtitle={`${item.discipline} · ${item.source} · ${item.visibility}`}
               onPress={() => choose(item)}
             />
+            {item.instructions && (
+              <Text style={styles.caption}>
+                {exerciseDisplayInstructions(item.name, item.instructions)}
+              </Text>
+            )}
           </Card>
         ))
       )}

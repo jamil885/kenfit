@@ -22,6 +22,7 @@ import {
   optionalNumber,
   message,
   exerciseDisplayName,
+  exerciseDisplayInstructions,
 } from "../lib/utils";
 import type {
   RootStackParams,
