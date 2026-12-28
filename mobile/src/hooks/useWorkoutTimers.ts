@@ -13,9 +13,7 @@ export function useWorkoutTimers(workoutId: number) {
   const [start, setStart] = useState<number | null>(null);
   const [clock, setClock] = useState(Date.now());
   const [restUntil, setRestUntil] = useState<number | null>(null);
-  const [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(
-    null,
-  );
+  const [exerciseTimerUntil, setExerciseTimerUntil] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -27,20 +25,18 @@ export function useWorkoutTimers(workoutId: number) {
           try {
             const stored = JSON.parse(raw) as Partial<WorkoutTimers>;
             setStart(
-              typeof stored.start === "number" &&
-                Number.isFinite(stored.start)
+              typeof stored.start === "number" && Number.isFinite(stored.start)
                 ? stored.start
                 : null,
             );
             setRestUntil(
-              typeof stored.restUntil === "number" &&
-                Number.isFinite(stored.restUntil)
+              typeof stored.restUntil === "number" && Number.isFinite(stored.restUntil)
                 ? stored.restUntil
                 : null,
             );
             setExerciseTimerUntil(
               typeof stored.exerciseTimerUntil === "number" &&
-                Number.isFinite(stored.exerciseTimerUntil)
+              Number.isFinite(stored.exerciseTimerUntil)
                 ? stored.exerciseTimerUntil
                 : null,
             );

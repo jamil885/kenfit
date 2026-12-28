@@ -112,13 +112,17 @@ export function TrainingScreen() {
         return "Con nivel principiante, KenFit limita la generación automática de fuerza a cuatro días por semana. Reduce la frecuencia para priorizar técnica y recuperación.";
       }
       if (days === 5) {
-        return advanced && hypertrophyGoal
-          ? "Bro Split: cinco sesiones con énfasis muscular distinto por día. Solo se propone a perfiles intermedios/avanzados con objetivo de hipertrofia."
-          : "Upper/Lower + Full Body: cuatro sesiones divididas entre tren superior e inferior y una quinta sesión global, evitando imponer un Bro Split a quien aún no tiene experiencia avanzada.";
+        return (
+          advanced && hypertrophyGoal
+            ? "Bro Split: cinco sesiones con énfasis muscular distinto por día. Solo se propone a perfiles intermedios/avanzados con objetivo de hipertrofia."
+            : "Upper/Lower + Full Body: cuatro sesiones divididas entre tren superior e inferior y una quinta sesión global, evitando imponer un Bro Split a quien aún no tiene experiencia avanzada."
+        );
       }
-      return advanced && hypertrophyGoal
-        ? "Arnold Split: seis sesiones organizadas en pecho/espalda, hombros/brazos y piernas, repetidas dos veces. Se reserva para perfiles avanzados con objetivo de hipertrofia."
-        : "Push/Pull/Legs: seis sesiones en ciclo de empuje, tracción y piernas. La frecuencia alta requiere experiencia y recuperación adecuadas; si eres principiante, reduce días y prioriza Full Body.";
+      return (
+        advanced && hypertrophyGoal
+          ? "Arnold Split: seis sesiones organizadas en pecho/espalda, hombros/brazos y piernas, repetidas dos veces. Se reserva para perfiles avanzados con objetivo de hipertrofia."
+          : "Push/Pull/Legs: seis sesiones en ciclo de empuje, tracción y piernas. La frecuencia alta requiere experiencia y recuperación adecuadas; si eres principiante, reduce días y prioriza Full Body."
+      );
     }
     return "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. Running, ciclismo, calistenia, halterofilia, movilidad y entrenamiento híbrido usan distribuciones propias, no splits clásicos de musculación.";
   };

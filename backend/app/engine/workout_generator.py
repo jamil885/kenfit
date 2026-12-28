@@ -281,7 +281,13 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
                 else ["Easy run", "Tempo run", "Long easy run", "Run intervals"]
             )
             selected_name = run_names[day % len(run_names)]
-            day_exercises = [exercise for exercise in selected if exercise.name == selected_name]
+            day_exercises = [
+                exercise
+                for exercise in selected
+                if getattr(exercise, "name", None) == selected_name
+            ]
+            if not day_exercises:
+                day_exercises = selected[:1]
         elif request.discipline == "cycling":
             names = (
                 ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling cool-down"]
