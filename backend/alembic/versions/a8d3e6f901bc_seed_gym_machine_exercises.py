@@ -39,8 +39,9 @@ def upgrade():
     for muscle_name in muscle_names:
         bind.execute(
             sa.text(
-                "INSERT INTO muscle_groups (name) SELECT :name "
-                "WHERE NOT EXISTS (SELECT 1 FROM muscle_groups WHERE name = :name)"
+                "INSERT INTO muscle_groups (name) SELECT CAST(:name AS VARCHAR(100)) "
+                "WHERE NOT EXISTS (SELECT 1 FROM muscle_groups "
+                "WHERE name = CAST(:name AS VARCHAR(100)))"
             ),
             {"name": muscle_name},
         )
