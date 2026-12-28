@@ -66,9 +66,7 @@ export function useWorkoutTimers(workoutId: number) {
       void SecureStore.deleteItemAsync(storageKey).catch(() => {});
       return;
     }
-    void SecureStore.setItemAsync(storageKey, JSON.stringify(timers)).catch(
-      () => {},
-    );
+    void SecureStore.setItemAsync(storageKey, JSON.stringify(timers)).catch(() => {});
   }, [hydrated, storageKey, start, restUntil, exerciseTimerUntil]);
 
   useEffect(() => {

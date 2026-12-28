@@ -103,14 +103,10 @@ export function TrainingScreen() {
         "ganancia_muscular",
       ].includes(profile?.goal || "");
       if (days <= 3) {
-        return (
-          "Full Body: opción predeterminada para 1–3 días. Cada sesión trabaja varios patrones y grupos musculares; es una distribución práctica cuando la frecuencia semanal es baja."
-        );
+        return "Full Body: opción predeterminada para 1–3 días. Cada sesión trabaja varios patrones y grupos musculares; es una distribución práctica cuando la frecuencia semanal es baja.";
       }
       if (days === 4) {
-        return (
-          "Upper/Lower: cuatro días alternando tren superior y tren inferior. La selección y el volumen se ajustan según tu nivel, objetivo, equipo y duración disponible."
-        );
+        return "Upper/Lower: cuatro días alternando tren superior y tren inferior. La selección y el volumen se ajustan según tu nivel, objetivo, equipo y duración disponible.";
       }
       if (days > 4 && !advanced && !intermediate) {
         return "Con nivel principiante, KenFit limita la generación automática de fuerza a cuatro días por semana. Reduce la frecuencia para priorizar técnica y recuperación.";
@@ -124,9 +120,7 @@ export function TrainingScreen() {
         ? "Arnold Split: seis sesiones organizadas en pecho/espalda, hombros/brazos y piernas, repetidas dos veces. Se reserva para perfiles avanzados con objetivo de hipertrofia."
         : "Push/Pull/Legs: seis sesiones en ciclo de empuje, tracción y piernas. La frecuencia alta requiere experiencia y recuperación adecuadas; si eres principiante, reduce días y prioriza Full Body.";
     }
-    return (
-      "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. Running, ciclismo, calistenia, halterofilia, movilidad y entrenamiento híbrido usan distribuciones propias, no splits clásicos de musculación."
-    );
+    return "La estructura se adapta a la disciplina elegida, la frecuencia semanal y la duración de sesión. Running, ciclismo, calistenia, halterofilia, movilidad y entrenamiento híbrido usan distribuciones propias, no splits clásicos de musculación.";
   };
 
   return (
