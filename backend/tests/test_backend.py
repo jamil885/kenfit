@@ -115,6 +115,18 @@ def test_gym_only_equipment_includes_gym_machines_and_cables():
     assert "bodyweight" in available
 
 
+
+def test_gym_machine_catalog_is_seeded(client, accounts):
+    names = {item["name"] for item in client.get("/exercises", headers=accounts[0]).json()}
+    assert {
+        "Leg press",
+        "Chest press machine",
+        "Seated leg curl",
+        "Leg extension",
+        "Pec deck",
+    } <= names
+
+
 def test_profiles_isolation_and_validation(client, accounts):
     h, other = accounts
     assert client.post("/fitness-profile", json=PROFILE, headers=h).status_code == 201
