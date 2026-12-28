@@ -59,4 +59,4 @@ El PR #9 está apilado sobre el PR #8. Ambos deben revisarse y validarse antes d
 
 ## Validación pendiente
 
-Los cambios están en una rama aislada. En el momento de actualizar esta auditoría, GitHub no ha publicado ejecuciones ni estados de CI para el último commit; no se considera validado hasta que pasen las pruebas SQLite, PostgreSQL y móvil. No se ha desplegado ni migrado producción.
+Los cambios están en una rama aislada. En el momento de actualizar esta auditoría, GitHub no ha publicado ejecuciones ni estados de CI para el último commit; no se considera validado hasta que pasen las pruebas SQLite, PostgreSQL y móvil. No se ha desplegado ni migrado producción. El seeder de gimnasio todavía debe ejecutarse como tarea controlada después de aplicar migraciones en el entorno destino.
