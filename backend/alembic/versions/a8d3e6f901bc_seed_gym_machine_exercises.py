@@ -52,7 +52,7 @@ def upgrade():
                     (name, description, discipline, modality, exercise_type, equipment,
                      difficulty, instructions, is_active, created_at, owner_id, source,
                      visibility, parent_id)
-                SELECT :name, NULL, 'strength', :modality, 'resistance', 'machine',
+                SELECT :name, NULL, 'strength', :modality, 'resistance', :equipment,
                        'beginner', :instructions, TRUE, CURRENT_TIMESTAMP, NULL, 'SYSTEM',
                        'platform', NULL
                 WHERE NOT EXISTS (
@@ -60,7 +60,7 @@ def upgrade():
                 )
                 """
             ),
-            {"name": name, "modality": modality, "instructions": instructions},
+            {"name": name, "modality": modality, "instructions": instructions, "equipment": "cable" if name.startswith("Cable") else "machine"},
         )
         exercise_id = bind.execute(
             sa.text("SELECT id FROM exercises WHERE name = :name AND source = 'SYSTEM'"),
