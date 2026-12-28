@@ -67,6 +67,24 @@ const exerciseNamesEs: Record<string, string> = {
   "Easy run": "Carrera suave",
   "Hip mobility": "Movilidad de cadera",
   "Shoulder mobility": "Movilidad de hombros",
+
+  "Barbell back squat": "Sentadilla con barra",
+  "Barbell bench press": "Press de banca con barra",
+  "Conventional deadlift": "Peso muerto convencional",
+  "Dumbbell incline press": "Press inclinado con mancuernas",
+  "Dumbbell lateral raise": "Elevación lateral con mancuernas",
+  "Resistance band row": "Remo con banda elástica",
+  "Prone W raise": "Elevación en W boca abajo",
+  "Ring row": "Remo en anillas",
+  "Parallel bar dip": "Fondos en paralelas",
+  "Hanging knee raise": "Elevación de rodillas colgado",
+  "Tempo run": "Carrera a ritmo sostenido",
+  "Run intervals": "Intervalos de carrera",
+  "Long easy run": "Carrera larga suave",
+  "Thoracic rotation": "Rotación torácica",
+  "Ankle mobility": "Movilidad de tobillo",
+  "Hip flexor mobility": "Movilidad de flexores de cadera",
+  "Endurance long interval": "Intervalo largo de resistencia",
 };
 export const exerciseDisplayName = (name: string) =>
   exerciseNamesEs[name] || name;
@@ -200,7 +218,25 @@ const exerciseInstructionsEs: Record<string, string> = {
     "Corre a un ritmo cómodo que te permita hablar; intercala caminata cuando lo necesites.",
   "Hip mobility":
     "Mueve la cadera lentamente dentro de un rango cómodo y sin dolor.",
-  "Shoulder mobility": "Realiza movimientos controlados de hombros sin forzar el rango."
+  "Shoulder mobility": "Realiza movimientos controlados de hombros sin forzar el rango.",
+
+  "Barbell back squat": "Activa el tronco, mantén la barra equilibrada sobre el mediopié y baja con control.",
+  "Barbell bench press": "Estabiliza las escápulas, baja la barra con control y empuja sin rebotar.",
+  "Conventional deadlift": "Activa el tronco antes de levantar, mantén la barra cerca y extiende cadera y rodillas de forma coordinada.",
+  "Dumbbell incline press": "Usa una inclinación moderada, baja las mancuernas con control y mantén las muñecas alineadas.",
+  "Dumbbell lateral raise": "Eleva las mancuernas hasta una altura cómoda sin balancearte ni encoger los hombros.",
+  "Resistance band row": "Ancla la banda de forma segura, lleva los codos atrás y mantén el torso quieto.",
+  "Prone W raise": "Acuéstate boca abajo, forma una W con los brazos y elévalos suavemente con el cuello relajado.",
+  "Ring row": "Mantén el cuerpo alineado, acerca el pecho a las anillas y ajusta el ángulo para regular la dificultad.",
+  "Parallel bar dip": "Usa asistencia si la necesitas, mantén los hombros cómodos y baja solo con control.",
+  "Hanging knee raise": "Cuélgate con control, eleva las rodillas sin balancearte y baja lentamente.",
+  "Tempo run": "Corre a un ritmo exigente pero controlado; deberías poder hablar solo en frases cortas.",
+  "Run intervals": "Alterna tramos rápidos controlados con recuperación suave; detén la parte rápida si se deteriora la técnica.",
+  "Long easy run": "Mantén un ritmo conversacional y aumenta el tiempo total gradualmente; camina si lo necesitas.",
+  "Thoracic rotation": "Rota suavemente la parte alta de la espalda, mantén estable la pelvis y evita el dolor.",
+  "Ankle mobility": "Lleva la rodilla hacia delante sobre el pie sin despegar el talón ni provocar dolor.",
+  "Hip flexor mobility": "Adopta una posición estable de media rodilla, avanza suavemente y evita arquear la espalda baja.",
+  "Endurance long interval": "Elige caminata rápida o carrera-caminata suave a ritmo conversacional y aumenta la duración poco a poco.",
 };
 export const exerciseDisplayInstructions = (
   name: string,

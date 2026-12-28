@@ -894,3 +894,33 @@ def test_secondary_endurance_goal_adds_aerobic_finisher(client, accounts):
     ).json()
     assert aerobic["discipline"] == "endurance"
     assert workout["exercises"][-1]["duration_seconds"] >= 300
+
+ 
+def test_expanded_multidiscipline_catalog_is_seeded():
+    from app.seed_gym_catalog import seed_gym_catalog
+
+    with SessionLocal() as db:
+        seed_gym_catalog(db)
+        db.commit()
+        names = {
+            item.name
+            for item in db.scalars(
+                select(Exercise).where(
+                    Exercise.source == "SYSTEM",
+                    Exercise.name.in_([
+                        "Barbell back squat",
+                        "Ring row",
+                        "Tempo run",
+                        "Thoracic rotation",
+                        "Endurance long interval",
+                    ]),
+                )
+            )
+        }
+    assert names == {
+        "Barbell back squat",
+        "Ring row",
+        "Tempo run",
+        "Thoracic rotation",
+        "Endurance long interval",
+    }

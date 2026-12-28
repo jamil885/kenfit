@@ -11,15 +11,24 @@ from app.engine.advanced_training import EXERCISE_CATALOG
 from app.models import Exercise, ExerciseMuscle, MuscleGroup
 from app.services.discipline import ensure_discipline
 
+ADDITIONAL_CATALOG_NAMES = {
+    "Barbell back squat", "Barbell bench press", "Conventional deadlift",
+    "Dumbbell incline press", "Dumbbell lateral raise", "Resistance band row",
+    "Prone W raise", "Ring row", "Parallel bar dip", "Hanging knee raise",
+    "Tempo run", "Run intervals", "Long easy run", "Thoracic rotation",
+    "Ankle mobility", "Hip flexor mobility", "Endurance long interval",
+}
+
 
 def seed_gym_catalog(db):
     """Add or reconcile built-in machine and cable exercises in the given session."""
-    ensure_discipline(db, "strength")
+    for discipline in {item["discipline"] for item in EXERCISE_CATALOG if item["name"] in ADDITIONAL_CATALOG_NAMES or item["equipment"] in {"machine", "cable"}}:
+        ensure_discipline(db, discipline)
 
     muscle_names = {
         muscle
         for item in EXERCISE_CATALOG
-        if item["equipment"] in {"machine", "cable"}
+        if item["equipment"] in {"machine", "cable"} or item["name"] in ADDITIONAL_CATALOG_NAMES
         for muscle in item["primary"] + item["secondary"]
     }
     for name in muscle_names:
@@ -31,7 +40,7 @@ def seed_gym_catalog(db):
         muscle.name: muscle.id for muscle in db.scalars(select(MuscleGroup))
     }
     for item in EXERCISE_CATALOG:
-        if item["equipment"] not in {"machine", "cable"}:
+        if item["equipment"] not in {"machine", "cable"} and item["name"] not in ADDITIONAL_CATALOG_NAMES:
             continue
 
         exercise = db.scalar(
