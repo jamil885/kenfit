@@ -74,11 +74,40 @@ export function resetDemo() {
       "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
     muscle_groups: [],
   }));
+  const gymMachineNames = [
+    "Leg press",
+    "Chest press machine",
+    "Seated leg curl",
+    "Leg extension",
+    "Pec deck",
+    "Shoulder press machine",
+    "Seated row machine",
+    "Assisted pull-up machine",
+    "Cable triceps pushdown",
+    "Cable biceps curl",
+    "Cable face pull",
+    "Hip abduction machine",
+    "Hip adduction machine",
+    "Calf raise machine",
+    "Back extension machine",
+  ];
+  exercises.push(
+    ...gymMachineNames.map((name, index) => ({
+      ...meta(index + 5, name),
+      discipline: "strength",
+      exercise_type: "resistance",
+      equipment: name.startsWith("Cable") ? "cable" : "machine",
+      difficulty: "beginner",
+      modality: null,
+      instructions: "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
+      muscle_groups: [],
+    })),
+  );
   workouts = [
     {
       ...meta(1, "Full Body · Base"),
       discipline: "strength",
-      exercises: exercises.map((e, i) => ({
+      exercises: exercises.slice(0, 4).map((e, i) => ({
         exercise_id: e.id,
         position: i + 1,
         sets: 2,
@@ -100,7 +129,7 @@ export function resetDemo() {
         [1, 3, 5].map((day) => ({
           week: i + 1,
           day,
-          workout_id: 1,
+          workout_id: workoutId,
           phase: "base",
         })),
       ).flat(),
@@ -319,6 +348,28 @@ export async function demoRequest(
         "La demostración incluye la plantilla de fuerza. Las otras disciplinas se generan al conectar el backend.",
       );
     const pattern = [[], [1], [1, 4], [1, 3, 5]][days]!;
+    let workoutId = 1;
+    if (profile.available_equipment.includes("gym_only")) {
+      const gymPool = exercises.filter(
+        (exercise) => exercise.equipment === "machine" || exercise.equipment === "cable",
+      );
+      const gymWorkout: Workout = {
+        ...meta(++counter, "Fuerza · Solo gimnasio"),
+        owner_id: 1,
+        source: "USER",
+        visibility: "private",
+        discipline: "strength",
+        exercises: gymPool.slice(0, 5).map((exercise, index) => ({
+          exercise_id: exercise.id,
+          position: index + 1,
+          sets: 2,
+          reps: 10,
+          rest_seconds: 90,
+        })),
+      };
+      workouts.push(gymWorkout);
+      workoutId = gymWorkout.id;
+    }
     const p = {
       ...meta(++counter, "Plan inicial · Mi versión"),
       source: "USER",
