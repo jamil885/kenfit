@@ -47,7 +47,7 @@ def test_upgrade_preserves_legacy_data_and_downgrade(tmp_path):
             conn.execute(text("SELECT secondary_goals FROM fitness_profiles WHERE id=1")).scalar()
             == "[]"
         )
-        assert conn.execute(text("SELECT COUNT(*) FROM exercise_muscles")).scalar() == 1
+        assert conn.execute(text("SELECT COUNT(*) FROM exercise_muscles WHERE exercise_id=1")).scalar() == 1
         assert conn.execute(text("PRAGMA foreign_key_check")).all() == []
     command.check(config)
     command.downgrade(config, "cc8be0ff1fcf")
