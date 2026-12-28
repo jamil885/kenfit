@@ -137,8 +137,8 @@ export function TrainingScreen() {
         <Text style={styles.body}>{splitExplanation()}</Text>
         <Notice>
           KenFit todavía no recomienda automáticamente Arnold Split, Bro Split,
-          Upper/Lower ni PPL. Preferimos indicar con claridad lo que el generador
-          soporta hoy.
+          Upper/Lower ni PPL. Preferimos indicar con claridad lo que el
+          generador soporta hoy.
         </Notice>
       </Card>
       <Card>
