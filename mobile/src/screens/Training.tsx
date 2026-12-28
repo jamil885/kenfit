@@ -85,6 +85,24 @@ export function TrainingScreen() {
       setBusy(false);
     }
   };
+  const secondaryGoalExplanation = () => {
+    const goals = profile?.secondary_goals || [];
+    const messages: string[] = [];
+    if (goals.includes("strength")) {
+      messages.push("Fuerza secundaria: prioriza series de 6 repeticiones en movimientos compuestos.");
+    }
+    if (goals.includes("muscle_gain")) {
+      messages.push("Hipertrofia secundaria: añade volumen accesorio moderado, con un límite de cuatro series.");
+    }
+    if (goals.includes("endurance") || goals.includes("fat_loss")) {
+      messages.push("Resistencia o pérdida de grasa: añade un bloque aeróbico suave de 5 a 10 minutos.");
+    }
+    if (messages.length === 0) {
+      return "El objetivo principal dirige la prescripción. Los objetivos secundarios que aún no tienen un ajuste específico se guardan, pero no cambian automáticamente el entrenamiento ni los macros.";
+    }
+    return messages.join(" ");
+  };
+
   const splitExplanation = () => {
     const discipline = profile?.preferred_discipline || "";
     if (discipline === "strength" || discipline === "hypertrophy") {
@@ -159,6 +177,7 @@ export function TrainingScreen() {
       <Card>
         <Text style={styles.cardTitle}>¿Cómo se estructura tu plan?</Text>
         <Text style={styles.body}>{splitExplanation()}</Text>
+        <Text style={styles.caption}>{secondaryGoalExplanation()}</Text>
         <Notice>
           En fuerza e hipertrofia, el generador elige la distribución por
           frecuencia, experiencia y objetivo. Arnold y Bro Split se reservan
