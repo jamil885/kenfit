@@ -15,7 +15,7 @@ import {
   Notice,
 } from "../components/ui";
 import { request } from "../lib/api";
-import { message } from "../lib/utils";
+import { message, exerciseDisplayName } from "../lib/utils";
 import type { RootStackParams, Exercise } from "../types";
 export function ExerciseLibraryScreen({
   navigation,
@@ -147,7 +147,7 @@ export function ExerciseLibraryScreen({
         exercises.data.map((item) => (
           <Card key={item.id}>
             <Row
-              title={item.name}
+              title={exerciseDisplayName(item.name)}
               subtitle={`${item.discipline} · ${item.source} · ${item.visibility}`}
               onPress={() => choose(item)}
             />
