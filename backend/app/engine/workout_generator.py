@@ -229,6 +229,35 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     raise ValueError(f"Unsupported discipline: {discipline}")
 
 
+
+def apply_secondary_goal_adjustments(values, exercise, primary_goal, secondary_goals):
+    """Apply small, bounded accessory priorities without overriding the primary goal."""
+    adjusted = dict(values)
+    secondary = {_key(value) for value in (secondary_goals or [])}
+    modality = getattr(exercise, "modality", None)
+
+    compound_patterns = {
+        "squat", "hinge", "horizontal_push", "horizontal_pull",
+        "vertical_push", "vertical_pull",
+    }
+    accessory_patterns = {
+        "elbow_flexion", "elbow_extension", "shoulder_abduction",
+        "hip_abduction", "hip_adduction", "ankle_plantarflexion",
+        "horizontal_adduction",
+    }
+    if "strength" in secondary and _key(primary_goal) not in STRENGTH_GOALS and modality in compound_patterns:
+        adjusted["reps"] = 6
+        adjusted["rest_seconds"] = 150
+        adjusted["intensity"] = "RPE 7-8; 2-3 RIR, strength emphasis"
+        adjusted["notes"] = "Prioridad secundaria de fuerza: conserva técnica y evita repeticiones forzadas."
+    if "muscle_gain" in secondary and _key(primary_goal) not in HYPERTROPHY_GOALS and modality in accessory_patterns:
+        adjusted["sets"] = min(4, (adjusted.get("sets") or 1) + 1)
+        adjusted["reps"] = 10
+        adjusted["rest_seconds"] = 90
+        adjusted["notes"] = "Prioridad secundaria de hipertrofia: volumen accesorio moderado, sin llegar al fallo."
+    return adjusted
+
+
 def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None, secondary_goals=None, endurance_exercise=None):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
     split_type = split_type or resolve_split_type(request, fitness_level, goal)
@@ -239,6 +268,7 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     )
     total_weeks = getattr(request, "weeks", 4)
     selected = list(exercises)
+    secondary = {_key(value) for value in (secondary_goals or [])}
     if not selected:
         raise ValueError("No suitable exercises are available for this discipline and equipment.")
     result = []
@@ -281,8 +311,8 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             values.update(_prescribe(
                 exercise, request.discipline, goal, beginner, session_minutes, week, total_weeks
             ))
+            values = apply_secondary_goal_adjustments(values, exercise, goal, secondary)
             prescriptions.append(Prescription(**values))
-        secondary = {_key(value) for value in (secondary_goals or [])}
         if request.discipline in {"strength", "hypertrophy"} and secondary & {"endurance", "fat_loss"} and endurance_exercise is not None:
             prescriptions.append(Prescription(
                 exercise_id=endurance_exercise.id,

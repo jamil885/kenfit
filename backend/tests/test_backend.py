@@ -924,3 +924,28 @@ def test_expanded_multidiscipline_catalog_is_seeded():
         "Thoracic rotation",
         "Endurance long interval",
     }
+
+
+def test_secondary_strength_and_hypertrophy_goals_adjust_accessory_prescriptions():
+    from app.engine.workout_generator import apply_secondary_goal_adjustments
+
+    compound = SimpleNamespace(modality="squat")
+    strength_focus = apply_secondary_goal_adjustments(
+        {"sets": 3, "reps": 10, "rest_seconds": 90},
+        compound,
+        "muscle_gain",
+        ["strength"],
+    )
+    assert strength_focus["reps"] == 6
+    assert strength_focus["rest_seconds"] == 150
+
+    accessory = SimpleNamespace(modality="elbow_flexion")
+    hypertrophy_focus = apply_secondary_goal_adjustments(
+        {"sets": 2, "reps": 5, "rest_seconds": 180},
+        accessory,
+        "strength",
+        ["muscle_gain"],
+    )
+    assert hypertrophy_focus["sets"] == 3
+    assert hypertrophy_focus["reps"] == 10
+    assert hypertrophy_focus["rest_seconds"] == 90
