@@ -124,9 +124,7 @@ export function ProfileScreen() {
             label="Fecha de nacimiento"
             value={birth}
             onChange={setBirth}
-            maximumDate={
-              new Date(new Date().setDate(new Date().getDate() - 1))
-            }
+            maximumDate={new Date(new Date().setDate(new Date().getDate() - 1))}
           />
           <Chips
             label="Género"
@@ -273,8 +271,9 @@ export function ProfileScreen() {
             }
           />
           <Notice>
-            Esta opción prioriza máquinas, poleas, barras y mancuernas disponibles
-            en un gimnasio. No se mezclarán opciones de entrenamiento en casa.
+            Esta opción prioriza máquinas, poleas, barras y mancuernas
+            disponibles en un gimnasio. No se mezclarán opciones de
+            entrenamiento en casa.
           </Notice>
           {!equipment.includes("gym_only") && (
             <>
