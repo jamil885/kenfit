@@ -106,6 +106,15 @@ def test_disabled_account(client, accounts):
     )
 
 
+
+def test_gym_only_equipment_includes_gym_machines_and_cables():
+    from app.services.recommendations import _normalized_equipment
+
+    available = _normalized_equipment(["gym_only"])
+    assert {"machine", "cable", "barbell", "dumbbell"} <= available
+    assert "bodyweight" in available
+
+
 def test_profiles_isolation_and_validation(client, accounts):
     h, other = accounts
     assert client.post("/fitness-profile", json=PROFILE, headers=h).status_code == 201
