@@ -65,6 +65,10 @@ def generate(db, request, user_id):
     )
     if discipline in {"power", "weightlifting"} and request.days_per_week > 4:
         raise HTTPException(422, "Technical/power starter supports at most 4 days per week")
+    try:
+        split_type = resolve_split_type(request, profile.fitness_level, profile.goal)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
     equipment = _normalized_equipment(request.equipment)
     available = list_content(db, Exercise, user_id, limit=200)
@@ -134,14 +138,14 @@ def generate(db, request, user_id):
                 for data in build_workouts(
                     request, selected, profile.fitness_level,
                     profile.session_minutes, profile.goal, week=week,
-                    split_type=resolve_split_type(request, profile.fitness_level, profile.goal),
+                    split_type=split_type,
                 )
             ]
             weekly_workouts.append(week_workouts)
         split = create_content(
             db, Split, build_split(
                 request, weekly_workouts[0],
-                resolve_split_type(request, profile.fitness_level, profile.goal),
+                split_type,
             ), user_id, commit=False
         )
         plan = create_content(
