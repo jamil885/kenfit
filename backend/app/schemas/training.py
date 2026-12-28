@@ -201,6 +201,7 @@ class GenerateRequest(Schema):
     weeks: int = Field(default=4, ge=1, le=12)
     equipment: list[str] | None = Field(default=None, max_length=20)
     discipline: str | None = Field(default=None, min_length=2, max_length=30)
+    split_type: Literal["auto", "full_body", "upper_lower", "ppl", "arnold", "bro_split"] = "auto"
 
 
 

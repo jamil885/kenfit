@@ -27,6 +27,69 @@ def _scaled_sets(base, factor):
     return max(1, round(base * factor))
 
 
+SPLIT_DAY_LABELS = {
+    "full_body": lambda days: ["Full Body"] * days,
+    "upper_lower": lambda days: ["Upper", "Lower", "Upper", "Lower"] + (["Full Body"] if days == 5 else []),
+    "ppl": lambda days: ["Push", "Pull", "Legs"] * (days // 3),
+    "arnold": lambda days: ["Chest & Back", "Shoulders & Arms", "Legs"] * 2,
+    "bro_split": lambda days: ["Chest", "Back", "Shoulders", "Legs", "Arms"],
+}
+
+
+def resolve_split_type(request, fitness_level, goal):
+    """Choose a split from weekly frequency and training experience."""
+    requested = getattr(request, "split_type", "auto") or "auto"
+    level = _key(fitness_level)
+    advanced = level in {"advanced", "avanzado", "expert", "experto"}
+    intermediate = level in {"intermediate", "intermedio"}
+    if requested == "auto":
+        if request.days_per_week <= 3:
+            return "full_body"
+        if request.days_per_week == 4:
+            return "upper_lower"
+        if request.days_per_week == 5:
+            return "bro_split" if advanced and _key(goal) in HYPERTROPHY_GOALS else "upper_lower"
+        if request.days_per_week == 6:
+            return "arnold" if advanced and _key(goal) in HYPERTROPHY_GOALS else "ppl"
+    valid_days = {
+        "full_body": range(1, 4),
+        "upper_lower": range(4, 6),
+        "ppl": (3, 6),
+        "arnold": (6,),
+        "bro_split": (5,),
+    }
+    if requested not in valid_days or request.days_per_week not in valid_days[requested]:
+        raise ValueError(f"Split {requested} is not compatible with {request.days_per_week} training days")
+    if requested in {"arnold", "bro_split"} and not (advanced or intermediate):
+        raise ValueError(f"Split {requested} requires intermediate or advanced experience")
+    return requested
+
+
+def split_day_labels(split_type, days_per_week):
+    return SPLIT_DAY_LABELS[split_type](days_per_week)
+
+
+def _exercise_matches_split(exercise, label):
+    modality = (getattr(exercise, "modality", None) or "").lower()
+    groups = {
+        "push": {"horizontal_push", "vertical_push", "horizontal_adduction", "elbow_extension"},
+        "pull": {"horizontal_pull", "vertical_pull", "elbow_flexion"},
+        "legs": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
+        "upper": {"horizontal_push", "vertical_push", "horizontal_adduction", "horizontal_pull", "vertical_pull", "elbow_flexion", "elbow_extension"},
+        "lower": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
+        "chest": {"horizontal_push", "horizontal_adduction"},
+        "back": {"horizontal_pull", "vertical_pull"},
+        "shoulders": {"vertical_push"},
+        "arms": {"elbow_flexion", "elbow_extension"},
+        "chest & back": {"horizontal_push", "horizontal_adduction", "horizontal_pull", "vertical_pull"},
+        "shoulders & arms": {"vertical_push", "elbow_flexion", "elbow_extension"},
+    }
+    if label.lower() == "full body":
+        return True
+    return modality in groups.get(label.lower(), set())
+
+
+
 def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     dose = periodization_week(week, weeks, discipline, goal)
     factor = dose["volume_factor"]
@@ -159,8 +222,10 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     raise ValueError(f"Unsupported discipline: {discipline}")
 
 
-def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1):
+def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
+    split_type = split_type or resolve_split_type(request, fitness_level, goal)
+    labels = split_day_labels(split_type, request.days_per_week)
     total_weeks = getattr(request, "weeks", 4)
     selected = list(exercises)
     if not selected:
@@ -184,7 +249,11 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             )
             day_exercises = [exercise for name in names for exercise in selected if exercise.name == name]
         else:
-            rotated = selected[day % len(selected):] + selected[:day % len(selected)]
+            label = labels[day]
+            pool = [exercise for exercise in selected if _exercise_matches_split(exercise, label)]
+            if not pool:
+                pool = selected
+            rotated = pool[day % len(pool):] + pool[:day % len(pool)]
             count = min(len(rotated), 5 if request.discipline in {"strength", "hypertrophy"} else 4)
             day_exercises = rotated[:count]
         prescriptions = []
@@ -195,7 +264,7 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             ))
             prescriptions.append(Prescription(**values))
         result.append(WorkoutCreate(
-            name=f"{request.discipline.title()} · week {week} · session {day + 1}",
+            name=f"{labels[day]} · week {week} · session {day + 1}",
             discipline=request.discipline,
             description=f"Week {week} {periodization_week(week, total_weeks, request.discipline, goal)['phase']} session. Review and adjust to current ability.",
             exercises=prescriptions,
@@ -203,27 +272,26 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     return result
 
 
-def build_split(request, workouts):
+def build_split(request, workouts, split_type=None):
     if request.days_per_week not in DAY_PATTERNS:
         raise ValueError("Starter split supports 1–6 training days per week")
-    split_name = (
-        f"Full Body · Fuerza · {request.days_per_week} días"
-        if request.discipline in {"strength", "hypertrophy"}
-        else f"{request.discipline.title()} · {request.days_per_week} días"
-    )
+    split_type = split_type or getattr(request, "split_type", "auto")
+    if split_type == "auto":
+        split_type = resolve_split_type(request, "beginner", "general_fitness")
+    labels = split_day_labels(split_type, request.days_per_week)
+    split_titles = {"full_body": "Full Body", "upper_lower": "Upper/Lower", "ppl": "Push/Pull/Legs", "arnold": "Arnold Split", "bro_split": "Bro Split"}
+    split_name = f"{split_titles[split_type]} · {request.days_per_week} días"
     return SplitCreate(
         name=split_name,
         description=(
-            "Rutina de cuerpo completo distribuida en los días disponibles. "
-            "El volumen y las prescripciones se ajustan según objetivo, nivel, "
-            "duración de sesión y semana del plan."
-            if request.discipline in {"strength", "hypertrophy"}
-            else "Distribución semanal específica de la disciplina y frecuencia seleccionadas."
+            f"Distribución {split_titles[split_type]}: {", ".join(labels)}. "
+            "La selección de ejercicios y las prescripciones se ajustan según objetivo, nivel, equipo, "
+            "frecuencia y duración de sesión. Revisa el volumen antes de ejecutar el plan."
         ),
         cycle_days=7,
         days=[
-            SplitDayCreate(day=d, workout_id=w.id)
-            for d, w in zip(DAY_PATTERNS[request.days_per_week], workouts)
+            SplitDayCreate(day=d, workout_id=w.id, label=label)
+            for d, w, label in zip(DAY_PATTERNS[request.days_per_week], workouts, labels)
         ],
     )
 

@@ -9,6 +9,8 @@ from app.core.database import SessionLocal
 from app.models import Exercise, User
 from app.models.nutrition import FoodPortion
 from app.seed import seed
+from app.engine.workout_generator import resolve_split_type, split_day_labels
+from types import SimpleNamespace
 
 PROFILE = {
     "birth_date": "2000-01-01",
@@ -849,3 +851,19 @@ def test_missing_food_nutrients_are_not_counted_as_zero(client, accounts):
         headers=h,
     ).json()
     assert summary["consumed"]["fiber_g"] is None
+
+
+def test_split_selection_respects_frequency_and_experience():
+    assert resolve_split_type(SimpleNamespace(days_per_week=3, split_type="auto"), "beginner", "muscle_gain") == "full_body"
+    assert resolve_split_type(SimpleNamespace(days_per_week=4, split_type="auto"), "beginner", "general_fitness") == "upper_lower"
+    assert resolve_split_type(SimpleNamespace(days_per_week=6, split_type="auto"), "intermediate", "strength") == "ppl"
+    assert resolve_split_type(SimpleNamespace(days_per_week=6, split_type="auto"), "advanced", "muscle_gain") == "arnold"
+    assert resolve_split_type(SimpleNamespace(days_per_week=5, split_type="auto"), "advanced", "muscle_gain") == "bro_split"
+    assert split_day_labels("ppl", 6) == ["Push", "Pull", "Legs", "Push", "Pull", "Legs"]
+
+
+def test_split_selection_rejects_unsafe_frequency_or_level():
+    with pytest.raises(ValueError):
+        resolve_split_type(SimpleNamespace(days_per_week=4, split_type="ppl"), "beginner", "strength")
+    with pytest.raises(ValueError):
+        resolve_split_type(SimpleNamespace(days_per_week=6, split_type="arnold"), "beginner", "muscle_gain")

@@ -61,15 +61,24 @@ def generate(db, request, user_id):
         weeks=request.weeks,
         equipment=request.equipment if request.equipment is not None else profile.available_equipment,
         discipline=discipline,
+        split_type=request.split_type,
     )
-    if discipline in {"strength", "hypertrophy"} and request.days_per_week > 3:
-        raise HTTPException(422, "Strength starter supports 1–3 days; use a custom split for higher frequency")
     if discipline in {"power", "weightlifting"} and request.days_per_week > 4:
         raise HTTPException(422, "Technical/power starter supports at most 4 days per week")
 
     equipment = _normalized_equipment(request.equipment)
     available = list_content(db, Exercise, user_id, limit=200)
     exercise_names = DISCIPLINE_EXERCISES[discipline]
+    if discipline in {"strength", "hypertrophy"}:
+        candidates = [
+            exercise for exercise in available
+            if exercise.source == "SYSTEM"
+            and exercise.discipline in ({"strength", "hypertrophy"} if discipline == "hypertrophy" else {"strength"})
+            and (exercise.equipment or "none").strip().lower().replace(" ", "_") in equipment
+        ]
+        selected = candidates
+        if not selected:
+            raise HTTPException(422, "No suitable strength exercises are available for your equipment")
     if discipline in {"strength", "hypertrophy"} and "gym_only" in equipment:
         exercise_names = [
             "Leg press",
@@ -94,18 +103,17 @@ def generate(db, request, user_id):
         exercise for exercise in available
         if (exercise.discipline == discipline or (discipline == "hypertrophy" and exercise.discipline == "strength"))
         and (exercise.equipment or "none").strip().lower().replace(" ", "_") in equipment
+        and exercise.source == "SYSTEM"
     ]
-    selected = []
-    missing = []
-    for name in exercise_names:
-        match = next(
-            (exercise for exercise in candidates if exercise.name == name and exercise.source == "SYSTEM"),
-            None,
-        )
-        if match is None:
-            missing.append(name)
-        else:
-            selected.append(match)
+    if discipline not in {"strength", "hypertrophy"}:
+        selected = []
+        missing = []
+        for name in exercise_names:
+            match = next((exercise for exercise in candidates if exercise.name == name), None)
+            if match is None:
+                missing.append(name)
+            else:
+                selected.append(match)
     if missing:
         required = sorted({
             next((x.equipment for x in available if x.name == name and x.discipline == discipline), "required equipment")
@@ -125,11 +133,15 @@ def generate(db, request, user_id):
                 for data in build_workouts(
                     request, selected, profile.fitness_level,
                     profile.session_minutes, profile.goal, week=week,
+                    split_type=resolve_split_type(request, profile.fitness_level, profile.goal),
                 )
             ]
             weekly_workouts.append(week_workouts)
         split = create_content(
-            db, Split, build_split(request, weekly_workouts[0]), user_id, commit=False
+            db, Split, build_split(
+                request, weekly_workouts[0],
+                resolve_split_type(request, profile.fitness_level, profile.goal),
+            ), user_id, commit=False
         )
         plan = create_content(
             db, TrainingPlan,
