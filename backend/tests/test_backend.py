@@ -127,6 +127,49 @@ def test_profiles_isolation_and_validation(client, accounts):
 
 
 @pytest.mark.parametrize("method", ["get", "patch", "delete"])
+
+def test_profiles_support_one_primary_and_two_secondary_goals(client, accounts):
+    headers = accounts[0]
+    payload = {**PROFILE, "secondary_goals": ["fat_loss", "endurance"]}
+    response = client.post("/fitness-profile", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    assert response.json()["goal"] == "general_fitness"
+    assert response.json()["secondary_goals"] == ["fat_loss", "endurance"]
+
+    updated = client.patch(
+        "/fitness-profile",
+        json={"secondary_goals": ["muscle_gain"]},
+        headers=headers,
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["secondary_goals"] == ["muscle_gain"]
+
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"goal": "fat_loss", "secondary_goals": ["fat_loss"]},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"secondary_goals": ["fat_loss", "strength", "endurance"]},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"secondary_goals": ["strength", "strength"]},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+
+
 def test_exercise_ownership(client, accounts, method):
     h, other = accounts
     e = create_exercise(client, h)
