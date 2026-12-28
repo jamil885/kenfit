@@ -39,9 +39,12 @@ SPLIT_DAY_LABELS = {
 def resolve_split_type(request, fitness_level, goal):
     """Choose a split from weekly frequency and training experience."""
     requested = getattr(request, "split_type", "auto") or "auto"
+    if request.discipline not in {"strength", "hypertrophy"}:
+        if requested not in {"auto", "full_body"}:
+            raise ValueError("Classic bodybuilding splits are only available for strength/hypertrophy plans")
+        return "full_body"
     level = _key(fitness_level)
     advanced = level in {"advanced", "avanzado", "expert", "experto"}
-    intermediate = level in {"intermediate", "intermedio"}
     if requested == "auto":
         if request.days_per_week <= 3:
             return "full_body"
@@ -225,7 +228,11 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
 def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
     split_type = split_type or resolve_split_type(request, fitness_level, goal)
-    labels = split_day_labels(split_type, request.days_per_week)
+    labels = (
+        split_day_labels(split_type, request.days_per_week)
+        if request.discipline in {"strength", "hypertrophy"}
+        else [f"{request.discipline.title()} {day + 1}" for day in range(request.days_per_week)]
+    )
     total_weeks = getattr(request, "weeks", 4)
     selected = list(exercises)
     if not selected:
@@ -278,13 +285,21 @@ def build_split(request, workouts, split_type=None):
     split_type = split_type or getattr(request, "split_type", "auto")
     if split_type == "auto":
         split_type = resolve_split_type(request, "beginner", "general_fitness")
-    labels = split_day_labels(split_type, request.days_per_week)
+    labels = (
+        split_day_labels(split_type, request.days_per_week)
+        if request.discipline in {"strength", "hypertrophy"}
+        else [f"{request.discipline.title()} {day + 1}" for day in range(request.days_per_week)]
+    )
     split_titles = {"full_body": "Full Body", "upper_lower": "Upper/Lower", "ppl": "Push/Pull/Legs", "arnold": "Arnold Split", "bro_split": "Bro Split"}
-    split_name = f"{split_titles[split_type]} · {request.days_per_week} días"
+    split_name = (
+        f"{split_titles[split_type]} · {request.days_per_week} días"
+        if request.discipline in {"strength", "hypertrophy"}
+        else f"{request.discipline.title()} · {request.days_per_week} días"
+    )
     return SplitCreate(
         name=split_name,
         description=(
-            f"Distribución {split_titles[split_type]}: {", ".join(labels)}. "
+            f"Distribución {split_titles[split_type]}: {', '.join(labels)}. "
             "La selección de ejercicios y las prescripciones se ajustan según objetivo, nivel, equipo, "
             "frecuencia y duración de sesión. Revisa el volumen antes de ejecutar el plan."
         ),

@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.engine.progression import suggest
-from app.engine.workout_generator import build_plan, build_split, build_workouts
+from app.engine.workout_generator import build_plan, build_split, build_workouts, resolve_split_type
 from app.models.exercise import Exercise
 from app.models.fitness_profile import FitnessProfile
 from app.models.training import Split, TrainingPlan, Workout, WorkoutLog
@@ -69,6 +69,7 @@ def generate(db, request, user_id):
     equipment = _normalized_equipment(request.equipment)
     available = list_content(db, Exercise, user_id, limit=200)
     exercise_names = DISCIPLINE_EXERCISES[discipline]
+    missing = []
     if discipline in {"strength", "hypertrophy"}:
         candidates = [
             exercise for exercise in available
