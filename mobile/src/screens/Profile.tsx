@@ -30,7 +30,8 @@ export function ProfileScreen() {
     ),
     [weight, setWeight] = useState(profile ? String(profile.weight_kg) : "");
   const [level, setLevel] = useState(profile?.fitness_level || "beginner"),
-    [goal, setGoal] = useState(profile?.goal || "general_fitness");
+    [goal, setGoal] = useState(profile?.goal || "general_fitness"),
+    [secondaryGoals, setSecondaryGoals] = useState(profile?.secondary_goals || []);
   const [days, setDays] = useState(String(profile?.days_per_week || 3)),
     [minutes, setMinutes] = useState(String(profile?.session_minutes || 45)),
     [discipline, setDiscipline] = useState(
