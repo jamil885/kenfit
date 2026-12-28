@@ -67,10 +67,6 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - name: Inspect Training formatting
-        run: |
-          npx prettier --write src/screens/Training.tsx
-          git diff -- src/screens/Training.tsx
       - run: npm run typecheck
       - run: npm test
       - run: npm run format:check
