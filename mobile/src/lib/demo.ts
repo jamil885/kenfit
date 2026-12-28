@@ -382,7 +382,7 @@ export async function demoRequest(
         Array.from({ length: days }, (_, d) => ({
           week: i + 1,
           day: pattern[d]!,
-          workout_id: 1,
+          workout_id: workoutId,
           phase: "base",
         })),
       ).flat(),
