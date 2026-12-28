@@ -24,6 +24,15 @@ EXERCISES = (
 
 def upgrade():
     bind = op.get_bind()
+    muscle_names = {muscle for item in EXERCISES for muscle in item[3] + item[4]}
+    for muscle_name in muscle_names:
+        bind.execute(
+            sa.text(
+                "INSERT INTO muscle_groups (name) SELECT :name "
+                "WHERE NOT EXISTS (SELECT 1 FROM muscle_groups WHERE name = :name)"
+            ),
+            {"name": muscle_name},
+        )
     for name, modality, instructions, primary, secondary in EXERCISES:
         bind.execute(
             sa.text(
@@ -65,17 +74,6 @@ def upgrade():
 
 
 def downgrade():
-    bind = op.get_bind()
-    names = [item[0] for item in EXERCISES]
-    for name in names:
-        bind.execute(
-            sa.text(
-                "DELETE FROM exercise_muscles WHERE exercise_id IN "
-                "(SELECT id FROM exercises WHERE name = :name AND source = 'SYSTEM')"
-            ),
-            {"name": name},
-        )
-        bind.execute(
-            sa.text("DELETE FROM exercises WHERE name = :name AND source = 'SYSTEM'"),
-            {"name": name},
-        )
+    # Keep seeded exercises and links: users may already have referenced them
+    # from workouts after this migration. Removing them would orphan content.
+    pass
