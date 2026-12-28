@@ -72,8 +72,21 @@ def generate(db, request, user_id):
     exercise_names = DISCIPLINE_EXERCISES[discipline]
     if discipline in {"strength", "hypertrophy"} and "gym_only" in equipment:
         exercise_names = [
-            "Leg press", "Chest press machine", "Seated leg curl",
-            "Leg extension", "Pec deck",
+            "Leg press",
+            "Chest press machine",
+            "Seated leg curl",
+            "Leg extension",
+            "Pec deck",
+            "Shoulder press machine",
+            "Seated row machine",
+            "Assisted pull-up machine",
+            "Cable triceps pushdown",
+            "Cable biceps curl",
+            "Cable face pull",
+            "Hip abduction machine",
+            "Hip adduction machine",
+            "Calf raise machine",
+            "Back extension machine",
         ]
     candidates = [
         exercise for exercise in available
