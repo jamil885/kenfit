@@ -380,7 +380,7 @@ export async function demoRequest(
       const offset = dayIndex % pool.length;
       const rotated = pool.slice(offset).concat(pool.slice(0, offset));
       const workout: Workout = {
-        ...meta(++counter, `${label} · Sesión`),
+        ...meta(++counter, gymOnly && dayIndex === 0 ? "Fuerza · Solo gimnasio" : `${label} · Sesión`),
         owner_id: 1,
         source: "USER",
         visibility: "private",
