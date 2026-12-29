@@ -136,10 +136,23 @@ def estimate(db, data, user_id):
         raise HTTPException(
             422, "La estimación está fuera del rango permitido; establece un objetivo revisado manualmente"
         )
-    # MVP configurable macro allocation, not a clinical prescription.
-    protein = round(calories * 0.25 / 4, 1)
+    # Secondary goals influence macro allocation, never the calorie estimate.
+    # This is a conservative planning heuristic for healthy adults, not a clinical prescription.
+    primary = (profile.goal or "general_fitness").strip().lower().replace(" ", "_")
+    secondary = {value.strip().lower().replace(" ", "_") for value in (profile.secondary_goals or [])}
+    protein_priority = {"strength", "muscle_gain", "fat_loss", "hypertrophy"}
+    if primary in protein_priority or secondary & protein_priority:
+        protein_factor = 1.6
+        macro_strategy = "Énfasis moderado en proteína por tu prioridad de fuerza, ganancia muscular o pérdida de grasa; las calorías estimadas no cambian."
+    elif primary in {"endurance", "muscular_endurance"} or "endurance" in secondary:
+        protein_factor = 1.4
+        macro_strategy = "Distribución orientada a sostener el entrenamiento de resistencia; las calorías estimadas no cambian."
+    else:
+        protein_factor = 1.2
+        macro_strategy = "Distribución general de referencia; las calorías estimadas no cambian."
+    protein = min(round(profile.weight_kg * protein_factor, 1), round(calories * 0.35 / 4, 1))
     fat = round(calories * 0.30 / 9, 1)
-    carbs = round((calories - 4 * protein - 9 * fat) / 4, 1)
+    carbs = round(max(0, calories - 4 * protein - 9 * fat) / 4, 1)
     return {
         "calories": calories,
         "protein_g": protein,
@@ -147,6 +160,7 @@ def estimate(db, data, user_id):
         "fat_g": fat,
         "resting_energy_estimate": round(bmr),
         "method": "Mifflin–St Jeor",
+        "macro_strategy": macro_strategy,
         "notice": "General estimate for healthy adults; review and explicitly save targets. Not suitable for pregnancy or medical dietary management.",
     }
 

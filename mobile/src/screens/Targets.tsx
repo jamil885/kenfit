@@ -158,6 +158,7 @@ export function TargetsScreen({
               {format(estimate.carbs_g, 1)} g carbos ·{" "}
               {format(estimate.fat_g, 1)} g grasas
             </Text>
+            <Text style={styles.caption}>{estimate.macro_strategy}</Text>
             <Button
               title="Usar estos valores en el formulario"
               secondary

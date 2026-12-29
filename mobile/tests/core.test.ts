@@ -147,6 +147,34 @@ test("demo never touches network and state resets between demo sessions", async 
   );
 });
 
+test("demo gym-only preference generates a machine-based workout", async () => {
+  resetDemo();
+  await demoRequest("/fitness-profile", "PATCH", {
+    available_equipment: ["gym_only"],
+  });
+  const plan = (await demoRequest("/recommendations/training-plan", "POST", {
+    weeks: 1,
+    days_per_week: 3,
+  })) as { schedule: { workout_id: number }[] };
+  const workout = (await demoRequest(
+    `/workouts/${plan.schedule[0]!.workout_id}`,
+    "GET",
+  )) as Workout;
+  const catalog = (await demoRequest("/exercises", "GET")) as {
+    id: number;
+    equipment: string | null;
+  }[];
+  assert.equal(workout.name, "Fuerza · Solo gimnasio");
+  assert.ok(
+    workout.exercises.every((item) =>
+      ["machine", "cable"].includes(
+        catalog.find((exercise) => exercise.id === item.exercise_id)
+          ?.equipment || "",
+      ),
+    ),
+  );
+});
+
 test("demo meal grams and servings produce equivalent nutrition", async () => {
   resetDemo();
   const base = { food_id: 1, recorded_on: today(), meal: "lunch" };

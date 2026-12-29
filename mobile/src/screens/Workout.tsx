@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, View, Pressable } from "react-native";
+import { Alert, Text, View, Pressable } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,7 +16,14 @@ import {
 } from "../components/ui";
 import { request, allPages } from "../lib/api";
 import { colors as c } from "../theme";
-import { today, optionalNumber, message } from "../lib/utils";
+import { useWorkoutTimers } from "../hooks/useWorkoutTimers";
+import {
+  today,
+  optionalNumber,
+  message,
+  exerciseDisplayName,
+  exerciseDisplayInstructions,
+} from "../lib/utils";
 import type {
   RootStackParams,
   Workout,
@@ -66,10 +73,30 @@ export function WorkoutScreen({
   });
   const updateMetric = (field: keyof typeof metrics, value: string) =>
     setMetrics((current) => ({ ...current, [field]: value }));
-  const [rows, setRows] = useState<Draft[]>([]),
-    [start, setStart] = useState<number | null>(null),
-    [clock, setClock] = useState(Date.now()),
-    [restUntil, setRestUntil] = useState<number | null>(null);
+  const [rows, setRows] = useState<Draft[]>([]);
+  const {
+    start,
+    setStart,
+    clock,
+    setClock,
+    restUntil,
+    setRestUntil,
+    exerciseTimerUntil,
+    setExerciseTimerUntil,
+    expiredTimers,
+    clearExpiredTimers,
+  } = useWorkoutTimers(route.params.workoutId);
+  useEffect(() => {
+    if (!expiredTimers.length) return;
+    const labels = expiredTimers.map((timer) =>
+      timer === "rest"
+        ? "El descanso terminó."
+        : "El tiempo de la actividad terminó.",
+    );
+    Alert.alert("Temporizador finalizado", labels.join("\\n"), [
+      { text: "Entendido", onPress: clearExpiredTimers },
+    ]);
+  }, [expiredTimers, clearExpiredTimers]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
     [saved, setSaved] = useState<WorkoutLog | null>(null);
@@ -92,11 +119,6 @@ export function WorkoutScreen({
         ),
       );
   }, [workout.data]);
-  useEffect(() => {
-    if (!start && !restUntil) return;
-    const timer = setInterval(() => setClock(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [start, restUntil]);
   const update = (index: number, field: keyof Draft, value: string | boolean) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
@@ -218,6 +240,7 @@ export function WorkoutScreen({
       setSaved(log);
       setStart(null);
       setRestUntil(null);
+      setExerciseTimerUntil(null);
       await cache.invalidateQueries({ queryKey: ["logs"] });
       await cache.invalidateQueries({ queryKey: ["progress"] });
     } catch (e) {
@@ -354,6 +377,12 @@ export function WorkoutScreen({
                 Descanso: {Math.max(0, Math.ceil((restUntil - clock) / 1000))} s
               </Text>
             )}
+            {exerciseTimerUntil !== null && (
+              <Text style={{ color: c.accent }}>
+                Tiempo de trabajo:{" "}
+                {Math.max(0, Math.ceil((exerciseTimerUntil - clock) / 1000))} s
+              </Text>
+            )}
           </Card>
           {workout.data.exercises.map((item) => {
             const exercise = exercises.data?.find(
@@ -363,7 +392,9 @@ export function WorkoutScreen({
               <Card key={item.position}>
                 <Text style={styles.eyebrow}>EJERCICIO {item.position}</Text>
                 <Text style={styles.cardTitle}>
-                  {exercise?.name || `Ejercicio #${item.exercise_id}`}
+                  {exercise
+                    ? exerciseDisplayName(exercise.name)
+                    : `Ejercicio #${item.exercise_id}`}
                 </Text>
                 <Text style={styles.body}>
                   {item.sets || 1} {item.sets ? "series" : "bloque"}
@@ -372,7 +403,12 @@ export function WorkoutScreen({
                   {item.distance_meters ? ` · ${item.distance_meters} m` : ""}
                 </Text>
                 {exercise?.instructions && (
-                  <Text style={styles.caption}>{exercise.instructions}</Text>
+                  <Text style={styles.caption}>
+                    {exerciseDisplayInstructions(
+                      exercise.name,
+                      exercise.instructions,
+                    )}
+                  </Text>
                 )}
                 {rows.map((row, index) =>
                   row.position !== item.position ? null : (
@@ -388,7 +424,11 @@ export function WorkoutScreen({
                       <Pressable
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: row.done }}
-                        accessibilityLabel={`Serie ${row.set_number} de ${exercise?.name || "ejercicio " + item.position} realizada`}
+                        accessibilityLabel={`Serie ${row.set_number} de ${
+                          exercise
+                            ? exerciseDisplayName(exercise.name)
+                            : "ejercicio " + item.position
+                        } realizada`}
                         onPress={() => update(index, "done", !row.done)}
                         style={{
                           flexDirection: "row",
@@ -454,12 +494,32 @@ export function WorkoutScreen({
                     </View>
                   ),
                 )}
+                {!!item.duration_seconds && (
+                  <Button
+                    title={
+                      exerciseTimerUntil === null
+                        ? `Iniciar temporizador · ${item.duration_seconds} s`
+                        : "Detener temporizador"
+                    }
+                    secondary
+                    onPress={() => {
+                      setClock(Date.now());
+                      setRestUntil(null);
+                      setExerciseTimerUntil(
+                        exerciseTimerUntil === null
+                          ? Date.now() + item.duration_seconds! * 1000
+                          : null,
+                      );
+                    }}
+                  />
+                )}
                 {!!item.rest_seconds && (
                   <Button
                     title={`Descansar ${item.rest_seconds} s`}
                     secondary
                     onPress={() => {
                       setClock(Date.now());
+                      setExerciseTimerUntil(null);
                       setRestUntil(Date.now() + item.rest_seconds! * 1000);
                     }}
                   />

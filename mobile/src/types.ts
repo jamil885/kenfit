@@ -11,6 +11,7 @@ export type ProfileInput = {
   weight_kg: number;
   fitness_level: string;
   goal: string;
+  secondary_goals: string[];
   days_per_week: number;
   session_minutes: number;
   available_equipment: string[];
@@ -195,6 +196,7 @@ export type Progress = {
 export type Estimate = Macros & {
   resting_energy_estimate: number;
   method: string;
+  macro_strategy: string;
   notice: string;
 };
 

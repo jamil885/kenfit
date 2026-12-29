@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import jwt
 import pytest
@@ -6,6 +7,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.engine.workout_generator import resolve_split_type, split_day_labels
 from app.models import Exercise, User
 from app.models.nutrition import FoodPortion
 from app.seed import seed
@@ -106,6 +108,62 @@ def test_disabled_account(client, accounts):
     )
 
 
+
+def test_gym_only_equipment_includes_gym_machines_and_cables():
+    from app.services.recommendations import _normalized_equipment
+
+    available = _normalized_equipment(["gym_only"])
+    assert {"machine", "cable", "barbell", "dumbbell"} <= available
+    assert "bodyweight" in available
+
+
+
+
+def test_gym_catalog_seeder_is_idempotent():
+    from app.seed_gym_catalog import seed_gym_catalog
+
+    with SessionLocal() as db:
+        seed_gym_catalog(db)
+        db.commit()
+        first = db.scalars(
+            select(Exercise).where(
+                Exercise.source == "SYSTEM",
+                Exercise.equipment.in_(["machine", "cable"]),
+            )
+        ).all()
+        seed_gym_catalog(db)
+        db.commit()
+        second = db.scalars(
+            select(Exercise).where(
+                Exercise.source == "SYSTEM",
+                Exercise.equipment.in_(["machine", "cable"]),
+            )
+        ).all()
+        assert len(first) >= 15
+        assert len(second) == len(first)
+
+
+def test_gym_machine_catalog_is_seeded(client, accounts):
+    names = {item["name"] for item in client.get("/exercises", headers=accounts[0]).json()}
+    assert {
+        "Leg press",
+        "Chest press machine",
+        "Seated leg curl",
+        "Leg extension",
+        "Pec deck",
+        "Shoulder press machine",
+        "Seated row machine",
+        "Assisted pull-up machine",
+        "Cable triceps pushdown",
+        "Cable biceps curl",
+        "Cable face pull",
+        "Hip abduction machine",
+        "Hip adduction machine",
+        "Calf raise machine",
+        "Back extension machine",
+    } <= names
+
+
 def test_profiles_isolation_and_validation(client, accounts):
     h, other = accounts
     assert client.post("/fitness-profile", json=PROFILE, headers=h).status_code == 201
@@ -121,6 +179,48 @@ def test_profiles_isolation_and_validation(client, accounts):
             "/fitness-profile",
             json={**PROFILE, "birth_date": str(date.today() + timedelta(days=1))},
             headers=other,
+        ).status_code
+        == 422
+    )
+
+
+def test_profiles_support_one_primary_and_two_secondary_goals(client, accounts):
+    headers = accounts[0]
+    payload = {**PROFILE, "secondary_goals": ["fat_loss", "endurance"]}
+    response = client.post("/fitness-profile", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    assert response.json()["goal"] == "general_fitness"
+    assert response.json()["secondary_goals"] == ["fat_loss", "endurance"]
+
+    updated = client.patch(
+        "/fitness-profile",
+        json={"secondary_goals": ["muscle_gain"]},
+        headers=headers,
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["secondary_goals"] == ["muscle_gain"]
+
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"goal": "fat_loss", "secondary_goals": ["fat_loss"]},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"secondary_goals": ["fat_loss", "strength", "endurance"]},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.patch(
+            "/fitness-profile",
+            json={"secondary_goals": ["strength", "strength"]},
+            headers=headers,
         ).status_code
         == 422
     )
@@ -336,6 +436,73 @@ def test_generator(client, accounts, discipline, days):
         )
 
 
+
+def test_manual_split_selection_is_respected_and_validated(client, accounts):
+    headers = accounts[0]
+    profile = client.post(
+        "/fitness-profile",
+        json={**PROFILE, "fitness_level": "advanced", "goal": "muscle_gain", "days_per_week": 5},
+        headers=headers,
+    )
+    assert profile.status_code == 201, profile.text
+    plan = client.post(
+        "/recommendations/training-plan",
+        json={"split_type": "bro_split", "weeks": 4},
+        headers=headers,
+    )
+    assert plan.status_code == 201, plan.text
+    split_id = plan.json()["split_id"]
+    split = client.get(f"/splits/{split_id}", headers=headers)
+    assert split.status_code == 200, split.text
+    assert split.json()["name"].startswith("Bro Split")
+    assert [day["label"] for day in split.json()["days"]] == [
+        "Chest", "Back", "Shoulders", "Legs", "Arms"
+    ]
+    assert client.post(
+        "/recommendations/training-plan",
+        json={"days_per_week": 4, "split_type": "ppl"},
+        headers=headers,
+    ).status_code == 422
+
+
+def test_six_day_ppl_is_not_generated_for_beginners(client, accounts):
+    headers = accounts[0]
+    client.post(
+        "/fitness-profile",
+        json={**PROFILE, "days_per_week": 6, "fitness_level": "beginner"},
+        headers=headers,
+    )
+    response = client.post(
+        "/recommendations/training-plan",
+        json={"split_type": "ppl", "weeks": 4},
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+def test_gym_only_generator_uses_machine_exercises(client, accounts):
+    headers = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={**PROFILE, "available_equipment": ["gym_only"]},
+        headers=headers,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post(
+        "/recommendations/training-plan",
+        json={"discipline": "strength", "weeks": 4},
+        headers=headers,
+    )
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=headers).json()
+    exercise_ids = [item["exercise_id"] for item in workout["exercises"]]
+    all_exercises = client.get("/exercises?limit=100", headers=headers).json()
+    selected = [item for item in all_exercises if item["id"] in exercise_ids]
+    assert selected
+    assert all(item["equipment"] in {"machine", "cable", "dumbbell", "barbell", "kettlebell"} for item in selected)
+
+
 def test_generator_needs_profile(client, accounts):
     assert (
         client.post("/recommendations/training-plan", json={}, headers=accounts[0]).status_code
@@ -510,6 +677,30 @@ def test_targets_and_estimation(client, accounts):
     assert response.status_code == 200, response.text
     values = {k: response.json()[k] for k in target}
     assert client.put("/nutrition/targets", json=values, headers=h).status_code == 200
+
+
+def test_secondary_goals_adjust_macro_mix_without_changing_calories(client, accounts):
+    headers = accounts[0]
+    client.post("/fitness-profile", json=PROFILE, headers=headers)
+    request = {"equation_sex": "male", "activity_factor": 1.2}
+    baseline = client.post("/nutrition/estimate", json=request, headers=headers)
+    assert baseline.status_code == 200, baseline.text
+    updated = client.patch(
+        "/fitness-profile",
+        json={"secondary_goals": ["muscle_gain"]},
+        headers=headers,
+    )
+    assert updated.status_code == 200, updated.text
+    priority = client.post("/nutrition/estimate", json=request, headers=headers)
+    assert priority.status_code == 200, priority.text
+    assert priority.json()["calories"] == baseline.json()["calories"]
+    assert priority.json()["protein_g"] > baseline.json()["protein_g"]
+    assert "proteína" in priority.json()["macro_strategy"].lower()
+    assert abs(
+        4 * (priority.json()["protein_g"] + priority.json()["carbs_g"])
+        + 9 * priority.json()["fat_g"]
+        - priority.json()["calories"]
+    ) <= priority.json()["calories"] * 0.01
 
 
 def test_weight_upsert_and_progress(client, accounts):
@@ -727,3 +918,125 @@ def test_missing_food_nutrients_are_not_counted_as_zero(client, accounts):
         headers=h,
     ).json()
     assert summary["consumed"]["fiber_g"] is None
+
+
+def test_split_selection_respects_frequency_and_experience():
+    assert resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=3, split_type="auto"), "beginner", "muscle_gain") == "full_body"
+    assert resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=4, split_type="auto"), "beginner", "general_fitness") == "upper_lower"
+    assert resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=6, split_type="auto"), "intermediate", "strength") == "ppl"
+    assert resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=6, split_type="auto"), "advanced", "muscle_gain") == "arnold"
+    assert resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=5, split_type="auto"), "advanced", "muscle_gain") == "bro_split"
+    assert split_day_labels("ppl", 6) == ["Push", "Pull", "Legs", "Push", "Pull", "Legs"]
+
+
+def test_split_selection_rejects_unsafe_frequency_or_level():
+    with pytest.raises(ValueError):
+        resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=4, split_type="ppl"), "beginner", "strength")
+    with pytest.raises(ValueError):
+        resolve_split_type(SimpleNamespace(discipline="strength", days_per_week=6, split_type="arnold"), "beginner", "muscle_gain")
+
+ 
+def test_secondary_endurance_goal_adds_aerobic_finisher(client, accounts):
+    h = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={
+            **PROFILE,
+            "goal": "muscle_gain",
+            "secondary_goals": ["endurance"],
+            "days_per_week": 2,
+            "preferred_discipline": "strength",
+            "available_equipment": ["bodyweight"],
+        },
+        headers=h,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post("/recommendations/training-plan", json={}, headers=h)
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=h).json()
+    assert len(workout["exercises"]) >= 2
+    aerobic = client.get(
+        f"/exercises/{workout['exercises'][-1]['exercise_id']}", headers=h
+    ).json()
+    assert aerobic["discipline"] == "endurance"
+    assert workout["exercises"][-1]["duration_seconds"] >= 300
+
+ 
+def test_expanded_multidiscipline_catalog_is_seeded():
+    from app.seed_gym_catalog import seed_gym_catalog
+
+    with SessionLocal() as db:
+        seed_gym_catalog(db)
+        db.commit()
+        names = {
+            item.name
+            for item in db.scalars(
+                select(Exercise).where(
+                    Exercise.source == "SYSTEM",
+                    Exercise.name.in_([
+                        "Barbell back squat",
+                        "Ring row",
+                        "Tempo run",
+                        "Thoracic rotation",
+                        "Endurance long interval",
+                    ]),
+                )
+            )
+        }
+    assert names == {
+        "Barbell back squat",
+        "Ring row",
+        "Tempo run",
+        "Thoracic rotation",
+        "Endurance long interval",
+    }
+
+
+def test_secondary_strength_and_hypertrophy_goals_adjust_accessory_prescriptions():
+    from app.engine.workout_generator import apply_secondary_goal_adjustments
+
+    compound = SimpleNamespace(modality="squat")
+    strength_focus = apply_secondary_goal_adjustments(
+        {"sets": 3, "reps": 10, "rest_seconds": 90},
+        compound,
+        "muscle_gain",
+        ["strength"],
+    )
+    assert strength_focus["reps"] == 6
+    assert strength_focus["rest_seconds"] == 150
+
+    accessory = SimpleNamespace(modality="elbow_flexion")
+    hypertrophy_focus = apply_secondary_goal_adjustments(
+        {"sets": 2, "reps": 5, "rest_seconds": 180},
+        accessory,
+        "strength",
+        ["muscle_gain"],
+    )
+    assert hypertrophy_focus["sets"] == 3
+    assert hypertrophy_focus["reps"] == 10
+    assert hypertrophy_focus["rest_seconds"] == 90
+
+ 
+def test_hybrid_plan_combines_strength_aerobic_mobility_and_conditioning(client, accounts):
+    headers = accounts[0]
+    response = client.post(
+        "/fitness-profile",
+        json={
+            **PROFILE,
+            "preferred_discipline": "hybrid",
+            "days_per_week": 2,
+            "available_equipment": ["bodyweight"],
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201, response.text
+    plan = client.post("/recommendations/training-plan", json={}, headers=headers)
+    assert plan.status_code == 201, plan.text
+    workout_id = plan.json()["schedule"][0]["workout_id"]
+    workout = client.get(f"/workouts/{workout_id}", headers=headers).json()
+    exercise_types = set()
+    for item in workout["exercises"]:
+        exercise = client.get(f"/exercises/{item['exercise_id']}", headers=headers).json()
+        exercise_types.add(exercise["exercise_type"])
+    assert {"resistance", "endurance", "mobility", "interval"} <= exercise_types

@@ -27,6 +27,78 @@ def _scaled_sets(base, factor):
     return max(1, round(base * factor))
 
 
+SPLIT_DAY_LABELS = {
+    "full_body": lambda days: ["Full Body"] * days,
+    "upper_lower": lambda days: ["Upper", "Lower", "Upper", "Lower"] + (["Full Body"] if days == 5 else []),
+    "ppl": lambda days: ["Push", "Pull", "Legs"] * (days // 3),
+    "arnold": lambda days: ["Chest & Back", "Shoulders & Arms", "Legs"] * 2,
+    "bro_split": lambda days: ["Chest", "Back", "Shoulders", "Legs", "Arms"],
+}
+
+
+def resolve_split_type(request, fitness_level, goal):
+    """Choose a split from weekly frequency and training experience."""
+    requested = getattr(request, "split_type", "auto") or "auto"
+    if request.discipline not in {"strength", "hypertrophy"}:
+        if requested not in {"auto", "full_body"}:
+            raise ValueError("Classic bodybuilding splits are only available for strength/hypertrophy plans")
+        return "full_body"
+    level = _key(fitness_level)
+    advanced = level in {"advanced", "avanzado", "expert", "experto"}
+    intermediate = level in {"intermediate", "intermedio"}
+    beginner = level in {"beginner", "principiante", "novice", "novato"}
+    if beginner and request.days_per_week > 4:
+        raise ValueError("Beginners should start with no more than four strength sessions per week")
+    if requested == "auto":
+        if request.days_per_week <= 3:
+            return "full_body"
+        if request.days_per_week == 4:
+            return "upper_lower"
+        if request.days_per_week == 5:
+            return "bro_split" if advanced and _key(goal) in HYPERTROPHY_GOALS else "upper_lower"
+        if request.days_per_week == 6:
+            return "arnold" if advanced and _key(goal) in HYPERTROPHY_GOALS else "ppl"
+    valid_days = {
+        "full_body": range(1, 4),
+        "upper_lower": range(4, 6),
+        "ppl": (3, 6),
+        "arnold": (6,),
+        "bro_split": (5,),
+    }
+    if requested not in valid_days or request.days_per_week not in valid_days[requested]:
+        raise ValueError(f"Split {requested} is not compatible with {request.days_per_week} training days")
+    if requested in {"arnold", "bro_split"} and not (advanced or intermediate):
+        raise ValueError(f"Split {requested} requires intermediate or advanced experience")
+    if requested == "ppl" and request.days_per_week == 6 and beginner:
+        raise ValueError("A six-day PPL split requires intermediate or advanced experience")
+    return requested
+
+
+def split_day_labels(split_type, days_per_week):
+    return SPLIT_DAY_LABELS[split_type](days_per_week)
+
+
+def _exercise_matches_split(exercise, label):
+    modality = (getattr(exercise, "modality", None) or "").lower()
+    groups = {
+        "push": {"horizontal_push", "vertical_push", "horizontal_adduction", "elbow_extension", "shoulder_abduction"},
+        "pull": {"horizontal_pull", "vertical_pull", "elbow_flexion"},
+        "legs": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
+        "upper": {"horizontal_push", "vertical_push", "horizontal_adduction", "horizontal_pull", "vertical_pull", "elbow_flexion", "elbow_extension", "shoulder_abduction"},
+        "lower": {"squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"},
+        "chest": {"horizontal_push", "horizontal_adduction"},
+        "back": {"horizontal_pull", "vertical_pull"},
+        "shoulders": {"vertical_push", "shoulder_abduction"},
+        "arms": {"elbow_flexion", "elbow_extension"},
+        "chest & back": {"horizontal_push", "horizontal_adduction", "horizontal_pull", "vertical_pull"},
+        "shoulders & arms": {"vertical_push", "shoulder_abduction", "elbow_flexion", "elbow_extension"},
+    }
+    if label.lower() == "full body":
+        return True
+    return modality in groups.get(label.lower(), set())
+
+
+
 def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     dose = periodization_week(week, weeks, discipline, goal)
     factor = dose["volume_factor"]
@@ -137,6 +209,20 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
             "notes": "Keep intervals repeatable; this is not an all-out test. Stop if technique deteriorates.",
         }
     if discipline == "hybrid":
+        if "mobility" in name:
+            return {
+                "duration_seconds": 300, "rest_seconds": 0,
+                "intensity": "Gentle, pain-free range",
+                "progression": "Increase comfortable range gradually without forcing end range.",
+                "notes": "Short mobility block within a hybrid session; not injury rehabilitation.",
+            }
+        if "conditioning" in name or "interval" in name:
+            return {
+                "sets": _scaled_sets(4, factor), "duration_seconds": 30,
+                "rest_seconds": 45, "intensity": "Repeatable RPE 6-7",
+                "progression": "Increase interval quality or duration gradually, not both at once.",
+                "notes": "Keep efforts repeatable and stop before technique deteriorates.",
+            }
         if "bike" in name or "run-walk" in name:
             return {
                 "duration_seconds": int(600 * factor), "intensity": "Talk test; RPE 3-4",
@@ -159,16 +245,83 @@ def _prescribe(exercise, discipline, goal, beginner, minutes, week, weeks):
     raise ValueError(f"Unsupported discipline: {discipline}")
 
 
-def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1):
+
+def apply_secondary_goal_adjustments(values, exercise, primary_goal, secondary_goals):
+    """Apply small, bounded accessory priorities without overriding the primary goal."""
+    adjusted = dict(values)
+    secondary = {_key(value) for value in (secondary_goals or [])}
+    modality = getattr(exercise, "modality", None)
+
+    compound_patterns = {
+        "squat", "hinge", "horizontal_push", "horizontal_pull",
+        "vertical_push", "vertical_pull",
+    }
+    accessory_patterns = {
+        "elbow_flexion", "elbow_extension", "shoulder_abduction",
+        "hip_abduction", "hip_adduction", "ankle_plantarflexion",
+        "horizontal_adduction",
+    }
+    if "strength" in secondary and _key(primary_goal) not in STRENGTH_GOALS and modality in compound_patterns:
+        adjusted["reps"] = 6
+        adjusted["rest_seconds"] = 150
+        adjusted["intensity"] = "RPE 7-8; 2-3 RIR, strength emphasis"
+        adjusted["notes"] = "Prioridad secundaria de fuerza: conserva técnica y evita repeticiones forzadas."
+    if "muscle_gain" in secondary and _key(primary_goal) not in HYPERTROPHY_GOALS and modality in accessory_patterns:
+        adjusted["sets"] = min(4, (adjusted.get("sets") or 1) + 1)
+        adjusted["reps"] = 10
+        adjusted["rest_seconds"] = 90
+        adjusted["notes"] = "Prioridad secundaria de hipertrofia: volumen accesorio moderado, sin llegar al fallo."
+    return adjusted
+
+
+def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="general_fitness", week=1, split_type=None, secondary_goals=None, endurance_exercise=None):
     beginner = _key(fitness_level) in {"beginner", "principiante", "novice", "novato"}
+    split_type = split_type or resolve_split_type(request, fitness_level, goal)
+    labels = (
+        split_day_labels(split_type, request.days_per_week)
+        if request.discipline in {"strength", "hypertrophy"}
+        else [f"{request.discipline.title()} {day + 1}" for day in range(request.days_per_week)]
+    )
     total_weeks = getattr(request, "weeks", 4)
     selected = list(exercises)
+    secondary = {_key(value) for value in (secondary_goals or [])}
     if not selected:
         raise ValueError("No suitable exercises are available for this discipline and equipment.")
     result = []
     for day in range(request.days_per_week):
         # Rotate the catalogue so each day is not an identical copy.
-        if request.discipline == "cycling":
+        if request.discipline == "hybrid":
+            strength_names = {
+                "Hybrid strength circuit squat",
+                "Hybrid strength circuit row",
+                "Hybrid bodyweight squat",
+                "Hybrid incline push-up",
+            }
+            strength_block = [exercise for exercise in selected if exercise.name in strength_names][:2]
+            aerobic_block = next((exercise for exercise in selected if exercise.name in {"Hybrid aerobic bike", "Hybrid run-walk"}), None)
+            mobility_block = next((exercise for exercise in selected if exercise.name == "Hybrid mobility flow"), None)
+            conditioning_block = next((exercise for exercise in selected if exercise.name == "Hybrid conditioning intervals"), None)
+            day_exercises = strength_block + [
+                exercise for exercise in (aerobic_block, mobility_block, conditioning_block)
+                if exercise is not None
+            ]
+        elif request.discipline == "running":
+            run_names = (
+                ["Easy run", "Easy run", "Long easy run"]
+                if beginner
+                else ["Easy run", "Tempo run", "Long easy run", "Run intervals"]
+            )
+            selected_name = run_names[day % len(run_names)]
+            day_exercises = [
+                exercise
+                for exercise in selected
+                if getattr(exercise, "name", None) == selected_name
+            ]
+            if not day_exercises:
+                day_exercises = selected[:1]
+            elif day_exercises:
+                labels[day] = selected_name
+        elif request.discipline == "cycling":
             names = (
                 ["Cycling aerobic warm-up", "Cycling endurance interval", "Cycling cool-down"]
                 if day % 3 == 0
@@ -184,7 +337,11 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             )
             day_exercises = [exercise for name in names for exercise in selected if exercise.name == name]
         else:
-            rotated = selected[day % len(selected):] + selected[:day % len(selected)]
+            label = labels[day]
+            pool = [exercise for exercise in selected if _exercise_matches_split(exercise, label)]
+            if not pool:
+                pool = selected
+            rotated = pool[day % len(pool):] + pool[:day % len(pool)]
             count = min(len(rotated), 5 if request.discipline in {"strength", "hypertrophy"} else 4)
             day_exercises = rotated[:count]
         prescriptions = []
@@ -193,9 +350,20 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
             values.update(_prescribe(
                 exercise, request.discipline, goal, beginner, session_minutes, week, total_weeks
             ))
+            values = apply_secondary_goal_adjustments(values, exercise, goal, secondary)
             prescriptions.append(Prescription(**values))
+        if request.discipline in {"strength", "hypertrophy"} and secondary & {"endurance", "fat_loss"} and endurance_exercise is not None:
+            prescriptions.append(Prescription(
+                exercise_id=endurance_exercise.id,
+                position=len(prescriptions) + 1,
+                duration_seconds=min(600, max(300, session_minutes * 60 // 6)),
+                rest_seconds=0,
+                intensity="Talk test; easy RPE 3-4",
+                notes="Bloque aeróbico complementario por objetivo secundario. Mantén un ritmo conversacional; no sustituye el trabajo de fuerza ni la planificación nutricional.",
+                progression="Aumenta la duración gradualmente solo si la recuperación sigue estable.",
+            ))
         result.append(WorkoutCreate(
-            name=f"{request.discipline.title()} · week {week} · session {day + 1}",
+            name=f"{labels[day]} · week {week} · session {day + 1}",
             discipline=request.discipline,
             description=f"Week {week} {periodization_week(week, total_weeks, request.discipline, goal)['phase']} session. Review and adjust to current ability.",
             exercises=prescriptions,
@@ -203,20 +371,42 @@ def build_workouts(request, exercises, fitness_level, session_minutes=45, goal="
     return result
 
 
-def build_split(request, workouts):
+def build_split(request, workouts, split_type=None):
     if request.days_per_week not in DAY_PATTERNS:
         raise ValueError("Starter split supports 1–6 training days per week")
+    split_type = split_type or getattr(request, "split_type", "auto")
+    if split_type == "auto":
+        split_type = resolve_split_type(request, "beginner", "general_fitness")
+    labels = (
+        split_day_labels(split_type, request.days_per_week)
+        if request.discipline in {"strength", "hypertrophy"}
+        else [
+            workout.name.split(" · ", 1)[0]
+            for workout in workouts
+        ]
+    )
+    split_titles = {"full_body": "Full Body", "upper_lower": "Upper/Lower", "ppl": "Push/Pull/Legs", "arnold": "Arnold Split", "bro_split": "Bro Split"}
+    split_name = (
+        f"{split_titles[split_type]} · {request.days_per_week} días"
+        if request.discipline in {"strength", "hypertrophy"}
+        else f"{request.discipline.title()} · {request.days_per_week} días"
+    )
     return SplitCreate(
-        name=f"{request.discipline.title()} {request.days_per_week} days",
+        name=split_name,
+        description=(
+            f"Distribución {split_titles[split_type]}: {', '.join(labels)}. "
+            "La selección de ejercicios y las prescripciones se ajustan según objetivo, nivel, equipo, "
+            "frecuencia y duración de sesión. Revisa el volumen antes de ejecutar el plan."
+        ),
         cycle_days=7,
         days=[
-            SplitDayCreate(day=d, workout_id=w.id)
-            for d, w in zip(DAY_PATTERNS[request.days_per_week], workouts)
+            SplitDayCreate(day=d, workout_id=w.id, label=label)
+            for d, w, label in zip(DAY_PATTERNS[request.days_per_week], workouts, labels)
         ],
     )
 
 
-def build_plan(request, split, goal, weekly_workouts=None):
+def build_plan(request, split, goal, weekly_workouts=None, secondary_goals=None):
     weekly_workouts = weekly_workouts or [None] * request.weeks
     schedule = []
     for week in range(1, request.weeks + 1):
@@ -234,6 +424,9 @@ def build_plan(request, split, goal, weekly_workouts=None):
         "RPE/talk-test based unless personal test data exists; this is a starter template, "
         "not a competition plan or clinical prescription."
     )
+    secondary = sorted({_key(value) for value in (secondary_goals or [])})
+    if secondary:
+        description += f" Secondary priorities: {', '.join(secondary)}. These are supplementary to the primary goal."
     return TrainingPlanCreate(
         name=f"{request.weeks}-week {request.discipline} periodized starter",
         description=description, weeks=request.weeks, goal=goal,

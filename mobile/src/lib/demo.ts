@@ -41,6 +41,104 @@ let weights: Weight[];
 let logs: WorkoutLog[];
 let target: Macros;
 let counter = 50;
+
+const DEMO_MODALITIES: Record<string, string> = {
+  "Sentadilla corporal": "squat",
+  "Flexión inclinada": "horizontal_push",
+  "Puente de glúteos": "hip_extension",
+  "Bird dog": "trunk_extension",
+  "Remo invertido": "horizontal_pull",
+  "Curl isométrico de bíceps": "elbow_flexion",
+  "Flexión pica": "vertical_push",
+  "Fondos en banco": "elbow_extension",
+  "Elevación lateral tumbado": "shoulder_abduction",
+  "Curl femoral deslizante": "knee_flexion",
+  "Leg press": "squat",
+  "Chest press machine": "horizontal_push",
+  "Seated leg curl": "knee_flexion",
+  "Leg extension": "knee_extension",
+  "Pec deck": "horizontal_adduction",
+  "Shoulder press machine": "vertical_push",
+  "Seated row machine": "horizontal_pull",
+  "Assisted pull-up machine": "vertical_pull",
+  "Cable triceps pushdown": "elbow_extension",
+  "Cable biceps curl": "elbow_flexion",
+  "Cable face pull": "horizontal_pull",
+  "Hip abduction machine": "hip_abduction",
+  "Hip adduction machine": "hip_adduction",
+  "Calf raise machine": "ankle_plantarflexion",
+  "Back extension machine": "trunk_extension",
+};
+
+const DEMO_SPLIT_GROUPS: Record<string, Set<string>> = {
+  push: new Set([
+    "horizontal_push",
+    "vertical_push",
+    "horizontal_adduction",
+    "elbow_extension",
+    "shoulder_abduction",
+  ]),
+  pull: new Set(["horizontal_pull", "vertical_pull", "elbow_flexion"]),
+  legs: new Set([
+    "squat",
+    "hinge",
+    "unilateral_squat",
+    "knee_flexion",
+    "knee_extension",
+    "hip_extension",
+    "ankle_plantarflexion",
+    "hip_abduction",
+    "hip_adduction",
+    "trunk_extension",
+  ]),
+  upper: new Set([
+    "horizontal_push",
+    "vertical_push",
+    "horizontal_adduction",
+    "horizontal_pull",
+    "vertical_pull",
+    "elbow_flexion",
+    "elbow_extension",
+    "shoulder_abduction",
+  ]),
+  lower: new Set([
+    "squat",
+    "hinge",
+    "unilateral_squat",
+    "knee_flexion",
+    "knee_extension",
+    "hip_extension",
+    "ankle_plantarflexion",
+    "hip_abduction",
+    "hip_adduction",
+    "trunk_extension",
+  ]),
+  chest: new Set(["horizontal_push", "horizontal_adduction"]),
+  back: new Set(["horizontal_pull", "vertical_pull"]),
+  shoulders: new Set(["vertical_push", "shoulder_abduction"]),
+  arms: new Set(["elbow_flexion", "elbow_extension"]),
+  "chest & back": new Set([
+    "horizontal_push",
+    "horizontal_adduction",
+    "horizontal_pull",
+    "vertical_pull",
+  ]),
+  "shoulders & arms": new Set([
+    "vertical_push",
+    "shoulder_abduction",
+    "elbow_flexion",
+    "elbow_extension",
+  ]),
+};
+
+function demoExerciseMatchesSplit(exercise: Exercise, label: string) {
+  if (label.toLowerCase() === "full body") return true;
+  return (
+    DEMO_SPLIT_GROUPS[label.toLowerCase()]?.has(exercise.modality || "") ??
+    false
+  );
+}
+
 export function resetDemo() {
   counter = 50;
   profile = {
@@ -52,6 +150,7 @@ export function resetDemo() {
     weight_kg: 75,
     fitness_level: "beginner",
     goal: "general_fitness",
+    secondary_goals: [],
     days_per_week: 3,
     session_minutes: 45,
     available_equipment: ["bodyweight"],
@@ -68,16 +167,67 @@ export function resetDemo() {
     exercise_type: "movement",
     equipment: "bodyweight",
     difficulty: "beginner",
-    modality: null,
+    modality: DEMO_MODALITIES[name] || null,
     instructions:
       "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
     muscle_groups: [],
   }));
+  const gymMachineNames = [
+    "Leg press",
+    "Chest press machine",
+    "Seated leg curl",
+    "Leg extension",
+    "Pec deck",
+    "Shoulder press machine",
+    "Seated row machine",
+    "Assisted pull-up machine",
+    "Cable triceps pushdown",
+    "Cable biceps curl",
+    "Cable face pull",
+    "Hip abduction machine",
+    "Hip adduction machine",
+    "Calf raise machine",
+    "Back extension machine",
+  ];
+  exercises.push(
+    ...gymMachineNames.map((name, index) => ({
+      ...meta(index + 5, name),
+      discipline: "strength",
+      exercise_type: "resistance",
+      equipment: name.startsWith("Cable") ? "cable" : "machine",
+      difficulty: "beginner",
+      modality: DEMO_MODALITIES[name] || null,
+      instructions:
+        "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
+      muscle_groups: [],
+    })),
+  );
+  const bodyweightExtras = [
+    "Remo invertido",
+    "Curl isométrico de bíceps",
+    "Flexión pica",
+    "Fondos en banco",
+    "Elevación lateral tumbado",
+    "Curl femoral deslizante",
+  ];
+  exercises.push(
+    ...bodyweightExtras.map((name, index) => ({
+      ...meta(index + 20, name),
+      discipline: "strength",
+      exercise_type: "movement",
+      equipment: "bodyweight",
+      difficulty: "beginner",
+      modality: DEMO_MODALITIES[name] || null,
+      instructions:
+        "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
+      muscle_groups: [],
+    })),
+  );
   workouts = [
     {
       ...meta(1, "Full Body · Base"),
       discipline: "strength",
-      exercises: exercises.map((e, i) => ({
+      exercises: exercises.slice(0, 4).map((e, i) => ({
         exercise_id: e.id,
         position: i + 1,
         sets: 2,
@@ -308,18 +458,147 @@ export async function demoRequest(
   if (path === "/splits") return [];
   if (path === "/recommendations/training-plan") {
     const weeks = Number(body.weeks || 4),
-      days = Number(body.days_per_week || profile.days_per_week);
-    if (profile.preferred_discipline === "strength" && days > 3)
+      days = Number(body.days_per_week || profile.days_per_week),
+      level = profile.fitness_level.toLowerCase(),
+      experienced = [
+        "intermediate",
+        "intermedio",
+        "advanced",
+        "avanzado",
+        "expert",
+        "experto",
+      ].includes(level);
+    if (!["strength", "hypertrophy"].includes(profile.preferred_discipline))
       throw new Error(
-        "La plantilla inicial de fuerza admite hasta 3 días por semana.",
+        "La demostración incluye una plantilla de fuerza. Las demás disciplinas se generan con una cuenta conectada al backend.",
       );
-    if (profile.preferred_discipline !== "strength")
+    if (days > 4 && !experienced)
       throw new Error(
-        "La demostración incluye la plantilla de fuerza. Las otras disciplinas se generan al conectar el backend.",
+        "Con nivel principiante, empieza con un máximo de cuatro sesiones de fuerza.",
       );
-    const pattern = [[], [1], [1, 4], [1, 3, 5]][days]!;
+    let splitType = String(body.split_type || "auto");
+    if (splitType === "auto") {
+      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(
+        level,
+      );
+      const hypertrophyGoal = [
+        "muscle_gain",
+        "hypertrophy",
+        "ganancia_muscular",
+        "hipertrofia",
+      ].includes(profile.goal);
+
+      if (days <= 3) {
+        splitType = "full_body";
+      } else if (days === 4) {
+        splitType = "upper_lower";
+      } else if (days === 5) {
+        splitType = advanced && hypertrophyGoal ? "bro_split" : "upper_lower";
+      } else {
+        splitType = advanced && hypertrophyGoal ? "arnold" : "ppl";
+      }
+    }
+    const allowed: Record<string, number[]> = {
+      full_body: [1, 2, 3],
+      upper_lower: [4, 5],
+      ppl: [3, 6],
+      arnold: [6],
+      bro_split: [5],
+    };
+    if (!allowed[splitType] || !allowed[splitType]!.includes(days))
+      throw new Error(
+        "La distribución elegida no es compatible con tus días de entrenamiento.",
+      );
+    if (["arnold", "bro_split"].includes(splitType) && !experienced)
+      throw new Error(
+        "Arnold y Bro Split requieren experiencia intermedia o avanzada.",
+      );
+    if (splitType === "ppl" && days === 6 && !experienced)
+      throw new Error(
+        "PPL de seis días requiere experiencia intermedia o avanzada.",
+      );
+    const labelsBySplit: Record<string, string[]> = {
+      full_body: Array(days).fill("Full Body"),
+      upper_lower:
+        days === 5
+          ? ["Upper", "Lower", "Upper", "Lower", "Full Body"]
+          : ["Upper", "Lower", "Upper", "Lower"],
+      ppl:
+        days === 3
+          ? ["Push", "Pull", "Legs"]
+          : ["Push", "Pull", "Legs", "Push", "Pull", "Legs"],
+      arnold: [
+        "Chest & Back",
+        "Shoulders & Arms",
+        "Legs",
+        "Chest & Back",
+        "Shoulders & Arms",
+        "Legs",
+      ],
+      bro_split: ["Chest", "Back", "Shoulders", "Legs", "Arms"],
+    };
+    const patternByDays: Record<number, number[]> = {
+      1: [1],
+      2: [1, 4],
+      3: [1, 3, 5],
+      4: [1, 2, 4, 6],
+      5: [1, 2, 3, 5, 6],
+      6: [1, 2, 3, 4, 5, 6],
+    };
+    const labels = labelsBySplit[splitType]!;
+    const gymOnly = profile.available_equipment.includes("gym_only");
+    const pool = exercises.filter((exercise) =>
+      gymOnly
+        ? [
+            "machine",
+            "cable",
+            "dumbbell",
+            "barbell",
+            "kettlebell",
+            "resistance_band",
+          ].includes(exercise.equipment || "")
+        : exercise.equipment === "bodyweight",
+    );
+    if (!pool.length)
+      throw new Error(
+        "No hay ejercicios disponibles para el equipo seleccionado.",
+      );
+    const dayWorkoutIds = labels.map((label, dayIndex) => {
+      const matching = pool.filter((exercise) =>
+        demoExerciseMatchesSplit(exercise, label),
+      );
+      if (!matching.length)
+        throw new Error(
+          `El catálogo de demostración no tiene ejercicios para el patrón ${label}. Prueba con otra distribución o conecta tu cuenta.`,
+        );
+      const offset = dayIndex % matching.length;
+      const rotated = matching.slice(offset).concat(matching.slice(0, offset));
+      const workout: Workout = {
+        ...meta(
+          ++counter,
+          gymOnly && dayIndex === 0
+            ? "Fuerza · Solo gimnasio"
+            : `${label} · Sesión`,
+        ),
+        owner_id: 1,
+        source: "USER",
+        visibility: "private",
+        discipline: profile.preferred_discipline,
+        exercises: rotated
+          .slice(0, Math.min(5, rotated.length))
+          .map((exercise, index) => ({
+            exercise_id: exercise.id,
+            position: index + 1,
+            sets: 2,
+            reps: 10,
+            rest_seconds: 90,
+          })),
+      };
+      workouts.push(workout);
+      return workout.id;
+    });
     const p = {
-      ...meta(++counter, "Plan inicial · Mi versión"),
+      ...meta(++counter, `Plan inicial · ${splitType.replace("_", " ")}`),
       source: "USER",
       owner_id: 1,
       visibility: "private",
@@ -329,8 +608,8 @@ export async function demoRequest(
       schedule: Array.from({ length: weeks }, (_, i) =>
         Array.from({ length: days }, (_, d) => ({
           week: i + 1,
-          day: pattern[d]!,
-          workout_id: 1,
+          day: patternByDays[days]![d]!,
+          workout_id: dayWorkoutIds[d]!,
           phase: "base",
         })),
       ).flat(),
