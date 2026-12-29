@@ -69,6 +69,8 @@ jobs:
       - run: npm ci
       - name: Report dependency advisories
         run: npm audit --json || true
+      - name: Fail on high or critical dependency vulnerabilities
+        run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
       - run: npm run format:check
