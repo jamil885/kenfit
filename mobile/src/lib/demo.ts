@@ -476,12 +476,9 @@ export async function demoRequest(
       );
     let splitType = String(body.split_type || "auto");
     if (splitType === "auto") {
-      const advanced = [
-        "advanced",
-        "avanzado",
-        "expert",
-        "experto",
-      ].includes(level);
+      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(
+        level,
+      );
       const hypertrophyGoal = [
         "muscle_gain",
         "hypertrophy",
@@ -573,9 +570,7 @@ export async function demoRequest(
           `El catálogo de demostración no tiene ejercicios para el patrón ${label}. Prueba con otra distribución o conecta tu cuenta.`,
         );
       const offset = dayIndex % matching.length;
-      const rotated = matching
-        .slice(offset)
-        .concat(matching.slice(0, offset));
+      const rotated = matching.slice(offset).concat(matching.slice(0, offset));
       const workout: Workout = {
         ...meta(
           ++counter,
