@@ -89,7 +89,9 @@ export function WorkoutScreen({
   useEffect(() => {
     if (!expiredTimers.length) return;
     const labels = expiredTimers.map((timer) =>
-      timer === "rest" ? "El descanso terminó." : "El tiempo de la actividad terminó.",
+      timer === "rest"
+        ? "El descanso terminó."
+        : "El tiempo de la actividad terminó.",
     );
     Alert.alert("Temporizador finalizado", labels.join("\\n"), [
       { text: "Entendido", onPress: clearExpiredTimers },
