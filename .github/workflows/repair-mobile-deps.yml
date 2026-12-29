@@ -1,7 +1,7 @@
 name: Repair mobile dependencies
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [fix/kenfit-user-feedback-training-ux]
     paths:
       - mobile/package.json
       - mobile/package-lock.json
