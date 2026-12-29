@@ -97,5 +97,19 @@ test("demo Bro Split separates chest, back, shoulders, legs and arms", async () 
       "Arms · Sesión",
     ],
   );
-  for (const day of days) assert.ok(day.modalities.length > 0);
+  const broPatterns = [
+    pushPatterns,
+    ["horizontal_pull", "vertical_pull"],
+    ["vertical_push", "shoulder_abduction"],
+    legPatterns,
+    ["elbow_flexion", "elbow_extension"],
+  ];
+  days.forEach((day, index) => {
+    assert.ok(day.modalities.length > 0);
+    assert.ok(
+      day.modalities.every((value) =>
+        broPatterns[index]!.includes(value || ""),
+      ),
+    );
+  });
 });
