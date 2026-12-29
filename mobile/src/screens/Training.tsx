@@ -49,8 +49,6 @@ export function TrainingScreen() {
     "avanzado",
     "expert",
     "experto",
-    "novice",
-    "novato",
   ].includes(level);
   const splitChoices: { value: SplitChoice; label: string }[] = [
     { value: "auto", label: "Automático" },
