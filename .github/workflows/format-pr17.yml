@@ -1,0 +1,30 @@
+name: Temporary PR formatting helper
+on:
+  push:
+    branches:
+      - fix/kenfit-user-feedback-training-ux
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+        working-directory: mobile
+      - name: Format changed files and print encoded content
+        working-directory: mobile
+        run: |
+          npx prettier --write src/hooks/useWorkoutTimers.ts src/lib/demo.ts src/screens/Training.tsx src/screens/Workout.tsx
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for name in ["src/hooks/useWorkoutTimers.ts", "src/lib/demo.ts", "src/screens/Training.tsx", "src/screens/Workout.tsx"]:
+              data = Path(name).read_bytes()
+              print("FORMATTED_FILE:" + name + ":" + base64.b64encode(data).decode())
+          PY
