@@ -33,7 +33,14 @@ EQUIPMENT_ALIASES = {
     "machine": {"machine", "gym_machine", "selectorized_machine"},
     "cable": {"cable", "cable_machine", "pulley"},
     "dumbbell": {"dumbbell", "dumbbells", "mancuerna", "mancuernas"},
-    "resistance_band": {"resistance_band", "resistance_bands", "band", "bands", "elastic_band", "bandas_elasticas"},
+    "resistance_band": {
+        "resistance_band",
+        "resistance_bands",
+        "band",
+        "bands",
+        "elastic_band",
+        "bandas_elasticas",
+    },
 }
 
 
