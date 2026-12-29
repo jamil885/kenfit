@@ -74,7 +74,9 @@ const legPatterns = [
   "trunk_extension",
 ];
 
-test("demo PPL sessions contain only their split movement patterns", async () => {
+test(
+  "demo PPL sessions contain only their split movement patterns",
+  async () => {
   const days = await generateDemoSplit("ppl", 3);
   assert.deepEqual(
     days.map((day) => day.name),
@@ -89,9 +91,12 @@ test("demo PPL sessions contain only their split movement patterns", async () =>
   assert.ok(
     days[2]!.modalities.every((value) => legPatterns.includes(value || "")),
   );
-});
+  },
+);
 
-test("demo Bro Split separates chest, back, shoulders, legs and arms", async () => {
+test(
+  "demo Bro Split separates chest, back, shoulders, legs and arms",
+  async () => {
   const days = await generateDemoSplit("bro_split", 5);
   assert.deepEqual(
     days.map((day) => day.name),
@@ -104,4 +109,5 @@ test("demo Bro Split separates chest, back, shoulders, legs and arms", async () 
     ],
   );
   for (const day of days) assert.ok(day.modalities.length > 0);
-});
+  },
+);
