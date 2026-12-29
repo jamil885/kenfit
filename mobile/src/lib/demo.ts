@@ -476,8 +476,18 @@ export async function demoRequest(
       );
     let splitType = String(body.split_type || "auto");
     if (splitType === "auto") {
-      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(level);
-      const hypertrophyGoal = ["muscle_gain", "hypertrophy", "ganancia_muscular", "hipertrofia"].includes(profile.goal);
+      const advanced = [
+        "advanced",
+        "avanzado",
+        "expert",
+        "experto",
+      ].includes(level);
+      const hypertrophyGoal = [
+        "muscle_gain",
+        "hypertrophy",
+        "ganancia_muscular",
+        "hipertrofia",
+      ].includes(profile.goal);
       splitType =
         days <= 3
           ? "full_body"
