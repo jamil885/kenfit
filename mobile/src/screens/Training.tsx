@@ -128,6 +128,20 @@ export function TrainingScreen() {
 
   const splitExplanation = () => {
     const discipline = profile?.preferred_discipline || "";
+    if (selectedSplit !== "auto") {
+      const descriptions: Record<Exclude<SplitChoice, "auto">, string> = {
+        full_body: "Full Body: cada sesión trabaja varios patrones y grupos musculares. Es la opción más práctica con una frecuencia de uno a tres días.",
+        upper_lower: trainingDays === 5
+          ? "Upper/Lower + Full Body: alterna tren superior e inferior y añade una quinta sesión global con volumen controlado."
+          : "Upper/Lower: alterna sesiones de tren superior e inferior para distribuir el volumen semanal.",
+        ppl: trainingDays === 3
+          ? "PPL: organiza tus tres sesiones en empuje, tracción y piernas. Cada bloque aparece una vez por semana."
+          : "PPL: seis sesiones en ciclo de empuje, tracción y piernas. Requiere experiencia y recuperación suficientes.",
+        arnold: "Arnold Split: pecho/espalda, hombros/brazos y piernas, repetidos dos veces por semana. Se limita a perfiles con experiencia.",
+        bro_split: "Bro Split: cinco sesiones con un énfasis muscular distinto por día. Requiere experiencia y control del volumen.",
+      };
+      return descriptions[selectedSplit];
+    }
     if (discipline === "strength" || discipline === "hypertrophy") {
       const days = Number(profile?.days_per_week || 3);
       const level = (profile?.fitness_level || "beginner").toLowerCase();
@@ -213,13 +227,12 @@ export function TrainingScreen() {
           <Text style={styles.caption}>
             Selección manual: {splitChoices.find((option) => option.value === selectedSplit)?.label}. El generador validará que sea compatible con tu perfil.
           </Text>
-        )
+        )}
         <Text style={styles.caption}>{secondaryGoalExplanation()}</Text>
         <Notice>
-          En fuerza e hipertrofia, el generador elige la distribución por
-          frecuencia, experiencia y objetivo. Arnold y Bro Split se reservan
-          para perfiles intermedios/avanzados; revisa siempre el volumen y la
-          recuperación.
+          En automático, KenFit selecciona la distribución por frecuencia,
+          experiencia y objetivo. Si eliges un split manual, se valida contra
+          tus días disponibles y nivel de experiencia.
         </Notice>
       </Card>
       <Card>
