@@ -488,18 +488,16 @@ export async function demoRequest(
         "ganancia_muscular",
         "hipertrofia",
       ].includes(profile.goal);
-      splitType =
-        days <= 3
-          ? "full_body"
-          : days === 4
-            ? "upper_lower"
-            : days === 5
-              ? advanced && hypertrophyGoal
-                ? "bro_split"
-                : "upper_lower"
-              : advanced && hypertrophyGoal
-                ? "arnold"
-                : "ppl";
+
+      if (days <= 3) {
+        splitType = "full_body";
+      } else if (days === 4) {
+        splitType = "upper_lower";
+      } else if (days === 5) {
+        splitType = advanced && hypertrophyGoal ? "bro_split" : "upper_lower";
+      } else {
+        splitType = advanced && hypertrophyGoal ? "arnold" : "ppl";
+      }
     }
     const allowed: Record<string, number[]> = {
       full_body: [1, 2, 3],
