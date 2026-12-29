@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
@@ -17,6 +17,8 @@ export function useWorkoutTimers(workoutId: number) {
     null,
   );
   const [hydrated, setHydrated] = useState(false);
+  const [expiredTimers, setExpiredTimers] = useState<Array<"rest" | "exercise">>([]);
+  const clearExpiredTimers = useCallback(() => setExpiredTimers([]), []);
 
   useEffect(() => {
     let active = true;
@@ -75,10 +77,16 @@ export function useWorkoutTimers(workoutId: number) {
       if (state !== "active") return;
       const now = Date.now();
       setClock(now);
-      if (restUntil !== null && now >= restUntil) setRestUntil(null);
+      const expired: Array<"rest" | "exercise"> = [];
+      if (restUntil !== null && now >= restUntil) {
+        setRestUntil(null);
+        expired.push("rest");
+      }
       if (exerciseTimerUntil !== null && now >= exerciseTimerUntil) {
         setExerciseTimerUntil(null);
+        expired.push("exercise");
       }
+      if (expired.length) setExpiredTimers((current) => [...new Set([...current, ...expired])]);
     });
     return () => subscription.remove();
   }, [restUntil, exerciseTimerUntil]);
@@ -90,10 +98,16 @@ export function useWorkoutTimers(workoutId: number) {
     const timer = setInterval(() => {
       const now = Date.now();
       setClock(now);
-      if (restUntil !== null && now >= restUntil) setRestUntil(null);
+      const expired: Array<"rest" | "exercise"> = [];
+      if (restUntil !== null && now >= restUntil) {
+        setRestUntil(null);
+        expired.push("rest");
+      }
       if (exerciseTimerUntil !== null && now >= exerciseTimerUntil) {
         setExerciseTimerUntil(null);
+        expired.push("exercise");
       }
+      if (expired.length) setExpiredTimers((current) => [...new Set([...current, ...expired])]);
     }, 250);
     return () => clearInterval(timer);
   }, [start, restUntil, exerciseTimerUntil]);
@@ -107,5 +121,7 @@ export function useWorkoutTimers(workoutId: number) {
     setRestUntil,
     exerciseTimerUntil,
     setExerciseTimerUntil,
+    expiredTimers,
+    clearExpiredTimers,
   };
 }

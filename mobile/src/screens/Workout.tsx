@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, View, Pressable } from "react-native";
+import { Alert, Text, View, Pressable } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -83,7 +83,18 @@ export function WorkoutScreen({
     setRestUntil,
     exerciseTimerUntil,
     setExerciseTimerUntil,
+    expiredTimers,
+    clearExpiredTimers,
   } = useWorkoutTimers(route.params.workoutId);
+  useEffect(() => {
+    if (!expiredTimers.length) return;
+    const labels = expiredTimers.map((timer) =>
+      timer === "rest" ? "El descanso terminó." : "El tiempo de la actividad terminó.",
+    );
+    Alert.alert("Temporizador finalizado", labels.join("\\n"), [
+      { text: "Entendido", onPress: clearExpiredTimers },
+    ]);
+  }, [expiredTimers, clearExpiredTimers]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
     [saved, setSaved] = useState<WorkoutLog | null>(null);
