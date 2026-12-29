@@ -73,9 +73,5 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
-      - name: Temporary formatter diagnostic
-        run: |
-          npx prettier --write src/lib/demo.ts tests/demo-split.test.ts
-          git diff -- src/lib/demo.ts tests/demo-split.test.ts
       - run: npm run format:check
       - run: npm run export:web
