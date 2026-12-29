@@ -46,4 +46,7 @@ def test_intermediate_five_day_upper_lower_remains_available():
         days_per_week=5,
         split_type="upper_lower",
     )
-    assert resolve_split_type(request, "intermediate", "general_fitness") == "upper_lower"
+    assert (
+        resolve_split_type(request, "intermediate", "general_fitness")
+        == "upper_lower"
+    )
