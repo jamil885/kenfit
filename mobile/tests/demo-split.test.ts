@@ -30,9 +30,7 @@ async function generateDemoSplit(split_type: string, days_per_week: number) {
   })) as DemoPlan;
   const workouts = (await demoRequest("/workouts", "GET")) as DemoWorkout[];
   const exercises = (await demoRequest("/exercises", "GET")) as DemoExercise[];
-  const workoutById = new Map(
-    workouts.map((workout) => [workout.id, workout]),
-  );
+  const workoutById = new Map(workouts.map((workout) => [workout.id, workout]));
   const exerciseById = new Map(
     exercises.map((exercise) => [exercise.id, exercise]),
   );
@@ -56,11 +54,7 @@ const pushPatterns = [
   "elbow_extension",
   "shoulder_abduction",
 ];
-const pullPatterns = [
-  "horizontal_pull",
-  "vertical_pull",
-  "elbow_flexion",
-];
+const pullPatterns = ["horizontal_pull", "vertical_pull", "elbow_flexion"];
 const legPatterns = [
   "squat",
   "hinge",
@@ -74,30 +68,37 @@ const legPatterns = [
   "trunk_extension",
 ];
 
-test(
-  "demo PPL sessions contain only their split movement patterns",
-  async () => {
-    const days = await generateDemoSplit("ppl", 3);
-    assert.deepEqual(
-      days.map((day) => day.name),
-      ["Push · Sesión", "Pull · Sesión", "Legs · Sesión"],
-    );
-    assert.ok(
-      days[0]!.modalities.every((value) => pushPatterns.includes(value || "")),
-    );
-    assert.ok(
-      days[1]!.modalities.every((value) => pullPatterns.includes(value || "")),
-    );
-    assert.ok(
-      days[2]!.modalities.every((value) => legPatterns.includes(value || "")),
-    );
-  },
-);
+test("demo PPL sessions contain only their split movement patterns", async () => {
+  const days = await generateDemoSplit("ppl", 3);
+  assert.deepEqual(
+    days.map((day) => day.name),
+    ["Push · Sesión", "Pull · Sesión", "Legs · Sesión"],
+  );
+  assert.ok(
+    days[0]!.modalities.every((value) => pushPatterns.includes(value || "")),
+  );
+  assert.ok(
+    days[1]!.modalities.every((value) => pullPatterns.includes(value || "")),
+  );
+  assert.ok(
+    days[2]!.modalities.every((value) => legPatterns.includes(value || "")),
+  );
+});
 
-test(
-  "demo Bro Split separates chest, back, shoulders, legs and arms",
-  async () => {
-    const days = await generateDemoSplit("bro_split", 5);
+test("demo Bro Split separates chest, back, shoulders, legs and arms", async () => {
+  const days = await generateDemoSplit("bro_split", 5);
+  assert.deepEqual(
+    days.map((day) => day.name),
+    [
+      "Chest · Sesión",
+      "Back · Sesión",
+      "Shoulders · Sesión",
+      "Legs · Sesión",
+      "Arms · Sesión",
+    ],
+  );
+  for (const day of days) assert.ok(day.modalities.length > 0);
+});
     assert.deepEqual(
       days.map((day) => day.name),
       [
