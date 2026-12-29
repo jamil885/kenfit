@@ -50,13 +50,14 @@ export function TrainingScreen() {
     "expert",
     "experto",
   ].includes(level);
+  const upperLowerAvailable =
+    trainingDays === 4 || (trainingDays === 5 && experienced);
   const splitChoices: { value: SplitChoice; label: string }[] = [
     { value: "auto", label: "Automático" },
     ...(trainingDays <= 3
       ? [{ value: "full_body" as const, label: "Full Body" }]
       : []),
-    ...([4, 5].includes(trainingDays) &&
-    (trainingDays <= 4 || experienced)
+    ...(upperLowerAvailable
       ? [{ value: "upper_lower" as const, label: "Upper/Lower" }]
       : []),
     ...([3, 6].includes(trainingDays) && experienced
