@@ -29,26 +29,50 @@ import type {
   LifeStage,
   LifeStageGuidance,
 } from "../types";
-type SplitChoice = "auto" | "full_body" | "upper_lower" | "ppl" | "arnold" | "bro_split";
+type SplitChoice =
+  "auto" | "full_body" | "upper_lower" | "ppl" | "arnold" | "bro_split";
 
 export function TrainingScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>(),
     cache = useQueryClient();
   const { profile } = useSession();
   const [splitChoice, setSplitChoice] = useState<SplitChoice>("auto");
-  const strengthDiscipline = ["strength", "hypertrophy"].includes(profile?.preferred_discipline || "");
+  const strengthDiscipline = ["strength", "hypertrophy"].includes(
+    profile?.preferred_discipline || "",
+  );
   const trainingDays = profile?.days_per_week || 3;
   const level = (profile?.fitness_level || "beginner").toLowerCase();
-  const experienced = ["intermediate", "intermedio", "advanced", "avanzado", "expert", "experto"].includes(level);
+  const experienced = [
+    "intermediate",
+    "intermedio",
+    "advanced",
+    "avanzado",
+    "expert",
+    "experto",
+  ].includes(level);
   const splitChoices: { value: SplitChoice; label: string }[] = [
     { value: "auto", label: "Automático" },
-    ...(trainingDays <= 3 ? [{ value: "full_body" as const, label: "Full Body" }] : []),
-    ...([4, 5].includes(trainingDays) ? [{ value: "upper_lower" as const, label: "Upper/Lower" }] : []),
-    ...([3, 6].includes(trainingDays) && experienced ? [{ value: "ppl" as const, label: "PPL" }] : []),
-    ...(trainingDays === 6 && experienced ? [{ value: "arnold" as const, label: "Arnold" }] : []),
-    ...(trainingDays === 5 && experienced ? [{ value: "bro_split" as const, label: "Bro Split" }] : []),
+    ...(trainingDays <= 3
+      ? [{ value: "full_body" as const, label: "Full Body" }]
+      : []),
+    ...([4, 5].includes(trainingDays)
+      ? [{ value: "upper_lower" as const, label: "Upper/Lower" }]
+      : []),
+    ...([3, 6].includes(trainingDays) && experienced
+      ? [{ value: "ppl" as const, label: "PPL" }]
+      : []),
+    ...(trainingDays === 6 && experienced
+      ? [{ value: "arnold" as const, label: "Arnold" }]
+      : []),
+    ...(trainingDays === 5 && experienced
+      ? [{ value: "bro_split" as const, label: "Bro Split" }]
+      : []),
   ];
-  const selectedSplit: SplitChoice = splitChoices.some((option) => option.value === splitChoice) ? splitChoice : "auto";
+  const selectedSplit: SplitChoice = splitChoices.some(
+    (option) => option.value === splitChoice,
+  )
+    ? splitChoice
+    : "auto";
   const isFemaleProfile = ["female", "femenino", "mujer", "woman"].includes(
     profile?.gender?.trim().toLowerCase() || "",
   );
@@ -90,7 +114,10 @@ export function TrainingScreen() {
     try {
       const plan = await request<Plan>("/recommendations/training-plan", {
         method: "POST",
-        body: { weeks: 4, split_type: strengthDiscipline ? selectedSplit : "auto" },
+        body: {
+          weeks: 4,
+          split_type: strengthDiscipline ? selectedSplit : "auto",
+        },
       });
       await cache.invalidateQueries({ queryKey: ["plans"] });
       await cache.invalidateQueries({ queryKey: ["workouts"] });
@@ -130,15 +157,20 @@ export function TrainingScreen() {
     const discipline = profile?.preferred_discipline || "";
     if (selectedSplit !== "auto") {
       const descriptions: Record<Exclude<SplitChoice, "auto">, string> = {
-        full_body: "Full Body: cada sesión trabaja varios patrones y grupos musculares. Es la opción más práctica con una frecuencia de uno a tres días.",
-        upper_lower: trainingDays === 5
-          ? "Upper/Lower + Full Body: alterna tren superior e inferior y añade una quinta sesión global con volumen controlado."
-          : "Upper/Lower: alterna sesiones de tren superior e inferior para distribuir el volumen semanal.",
-        ppl: trainingDays === 3
-          ? "PPL: organiza tus tres sesiones en empuje, tracción y piernas. Cada bloque aparece una vez por semana."
-          : "PPL: seis sesiones en ciclo de empuje, tracción y piernas. Requiere experiencia y recuperación suficientes.",
-        arnold: "Arnold Split: pecho/espalda, hombros/brazos y piernas, repetidos dos veces por semana. Se limita a perfiles con experiencia.",
-        bro_split: "Bro Split: cinco sesiones con un énfasis muscular distinto por día. Requiere experiencia y control del volumen.",
+        full_body:
+          "Full Body: cada sesión trabaja varios patrones y grupos musculares. Es la opción más práctica con una frecuencia de uno a tres días.",
+        upper_lower:
+          trainingDays === 5
+            ? "Upper/Lower + Full Body: alterna tren superior e inferior y añade una quinta sesión global con volumen controlado."
+            : "Upper/Lower: alterna sesiones de tren superior e inferior para distribuir el volumen semanal.",
+        ppl:
+          trainingDays === 3
+            ? "PPL: organiza tus tres sesiones en empuje, tracción y piernas. Cada bloque aparece una vez por semana."
+            : "PPL: seis sesiones en ciclo de empuje, tracción y piernas. Requiere experiencia y recuperación suficientes.",
+        arnold:
+          "Arnold Split: pecho/espalda, hombros/brazos y piernas, repetidos dos veces por semana. Se limita a perfiles con experiencia.",
+        bro_split:
+          "Bro Split: cinco sesiones con un énfasis muscular distinto por día. Requiere experiencia y control del volumen.",
       };
       return descriptions[selectedSplit];
     }
@@ -225,7 +257,12 @@ export function TrainingScreen() {
         <Text style={styles.body}>{splitExplanation()}</Text>
         {strengthDiscipline && selectedSplit !== "auto" && (
           <Text style={styles.caption}>
-            Selección manual: {splitChoices.find((option) => option.value === selectedSplit)?.label}. El generador validará que sea compatible con tu perfil.
+            Selección manual:{" "}
+            {
+              splitChoices.find((option) => option.value === selectedSplit)
+                ?.label
+            }
+            . El generador validará que sea compatible con tu perfil.
           </Text>
         )}
         <Text style={styles.caption}>{secondaryGoalExplanation()}</Text>
