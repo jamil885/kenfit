@@ -17,7 +17,9 @@ export function useWorkoutTimers(workoutId: number) {
     null,
   );
   const [hydrated, setHydrated] = useState(false);
-  const [expiredTimers, setExpiredTimers] = useState<Array<"rest" | "exercise">>([]);
+  const [expiredTimers, setExpiredTimers] = useState<
+    Array<"rest" | "exercise">
+  >([]);
   const clearExpiredTimers = useCallback(() => setExpiredTimers([]), []);
 
   useEffect(() => {
@@ -86,7 +88,8 @@ export function useWorkoutTimers(workoutId: number) {
         setExerciseTimerUntil(null);
         expired.push("exercise");
       }
-      if (expired.length) setExpiredTimers((current) => [...new Set([...current, ...expired])]);
+      if (expired.length)
+        setExpiredTimers((current) => [...new Set([...current, ...expired])]);
     });
     return () => subscription.remove();
   }, [restUntil, exerciseTimerUntil]);
@@ -107,7 +110,8 @@ export function useWorkoutTimers(workoutId: number) {
         setExerciseTimerUntil(null);
         expired.push("exercise");
       }
-      if (expired.length) setExpiredTimers((current) => [...new Set([...current, ...expired])]);
+      if (expired.length)
+        setExpiredTimers((current) => [...new Set([...current, ...expired])]);
     }, 250);
     return () => clearInterval(timer);
   }, [start, restUntil, exerciseTimerUntil]);
