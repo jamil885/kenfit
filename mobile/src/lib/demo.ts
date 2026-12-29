@@ -557,7 +557,9 @@ export async function demoRequest(
         "No hay ejercicios disponibles para el equipo seleccionado.",
       );
     const dayWorkoutIds = labels.map((label, dayIndex) => {
-      const matching = pool.filter((exercise) => demoExerciseMatchesSplit(exercise, label));
+      const matching = pool.filter((exercise) =>
+        demoExerciseMatchesSplit(exercise, label),
+      );
       if (!matching.length)
         throw new Error(
           `El catálogo de demostración no tiene ejercicios para el patrón ${label}. Prueba con otra distribución o conecta tu cuenta.`,
