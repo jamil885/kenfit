@@ -41,6 +41,53 @@ let weights: Weight[];
 let logs: WorkoutLog[];
 let target: Macros;
 let counter = 50;
+
+const DEMO_MODALITIES: Record<string, string> = {
+  "Sentadilla corporal": "squat",
+  "Flexión inclinada": "horizontal_push",
+  "Puente de glúteos": "hip_extension",
+  "Bird dog": "trunk_extension",
+  "Remo invertido": "horizontal_pull",
+  "Flexión pica": "vertical_push",
+  "Fondos en banco": "elbow_extension",
+  "Elevación lateral tumbado": "shoulder_abduction",
+  "Curl femoral deslizante": "knee_flexion",
+  "Leg press": "squat",
+  "Chest press machine": "horizontal_push",
+  "Seated leg curl": "knee_flexion",
+  "Leg extension": "knee_extension",
+  "Pec deck": "horizontal_adduction",
+  "Shoulder press machine": "vertical_push",
+  "Seated row machine": "horizontal_pull",
+  "Assisted pull-up machine": "vertical_pull",
+  "Cable triceps pushdown": "elbow_extension",
+  "Cable biceps curl": "elbow_flexion",
+  "Cable face pull": "horizontal_pull",
+  "Hip abduction machine": "hip_abduction",
+  "Hip adduction machine": "hip_adduction",
+  "Calf raise machine": "ankle_plantarflexion",
+  "Back extension machine": "trunk_extension",
+};
+
+const DEMO_SPLIT_GROUPS: Record<string, Set<string>> = {
+  push: new Set(["horizontal_push", "vertical_push", "horizontal_adduction", "elbow_extension", "shoulder_abduction"]),
+  pull: new Set(["horizontal_pull", "vertical_pull", "elbow_flexion"]),
+  legs: new Set(["squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"]),
+  upper: new Set(["horizontal_push", "vertical_push", "horizontal_adduction", "horizontal_pull", "vertical_pull", "elbow_flexion", "elbow_extension", "shoulder_abduction"]),
+  lower: new Set(["squat", "hinge", "unilateral_squat", "knee_flexion", "knee_extension", "hip_extension", "ankle_plantarflexion", "hip_abduction", "hip_adduction", "trunk_extension"]),
+  chest: new Set(["horizontal_push", "horizontal_adduction"]),
+  back: new Set(["horizontal_pull", "vertical_pull"]),
+  shoulders: new Set(["vertical_push", "shoulder_abduction"]),
+  arms: new Set(["elbow_flexion", "elbow_extension"]),
+  "chest & back": new Set(["horizontal_push", "horizontal_adduction", "horizontal_pull", "vertical_pull"]),
+  "shoulders & arms": new Set(["vertical_push", "shoulder_abduction", "elbow_flexion", "elbow_extension"]),
+};
+
+function demoExerciseMatchesSplit(exercise: Exercise, label: string) {
+  if (label.toLowerCase() === "full body") return true;
+  return DEMO_SPLIT_GROUPS[label.toLowerCase()]?.has(exercise.modality || "") ?? false;
+}
+
 export function resetDemo() {
   counter = 50;
   profile = {
@@ -69,7 +116,7 @@ export function resetDemo() {
     exercise_type: "movement",
     equipment: "bodyweight",
     difficulty: "beginner",
-    modality: null,
+    modality: DEMO_MODALITIES[name] || null,
     instructions:
       "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
     muscle_groups: [],
@@ -98,7 +145,27 @@ export function resetDemo() {
       exercise_type: "resistance",
       equipment: name.startsWith("Cable") ? "cable" : "machine",
       difficulty: "beginner",
-      modality: null,
+      modality: DEMO_MODALITIES[name] || null,
+      instructions:
+        "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
+      muscle_groups: [],
+    })),
+  );
+  const bodyweightExtras = [
+    "Remo invertido",
+    "Flexión pica",
+    "Fondos en banco",
+    "Elevación lateral tumbado",
+    "Curl femoral deslizante",
+  ];
+  exercises.push(
+    ...bodyweightExtras.map((name, index) => ({
+      ...meta(index + 20, name),
+      discipline: "strength",
+      exercise_type: "movement",
+      equipment: "bodyweight",
+      difficulty: "beginner",
+      modality: DEMO_MODALITIES[name] || null,
       instructions:
         "Realiza el movimiento de forma controlada y dentro de un rango cómodo.",
       muscle_groups: [],
@@ -346,6 +413,8 @@ export async function demoRequest(
         "intermedio",
         "advanced",
         "avanzado",
+        "expert",
+        "experto",
       ].includes(level);
     if (!["strength", "hypertrophy"].includes(profile.preferred_discipline))
       throw new Error(
@@ -356,15 +425,18 @@ export async function demoRequest(
         "Con nivel principiante, empieza con un máximo de cuatro sesiones de fuerza.",
       );
     let splitType = String(body.split_type || "auto");
-    if (splitType === "auto")
+    if (splitType === "auto") {
+      const advanced = ["advanced", "avanzado", "expert", "experto"].includes(level);
+      const hypertrophyGoal = ["muscle_gain", "hypertrophy", "ganancia_muscular", "hipertrofia"].includes(profile.goal);
       splitType =
         days <= 3
           ? "full_body"
           : days === 4
             ? "upper_lower"
             : days === 5
-              ? "upper_lower"
-              : "ppl";
+              ? advanced && hypertrophyGoal ? "bro_split" : "upper_lower"
+              : advanced && hypertrophyGoal ? "arnold" : "ppl";
+    }
     const allowed: Record<string, number[]> = {
       full_body: [1, 2, 3],
       upper_lower: [4, 5],
@@ -416,7 +488,7 @@ export async function demoRequest(
     const gymOnly = profile.available_equipment.includes("gym_only");
     const pool = exercises.filter((exercise) =>
       gymOnly
-        ? ["machine", "cable", "dumbbell", "barbell", "kettlebell"].includes(
+        ? ["machine", "cable", "dumbbell", "barbell", "kettlebell", "resistance_band"].includes(
             exercise.equipment || "",
           )
         : exercise.equipment === "bodyweight",
@@ -426,8 +498,12 @@ export async function demoRequest(
         "No hay ejercicios disponibles para el equipo seleccionado.",
       );
     const dayWorkoutIds = labels.map((label, dayIndex) => {
-      const offset = dayIndex % pool.length;
-      const rotated = pool.slice(offset).concat(pool.slice(0, offset));
+      const matching = pool.filter((exercise) => demoExerciseMatchesSplit(exercise, label));
+      if (!matching.length)
+        throw new Error(
+          `El catálogo de demostración no tiene ejercicios para el patrón ${label}. Prueba con otra distribución o conecta tu cuenta.`,
+        );
+      const rotated = matching.slice(dayIndex % matching.length).concat(matching.slice(0, dayIndex % matching.length));
       const workout: Workout = {
         ...meta(
           ++counter,
