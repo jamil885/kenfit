@@ -55,7 +55,8 @@ export function TrainingScreen() {
     ...(trainingDays <= 3
       ? [{ value: "full_body" as const, label: "Full Body" }]
       : []),
-    ...([4, 5].includes(trainingDays) && (trainingDays <= 4 || experienced)
+    ...([4, 5].includes(trainingDays) &&
+    (trainingDays <= 4 || experienced)
       ? [{ value: "upper_lower" as const, label: "Upper/Lower" }]
       : []),
     ...([3, 6].includes(trainingDays) && experienced
