@@ -13,7 +13,9 @@
     "export:web": "expo export --platform web",
     "test:e2e": "node scripts/e2e-web.cjs",
     "format": "prettier --write App.tsx index.ts src tests scripts",
-    "format:check": "prettier --check App.tsx index.ts src tests scripts"
+    "format:check": "prettier --check App.tsx index.ts src tests scripts",
+    "build:android": "npx eas-cli build --platform android --profile production",
+    "build:ios": "npx eas-cli build --platform ios --profile production"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
