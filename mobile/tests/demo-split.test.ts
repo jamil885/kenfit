@@ -99,16 +99,3 @@ test("demo Bro Split separates chest, back, shoulders, legs and arms", async () 
   );
   for (const day of days) assert.ok(day.modalities.length > 0);
 });
-    assert.deepEqual(
-      days.map((day) => day.name),
-      [
-        "Chest · Sesión",
-        "Back · Sesión",
-        "Shoulders · Sesión",
-        "Legs · Sesión",
-        "Arms · Sesión",
-      ],
-    );
-    for (const day of days) assert.ok(day.modalities.length > 0);
-  },
-);
