@@ -69,6 +69,8 @@ def resolve_split_type(request, fitness_level, goal):
         raise ValueError(f"Split {requested} is not compatible with {request.days_per_week} training days")
     if requested in {"arnold", "bro_split"} and not (advanced or intermediate):
         raise ValueError(f"Split {requested} requires intermediate or advanced experience")
+    if requested == "ppl" and request.days_per_week == 6 and beginner:
+        raise ValueError("A six-day PPL split requires intermediate or advanced experience")
     return requested
 
 

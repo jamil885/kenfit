@@ -437,6 +437,49 @@ def test_generator(client, accounts, discipline, days):
 
 
 
+def test_manual_split_selection_is_respected_and_validated(client, accounts):
+    headers = accounts[0]
+    profile = client.post(
+        "/fitness-profile",
+        json={**PROFILE, "fitness_level": "advanced", "goal": "muscle_gain", "days_per_week": 5},
+        headers=headers,
+    )
+    assert profile.status_code == 201, profile.text
+    plan = client.post(
+        "/recommendations/training-plan",
+        json={"split_type": "bro_split", "weeks": 4},
+        headers=headers,
+    )
+    assert plan.status_code == 201, plan.text
+    split_id = plan.json()["split_id"]
+    split = client.get(f"/splits/{split_id}", headers=headers)
+    assert split.status_code == 200, split.text
+    assert split.json()["name"].startswith("Bro Split")
+    assert [day["label"] for day in split.json()["days"]] == [
+        "Chest", "Back", "Shoulders", "Legs", "Arms"
+    ]
+    assert client.post(
+        "/recommendations/training-plan",
+        json={"days_per_week": 4, "split_type": "ppl"},
+        headers=headers,
+    ).status_code == 422
+
+
+def test_six_day_ppl_is_not_generated_for_beginners(client, accounts):
+    headers = accounts[0]
+    client.post(
+        "/fitness-profile",
+        json={**PROFILE, "days_per_week": 6, "fitness_level": "beginner"},
+        headers=headers,
+    )
+    response = client.post(
+        "/recommendations/training-plan",
+        json={"split_type": "ppl", "weeks": 4},
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
 def test_gym_only_generator_uses_machine_exercises(client, accounts):
     headers = accounts[0]
     response = client.post(
@@ -634,6 +677,30 @@ def test_targets_and_estimation(client, accounts):
     assert response.status_code == 200, response.text
     values = {k: response.json()[k] for k in target}
     assert client.put("/nutrition/targets", json=values, headers=h).status_code == 200
+
+
+def test_secondary_goals_adjust_macro_mix_without_changing_calories(client, accounts):
+    headers = accounts[0]
+    client.post("/fitness-profile", json=PROFILE, headers=headers)
+    request = {"equation_sex": "male", "activity_factor": 1.2}
+    baseline = client.post("/nutrition/estimate", json=request, headers=headers)
+    assert baseline.status_code == 200, baseline.text
+    updated = client.patch(
+        "/fitness-profile",
+        json={"secondary_goals": ["muscle_gain"]},
+        headers=headers,
+    )
+    assert updated.status_code == 200, updated.text
+    priority = client.post("/nutrition/estimate", json=request, headers=headers)
+    assert priority.status_code == 200, priority.text
+    assert priority.json()["calories"] == baseline.json()["calories"]
+    assert priority.json()["protein_g"] > baseline.json()["protein_g"]
+    assert "proteína" in priority.json()["macro_strategy"].lower()
+    assert abs(
+        4 * (priority.json()["protein_g"] + priority.json()["carbs_g"])
+        + 9 * priority.json()["fat_g"]
+        - priority.json()["calories"]
+    ) <= priority.json()["calories"] * 0.01
 
 
 def test_weight_upsert_and_progress(client, accounts):

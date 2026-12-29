@@ -339,29 +339,53 @@ export async function demoRequest(
   if (path === "/splits") return [];
   if (path === "/recommendations/training-plan") {
     const weeks = Number(body.weeks || 4),
-      days = Number(body.days_per_week || profile.days_per_week);
-    if (profile.preferred_discipline === "strength" && days > 3)
-      throw new Error(
-        "La plantilla inicial de fuerza admite hasta 3 días por semana.",
-      );
-    if (profile.preferred_discipline !== "strength")
-      throw new Error(
-        "La demostración incluye la plantilla de fuerza. Las otras disciplinas se generan al conectar el backend.",
-      );
-    const pattern = [[], [1], [1, 4], [1, 3, 5]][days]!;
-    let workoutId = 1;
-    if (profile.available_equipment.includes("gym_only")) {
-      const gymPool = exercises.filter(
-        (exercise) =>
-          exercise.equipment === "machine" || exercise.equipment === "cable",
-      );
-      const gymWorkout: Workout = {
-        ...meta(++counter, "Fuerza · Solo gimnasio"),
+      days = Number(body.days_per_week || profile.days_per_week),
+      level = profile.fitness_level.toLowerCase(),
+      experienced = ["intermediate", "intermedio", "advanced", "avanzado"].includes(level);
+    if (!["strength", "hypertrophy"].includes(profile.preferred_discipline))
+      throw new Error("La demostración incluye una plantilla de fuerza. Las demás disciplinas se generan con una cuenta conectada al backend.");
+    if (days > 4 && !experienced)
+      throw new Error("Con nivel principiante, empieza con un máximo de cuatro sesiones de fuerza.");
+    let splitType = String(body.split_type || "auto");
+    if (splitType === "auto") splitType = days <= 3 ? "full_body" : days === 4 ? "upper_lower" : days === 5 ? "upper_lower" : "ppl";
+    const allowed: Record<string, number[]> = {
+      full_body: [1, 2, 3], upper_lower: [4, 5], ppl: [3, 6], arnold: [6], bro_split: [5],
+    };
+    if (!allowed[splitType] || !allowed[splitType]!.includes(days))
+      throw new Error("La distribución elegida no es compatible con tus días de entrenamiento.");
+    if (["arnold", "bro_split"].includes(splitType) && !experienced)
+      throw new Error("Arnold y Bro Split requieren experiencia intermedia o avanzada.");
+    if (splitType === "ppl" && days === 6 && !experienced)
+      throw new Error("PPL de seis días requiere experiencia intermedia o avanzada.");
+    const labelsBySplit: Record<string, string[]> = {
+      full_body: Array(days).fill("Full Body"),
+      upper_lower: days === 5 ? ["Upper", "Lower", "Upper", "Lower", "Full Body"] : ["Upper", "Lower", "Upper", "Lower"],
+      ppl: days === 3 ? ["Push", "Pull", "Legs"] : ["Push", "Pull", "Legs", "Push", "Pull", "Legs"],
+      arnold: ["Chest & Back", "Shoulders & Arms", "Legs", "Chest & Back", "Shoulders & Arms", "Legs"],
+      bro_split: ["Chest", "Back", "Shoulders", "Legs", "Arms"],
+    };
+    const patternByDays: Record<number, number[]> = {
+      1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 6],
+      5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6],
+    };
+    const labels = labelsBySplit[splitType]!;
+    const gymOnly = profile.available_equipment.includes("gym_only");
+    const pool = exercises.filter((exercise) =>
+      gymOnly
+        ? ["machine", "cable", "dumbbell", "barbell", "kettlebell"].includes(exercise.equipment || "")
+        : exercise.equipment === "bodyweight",
+    );
+    if (!pool.length) throw new Error("No hay ejercicios disponibles para el equipo seleccionado.");
+    const dayWorkoutIds = labels.map((label, dayIndex) => {
+      const offset = dayIndex % pool.length;
+      const rotated = pool.slice(offset).concat(pool.slice(0, offset));
+      const workout: Workout = {
+        ...meta(++counter, `${label} · Sesión`),
         owner_id: 1,
         source: "USER",
         visibility: "private",
-        discipline: "strength",
-        exercises: gymPool.slice(0, 5).map((exercise, index) => ({
+        discipline: profile.preferred_discipline,
+        exercises: rotated.slice(0, Math.min(5, rotated.length)).map((exercise, index) => ({
           exercise_id: exercise.id,
           position: index + 1,
           sets: 2,
@@ -369,11 +393,11 @@ export async function demoRequest(
           rest_seconds: 90,
         })),
       };
-      workouts.push(gymWorkout);
-      workoutId = gymWorkout.id;
-    }
+      workouts.push(workout);
+      return workout.id;
+    });
     const p = {
-      ...meta(++counter, "Plan inicial · Mi versión"),
+      ...meta(++counter, `Plan inicial · ${splitType.replace("_", " ")}`),
       source: "USER",
       owner_id: 1,
       visibility: "private",
@@ -383,8 +407,8 @@ export async function demoRequest(
       schedule: Array.from({ length: weeks }, (_, i) =>
         Array.from({ length: days }, (_, d) => ({
           week: i + 1,
-          day: pattern[d]!,
-          workout_id: workoutId,
+          day: patternByDays[days]![d]!,
+          workout_id: dayWorkoutIds[d]!,
           phase: "base",
         })),
       ).flat(),

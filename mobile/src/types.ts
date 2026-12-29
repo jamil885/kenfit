@@ -196,6 +196,7 @@ export type Progress = {
 export type Estimate = Macros & {
   resting_energy_estimate: number;
   method: string;
+  macro_strategy: string;
   notice: string;
 };
 
