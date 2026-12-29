@@ -7,7 +7,8 @@
     "userInterfaceStyle": "dark",
     "scheme": "kenfit",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kenfit.app"
     },
     "android": {
       "package": "com.kenfit.app",
