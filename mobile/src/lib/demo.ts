@@ -48,6 +48,7 @@ const DEMO_MODALITIES: Record<string, string> = {
   "Puente de glúteos": "hip_extension",
   "Bird dog": "trunk_extension",
   "Remo invertido": "horizontal_pull",
+  "Curl isométrico de bíceps": "elbow_flexion",
   "Flexión pica": "vertical_push",
   "Fondos en banco": "elbow_extension",
   "Elevación lateral tumbado": "shoulder_abduction",
@@ -203,6 +204,7 @@ export function resetDemo() {
   );
   const bodyweightExtras = [
     "Remo invertido",
+    "Curl isométrico de bíceps",
     "Flexión pica",
     "Fondos en banco",
     "Elevación lateral tumbado",
