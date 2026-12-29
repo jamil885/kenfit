@@ -49,13 +49,15 @@ export function TrainingScreen() {
     "avanzado",
     "expert",
     "experto",
+    "novice",
+    "novato",
   ].includes(level);
   const splitChoices: { value: SplitChoice; label: string }[] = [
     { value: "auto", label: "Automático" },
     ...(trainingDays <= 3
       ? [{ value: "full_body" as const, label: "Full Body" }]
       : []),
-    ...([4, 5].includes(trainingDays)
+    ...([4, 5].includes(trainingDays) && (trainingDays <= 4 || experienced)
       ? [{ value: "upper_lower" as const, label: "Upper/Lower" }]
       : []),
     ...([3, 6].includes(trainingDays) && experienced
